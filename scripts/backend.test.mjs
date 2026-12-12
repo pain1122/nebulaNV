@@ -2606,20 +2606,40 @@ test("vendor daemon proof binds PID 1 and entrypoints to the healthy running ima
   const postgresId = "a".repeat(64);
   const seaweedId = "b".repeat(64);
   const postgresImageId = `sha256:${"c".repeat(64)}`;
-  const seaweedImageId =
-    "sha256:f8f5f36e5a431ba22a2bdc53fb80700982ca0292430bf11cf091cf639d209cc8";
+  const seaweedStoreId =
+    "sha256:0f27a2ec053a9dc1b25342d1f754799e3d12d736f0a6c6daa847ba3dcc35a75c";
+  const seaweedManifest = JSON.parse(
+    source("docker/seaweedfs/vendor-image.json"),
+  );
+  assert.notEqual(seaweedManifest.imageConfigId, seaweedStoreId);
+  const verifiedReceipt = {
+    schemaVersion: 1,
+    imageTag: seaweedManifest.imageTag,
+    canonicalConfigId: seaweedManifest.imageConfigId,
+    archiveSha256: seaweedManifest.archiveSha256,
+    diffIds: seaweedManifest.diffIds,
+    platform: seaweedManifest.platform,
+    vendorRevision: seaweedManifest.vendorRevision,
+    workflowCommit: seaweedManifest.workflowCommit,
+    workflowRun: seaweedManifest.workflowRun,
+    loadedStoreId: seaweedStoreId,
+  };
   const postgresEntrypoint =
     "9c440299ae04a0a79d55b8bf03307036d890a40979d2fb698073c9050d4b20a5";
   const seaweedEntrypoint =
     "426b7be2ef4bbab486ee4964678f5d69cb0ffe92bbfce09af0935886254b9729";
   const probe = (overrides = {}) => {
+    writeFileSync(
+      path.join(temporary, "seaweed-vendor.json"),
+      JSON.stringify({ ...verifiedReceipt, ...overrides.receipt }),
+    );
     const responses = new Map([
       ["compose ps -q postgres", postgresId],
       ["compose ps -q seaweed", seaweedId],
       [`image inspect --format {{.Id}} ${postgresImage}`, postgresImageId],
       [
         "image inspect --format {{.Id}} nebulanv-vendor-seaweedfs:4.51-gojose4.1.7",
-        overrides.seaweedImage ?? seaweedImageId,
+        overrides.seaweedImage ?? seaweedStoreId,
       ],
       [
         `exec --user 999:999 ${postgresId} cat /proc/1/status`,
@@ -2643,7 +2663,7 @@ test("vendor daemon proof binds PID 1 and entrypoints to the healthy running ima
       ],
       [
         `inspect --type container --format {{.Id}}|{{.Image}}|{{.State.Running}}|{{.State.Health.Status}} ${seaweedId}`,
-        `${seaweedId}|${seaweedImageId}|true|${overrides.seaweedHealth ?? "healthy"}`,
+        `${seaweedId}|${seaweedStoreId}|true|${overrides.seaweedHealth ?? "healthy"}`,
       ],
     ]);
     return verifyVendorRuntimeUsers({
@@ -2668,6 +2688,7 @@ test("vendor daemon proof binds PID 1 and entrypoints to the healthy running ima
       { name: "weed", uid: 1000, gid: 1000 },
     ],
   );
+  assert.equal(evidence.services[1].imageId, seaweedStoreId);
   assert.deepEqual(
     JSON.parse(
       readFileSync(path.join(temporary, "backend-vendor-users.json"), "utf8"),
@@ -2679,12 +2700,20 @@ test("vendor daemon proof binds PID 1 and entrypoints to the healthy running ima
     /vendor_postgres_process_identity_invalid/,
   );
   assert.throws(
-    () => probe({ runningImage: seaweedImageId }),
+    () => probe({ runningImage: seaweedStoreId }),
     /vendor_postgres_running_image_invalid/,
   );
   assert.throws(
-    () => probe({ seaweedImage: postgresImageId }),
+    () => probe({ seaweedImage: seaweedManifest.imageConfigId }),
     /vendor_seaweed_image_invalid/,
+  );
+  assert.throws(
+    () => probe({ receipt: { canonicalConfigId: postgresImageId } }),
+    /vendor_seaweed_supply_receipt_invalid/,
+  );
+  assert.throws(
+    () => probe({ receipt: { diffIds: [] } }),
+    /vendor_seaweed_supply_receipt_invalid/,
   );
   assert.throws(
     () => probe({ seaweedEntrypoint: postgresEntrypoint }),

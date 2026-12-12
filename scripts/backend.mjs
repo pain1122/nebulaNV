@@ -5582,8 +5582,7 @@ const VENDOR_STARTUP_USERS = [
     recipeSha256:
       "1acc056be1f1f01bfb6ab916b0ee16b6f9660f224bd3c849c9235f76b0e63690",
     image: "nebulanv-vendor-seaweedfs:4.51-gojose4.1.7",
-    imageId:
-      "sha256:f8f5f36e5a431ba22a2bdc53fb80700982ca0292430bf11cf091cf639d209cc8",
+    supplyManifest: "docker/seaweedfs/vendor-image.json",
     entrypoint: "/entrypoint.sh",
     entrypointSha256:
       "426b7be2ef4bbab486ee4964678f5d69cb0ffe92bbfce09af0935886254b9729",
@@ -5621,6 +5620,33 @@ function matchesVendorStartupFindings(report) {
   );
 }
 
+function verifiedVendorStoreId(vendor, evidenceDirectory) {
+  const manifest = JSON.parse(
+    readFileSync(path.join(repositoryRoot, vendor.supplyManifest), "utf8"),
+  );
+  const receipt = JSON.parse(
+    readFileSync(path.join(evidenceDirectory, "seaweed-vendor.json"), "utf8"),
+  );
+  if (
+    receipt.schemaVersion !== 1 ||
+    receipt.imageTag !== vendor.image ||
+    receipt.imageTag !== manifest.imageTag ||
+    receipt.canonicalConfigId !== manifest.imageConfigId ||
+    receipt.archiveSha256 !== manifest.archiveSha256 ||
+    receipt.platform !== manifest.platform ||
+    receipt.vendorRevision !== manifest.vendorRevision ||
+    receipt.workflowCommit !== manifest.workflowCommit ||
+    receipt.workflowRun !== manifest.workflowRun ||
+    !Array.isArray(receipt.diffIds) ||
+    receipt.diffIds.length !== manifest.diffIds.length ||
+    receipt.diffIds.some((id, index) => id !== manifest.diffIds[index]) ||
+    !/^sha256:[a-f0-9]{64}$/.test(receipt.loadedStoreId)
+  ) {
+    throw new Error(`vendor_${vendor.service}_supply_receipt_invalid`);
+  }
+  return receipt.loadedStoreId;
+}
+
 export function verifyVendorRuntimeUsers({
   env = process.env,
   execute = run,
@@ -5648,7 +5674,8 @@ export function verifyVendorRuntimeUsers({
     );
     if (
       !/^sha256:[a-f0-9]{64}$/.test(imageId) ||
-      (vendor.imageId && imageId !== vendor.imageId)
+      (vendor.supplyManifest &&
+        imageId !== verifiedVendorStoreId(vendor, outputDirectory))
     ) {
       throw new Error(`vendor_${vendor.service}_image_invalid`);
     }
@@ -5708,6 +5735,9 @@ export function verifyVendorRuntimeUsers({
     ) {
       throw new Error(`vendor_${vendor.service}_running_image_invalid`);
     }
+    logger.log(
+      `[backend] ${vendor.service} PID 1 verified ${vendor.uid}:${vendor.gid}`,
+    );
     return {
       service: vendor.service,
       image: vendor.image,
@@ -5724,9 +5754,6 @@ export function verifyVendorRuntimeUsers({
     path.join(directory, "backend-vendor-users.json"),
     `${JSON.stringify(evidence, null, 2)}\n`,
     "utf8",
-  );
-  logger.log(
-    `[backend] vendor PID 1 verified ${services.map(({ service, pid1 }) => `${service}=${pid1.uid}:${pid1.gid}`).join(", ")}`,
   );
   return evidence;
 }
