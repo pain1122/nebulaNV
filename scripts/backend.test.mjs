@@ -1522,6 +1522,17 @@ test("CI caches preserve quality gates, bounded writers and isolated image scope
   );
   const cacheSha = "55cc8345863c7cc4c66a329aec7e433d2d1c52a9";
   for (const job of [quality, live]) {
+    const checkouts = job.steps.filter((step) =>
+      step.uses?.startsWith("actions/checkout@"),
+    );
+    assert.equal(checkouts.length, 1);
+    const checkout = checkouts[0];
+    assert.equal(checkout.with?.["sparse-checkout-cone-mode"], false);
+    assert.equal(checkout.with?.["sparse-checkout"], "/*\n!/apps/web/\n");
+    assert.ok(
+      job.steps.indexOf(checkout) <
+        job.steps.findIndex((step) => step.run === "pnpm install:backend"),
+    );
     const restore = job.steps.find((step) => step.id === "host-turbo");
     assert.equal(restore.uses, `actions/cache/restore@${cacheSha}`);
     assert.equal(restore.with.path, ".turbo/cache");
