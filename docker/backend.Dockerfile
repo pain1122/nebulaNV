@@ -274,7 +274,9 @@ RUN apt-get -o Acquire::Retries=0 update --error-on=any && \
       ca-certificates openssl libpcre2-8-0 perl-base \
       apt libapt-pkg6.0 libpam-modules libpam-modules-bin \
       libpam-runtime libpam0g libzstd1 \
-      libc-bin libc6 zlib1g && \
+      libc-bin libc6 zlib1g \
+      bsdutils libblkid1 libmount1 libsmartcols1 libuuid1 \
+      mount util-linux util-linux-extra && \
     rm -rf /var/lib/apt/lists/* && \
     rm -rf /usr/local/lib/node_modules/npm \
       /usr/local/lib/node_modules/corepack \

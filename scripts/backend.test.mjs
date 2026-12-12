@@ -967,7 +967,7 @@ test("runtime ports, healthchecks, dependencies, and database initialization mat
   );
   assert.match(
     runtimeBase,
-    /apt libapt-pkg6\.0 libpam-modules libpam-modules-bin \\\r?\n\s+libpam-runtime libpam0g libzstd1 \\\r?\n\s+libc-bin libc6 zlib1g &&/,
+    /apt libapt-pkg6\.0 libpam-modules libpam-modules-bin \\\r?\n\s+libpam-runtime libpam0g libzstd1 \\\r?\n\s+libc-bin libc6 zlib1g \\\r?\n\s+bsdutils libblkid1 libmount1 libsmartcols1 libuuid1 \\\r?\n\s+mount util-linux util-linux-extra &&/,
   );
   assert.doesNotMatch(
     dockerfile,
