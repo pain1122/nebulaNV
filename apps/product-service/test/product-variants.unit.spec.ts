@@ -153,23 +153,65 @@ describe("Product variants", () => {
     expect(create).not.toHaveBeenCalled();
   });
 
-  it("reports a persisted option-combination conflict", async () => {
-    const { service, create } = harness();
-    create.mockRejectedValue({
-      code: "P2002",
+  it.each([
+    {
+      source: "legacy option-combination target",
       meta: { target: "ProductVariant_productId_optionKey_key" },
-    });
-    await expect(
-      service.createVariant(
-        "product-1",
-        {
-          sku: "SHIRT-BLUE-M",
-          options: { Color: "Blue" },
+      message: "variant_options_conflict",
+    },
+    {
+      source: "PostgreSQL option-combination index",
+      meta: {
+        driverAdapterError: {
+          cause: {
+            kind: "UniqueConstraintViolation",
+            constraint: { index: "ProductVariant_productId_optionKey_key" },
+          },
         },
-        1,
-      ),
-    ).rejects.toEqual(new ConflictException("variant_options_conflict"));
-  });
+      },
+      message: "variant_options_conflict",
+    },
+    {
+      source: "PostgreSQL quoted option fields",
+      meta: {
+        driverAdapterError: {
+          cause: {
+            kind: "UniqueConstraintViolation",
+            constraint: { fields: ['"productId"', '"optionKey"'] },
+          },
+        },
+      },
+      message: "variant_options_conflict",
+    },
+    {
+      source: "PostgreSQL variant SKU index",
+      meta: {
+        driverAdapterError: {
+          cause: {
+            kind: "UniqueConstraintViolation",
+            constraint: { index: "ProductVariant_sku_key" },
+          },
+        },
+      },
+      message: "product_sku_conflict",
+    },
+  ])(
+    "reports a persisted variant conflict ($source)",
+    async ({ meta, message }) => {
+      const { service, create } = harness();
+      create.mockRejectedValue({ code: "P2002", meta });
+      await expect(
+        service.createVariant(
+          "product-1",
+          {
+            sku: "SHIRT-BLUE-M",
+            options: { Color: "Blue" },
+          },
+          1,
+        ),
+      ).rejects.toEqual(new ConflictException(message));
+    },
+  );
 
   it("updates a variant SKU and stock through one parent-version mutation", async () => {
     const { service, tx, updateMany } = harness();
