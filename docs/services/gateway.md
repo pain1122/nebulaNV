@@ -1,6 +1,11 @@
 # Gateway Service
 
-Last reviewed: 2026-10-13 (D2 checkout snapshots; new images pending).
+The [D2 exit report](../reports/2026-10-28-d2-exit-proof.md) records accepted
+checkout, replay and stock behavior on its tested inputs. D8 verified local
+Gateway and Order packaging. B0 retains live integration on the accepted image
+IDs. [D8 closeout](../current-focus.md#maintenance-d8)
+
+The following paragraphs record the October 13 checkout preparation.
 
 Order replies include persisted variantId/options, fixed two-decimal amounts and
 checkoutMode=DEMO_NO_PAYMENT. Gateway preserves these facts and rejects malformed
@@ -195,7 +200,6 @@ See [Order's bounded Cart behavior](order-service.md#d2-cart-contract).
 ```powershell
 pnpm test:gateway:backend
 pnpm test:external-client
-pnpm test:web:current
 pnpm test:f3:live
 pnpm --filter @nebula/gateway check-types
 pnpm --filter @nebula/gateway build

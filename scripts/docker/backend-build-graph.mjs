@@ -1,6 +1,7 @@
 import {
   cpSync,
   existsSync,
+  lstatSync,
   mkdirSync,
   readdirSync,
   readFileSync,
@@ -56,17 +57,26 @@ export function selectedGraph(root, selection) {
     return service;
   });
   const workspaces = new Map();
-  for (const group of ["apps", "packages"]) {
-    if (!existsSync(path.join(root, group))) continue;
-    for (const entry of readdirSync(path.join(root, group), {
-      withFileTypes: true,
-    })) {
-      const directory = path.join(group, entry.name);
-      const file = path.join(root, directory, "package.json");
-      if (entry.isDirectory() && existsSync(file)) {
-        const manifest = readJson(file);
-        workspaces.set(manifest.name, { directory, manifest });
-      }
+  const directories = inventory.map((service) =>
+    path.normalize(service.directory),
+  );
+  const packages = path.join(root, "packages");
+  if (existsSync(packages)) {
+    for (const entry of readdirSync(packages, { withFileTypes: true })) {
+      if (entry.isDirectory())
+        directories.push(path.join("packages", entry.name));
+    }
+  }
+  for (const directory of directories) {
+    const workspace = path.join(root, directory);
+    const file = path.join(workspace, "package.json");
+    if (
+      existsSync(workspace) &&
+      lstatSync(workspace).isDirectory() &&
+      existsSync(file)
+    ) {
+      const manifest = readJson(file);
+      workspaces.set(manifest.name, { directory, manifest });
     }
   }
   const ordered = [];
@@ -111,6 +121,61 @@ function execute(command, args, { cwd }) {
   }
 }
 
+function preserveInjectedPackageResolutions(wanted, pruned, fetch) {
+  const snapshotsStart = /^snapshots:[ \t]*\r?$/m.exec(pruned);
+  if (!snapshotsStart) return pruned;
+  const snapshots = pruned.slice(snapshotsStart.index);
+  const packagesStart = /^packages:(?: \{\})?[ \t]*\r?\n/m;
+  const wantedMetadata = wanted
+    .split(/^snapshots:/m, 1)[0]
+    .split(packagesStart)[1];
+  let metadata = pruned.slice(0, snapshotsStart.index);
+  const eol = pruned.includes("\r\n") ? "\r\n" : "\n";
+  const missing = [];
+  // Inspect only shared workspace snapshot keys in pnpm lockfile v9. Turbo
+  // emits the longer peer-specific keys in YAML's explicit key form.
+  const injected = new Map();
+  const localSnapshot =
+    /^ {2}(?:\? )?['"]?([^'"\s()]+@file:(packages\/[\w-][\w.-]*))(?=['"(:])/gm;
+  for (const [, key, directory] of snapshots.matchAll(localSnapshot)) {
+    injected.set(key, directory);
+  }
+  for (const [key, directory] of injected) {
+    const record = new RegExp(
+      `^ {2}(['"]?)${RegExp.escape(key)}\\1:[^\\r\\n]*(?:\\r?\\n {4}[^\\r\\n]*)*`,
+      "m",
+    );
+    const original = wantedMetadata?.match(record)?.[0];
+    if (!original)
+      throw new Error("build_graph_missing_local_package_record_" + key);
+    // file: tarballs have no directory to create.
+    if (!/\btype: directory\b/.test(original)) continue;
+    const resolution = new RegExp(
+      `\\bdirectory: ['"]?${RegExp.escape(directory)}(?=['"\\s,}]|$)`,
+    );
+    if (!resolution.test(original))
+      throw new Error("build_graph_invalid_local_package_resolution_" + key);
+
+    const retained = metadata.split(packagesStart)[1]?.match(record)?.[0];
+    if (!retained) {
+      missing.push(original.replace(/\r?\n/g, eol));
+    } else if (!resolution.test(retained)) {
+      throw new Error("build_graph_invalid_pruned_package_resolution_" + key);
+    }
+    // Pinned fetch enumerates injected directory sources. Keep these empty
+    // so graph-deps can overlay its manifests without hashing source here.
+    mkdirSync(path.join(fetch, directory), { recursive: true });
+  }
+  if (missing.length) {
+    if (!packagesStart.test(metadata))
+      throw new Error("build_graph_lock_packages_missing");
+    metadata = metadata.replace(packagesStart, () =>
+      ["packages:", ...missing, "", ""].join(eol),
+    );
+  }
+  return metadata + snapshots;
+}
+
 // Turbo owns pruning/lockfile generation; the helper partitions its output.
 export function prepareGraph(root, selection, output, run = execute) {
   const graph = selectedGraph(root, selection);
@@ -127,21 +192,24 @@ export function prepareGraph(root, selection, output, run = execute) {
   );
   const full = path.join(output, "full");
   const json = path.join(output, "json");
-  // Turbo 2.5.8 drops pnpm's injectWorkspacePackages setting while serializing
-  // its pruned lockfile. Preserve the input policy verbatim, never invent
-  // package resolutions/snapshots. Frozen pnpm validation remains mandatory.
+  const fetch = path.join(output, "fetch");
+  // Preserve the input pnpm settings verbatim. Older Turbo releases can omit
+  // injectWorkspacePackages from the pruned lock. Frozen validation still checks
+  // the resulting lockfile and package metadata.
   const settingsPattern = /^settings:\r?\n(?:[ \t][^\r\n]*(?:\r?\n|$))+/m;
-  const settings = readFileSync(
-    path.join(root, "pnpm-lock.yaml"),
-    "utf8",
-  ).match(settingsPattern)?.[0];
+  const wanted = readFileSync(path.join(root, "pnpm-lock.yaml"), "utf8");
+  const settings = wanted.match(settingsPattern)?.[0];
   const lockfile = path.join(output, "pnpm-lock.yaml");
   const pruned = readFileSync(lockfile, "utf8");
   if (!settings || !settingsPattern.test(pruned))
     throw new Error("build_graph_lock_settings_missing");
   writeFileSync(
     lockfile,
-    pruned.replace(settingsPattern, () => settings),
+    preserveInjectedPackageResolutions(
+      wanted,
+      pruned.replace(settingsPattern, () => settings),
+      fetch,
+    ),
   );
   for (const file of [
     "tsconfig.base.json",
@@ -163,15 +231,15 @@ export function prepareGraph(root, selection, output, run = execute) {
   cpSync(path.join(root, ".npmrc"), path.join(json, ".npmrc"));
 
   const rootManifest = readJson(path.join(root, "package.json"));
-  writeJson(path.join(output, "fetch", "package.json"), {
+  writeJson(path.join(fetch, "package.json"), {
     private: true,
     packageManager: rootManifest.packageManager,
     pnpm: rootManifest.pnpm,
   });
   for (const file of ["pnpm-lock.yaml", "pnpm-workspace.yaml"]) {
-    cpSync(path.join(output, file), path.join(output, "fetch", file));
+    cpSync(path.join(output, file), path.join(fetch, file));
   }
-  cpSync(path.join(root, ".npmrc"), path.join(output, "fetch", ".npmrc"));
+  cpSync(path.join(root, ".npmrc"), path.join(fetch, ".npmrc"));
   mkdirSync(path.join(output, "schemas"), { recursive: true });
   const schemaServices = graph.services.filter(
     (service) => service.database !== null,

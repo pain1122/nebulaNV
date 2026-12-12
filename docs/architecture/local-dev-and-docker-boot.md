@@ -1,28 +1,31 @@
 ﻿# Local Dev And Docker Boot
 
-Last checked: 2026-08-24
+Setup and maintenance scope reviewed 2026-11-28.
 
 This document explains how the backend starts locally and in Docker.
 
 It intentionally avoids listing secret values. Environment variable names are safe to document; secret values are not.
 
-Nov 2 storage activation checkpoint: ordinary Compose commands now discover the
-Seaweed selection from ignored root .env; image archive inventory uses that same
-default discovery. Gateway/Media and Seaweed are now healthy; old MinIO remains
-stopped for rollback. No temporary shell COMPOSE overrides are needed. Root env
-contains file selection and public storage settings; scoped credentials enter
-only Media through its private env file. Preserve stopped MinIO and its volume
-for rollback. Use [the exact storage procedure](../../docker/seaweedfs/README.md#m5-persistent-activation)
-for startup and guarded restoration instead of switching base files casually.
+The November 2 storage activation verified Gateway, Media and Seaweed on the
+prepared Compose selection. Compose and the archive inventory discover that
+selection from the ignored root `.env`. Root settings select files and public
+endpoints. Media's private env file supplies its scoped credentials. The
+[storage procedure](../../docker/seaweedfs/README.md#m5-persistent-activation)
+owns selection, bootstrap and retained MinIO data.
+
+The November 28 D8 closeout verifies the eleven local image IDs. B1/B4
+track the next startup and recovery work for the existing stopped
+containers. [Current readiness and recovery](../current-focus.md#b---reconcile-backend-ecommerce-release-b0)
 
 ## Service Port Map
 
-Current service ports from app `.env` files:
+Default ports from the root backend inventory:
 
 | Service                  | HTTP Port | gRPC Port |
 | ------------------------ | --------: | --------: |
 | user-service             |      3100 |     50051 |
 | auth-service             |      3001 |     50052 |
+| realm-auth-service       |      3012 |         - |
 | tenant-authority-service |      3011 |     50059 |
 | product-service          |      3003 |     50053 |
 | settings-service         |      3010 |     50054 |
@@ -315,8 +318,9 @@ Core infrastructure:
 - `minio`
 - `minio-init`
 
-Seaweed is active under the persistent local selection; MinIO is stopped with retained data. The opt-in Seaweed preparation and completed
-container-recreation proof are documented in [the storage setup](../../docker/seaweedfs/README.md).
+The prepared persistent local selection uses Seaweed. The recorded MinIO
+data is reserved for rollback. The opt-in preparation and container
+recreation proof are in [the storage setup](../../docker/seaweedfs/README.md).
 Boot reads the effective Media internal endpoint and its matching healthy
 dependency before startup. An alongside Seaweed service does not change that
 selection. The controlled M5 cutover reconciled objects and initializer
@@ -337,7 +341,7 @@ The inventory-backed stack contains eleven backend runtimes:
 - `order-service`
 - `gateway`
 
-For a complete supported boot, run:
+Use the complete boot command for a prepared, operator-owned test environment:
 
 ```powershell
 pnpm backend:boot
@@ -345,7 +349,8 @@ pnpm backend:boot
 
 The command extends the single inventory-backed provisioner. It reads the rendered
 storage configuration without printing secrets, then waits for healthy PostgreSQL,
-legacy/default-realm Redis and the configured local object store (currently Seaweed).
+legacy/default-realm Redis and the object store selected by the effective
+local configuration.
 It idempotently provisions
 the Authority and default/operator Realm Auth databases/runtime logins; proves
 all nine inventory databases exist; deploys and checks migrations; applies all base

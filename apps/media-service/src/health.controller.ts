@@ -1,8 +1,9 @@
-import { Controller } from "@nestjs/common";
+import { Controller, Get } from "@nestjs/common";
 import { type HealthProbe, StandardHealthController } from "@packages/config";
 import { OperationalHealth, S2SReplayStore } from "@nebula/grpc-auth";
 import { PrismaService } from "./prisma.service";
 import { MediaService } from "./media.service";
+import { ClamavScanner } from "./processing/clamav-scanner";
 
 @OperationalHealth()
 @Controller("health")
@@ -11,8 +12,25 @@ export class HealthController extends StandardHealthController {
     private readonly prisma: PrismaService,
     private readonly mediaService: MediaService,
     private readonly replayStore: S2SReplayStore,
+    private readonly scanner: ClamavScanner,
   ) {
     super("media-service");
+  }
+
+  @Get()
+  override async readiness() {
+    return {
+      ...(await super.readiness()),
+      scannerMaintenance: this.scanner.getMaintenanceStatus(),
+    };
+  }
+
+  @Get("ready")
+  override async readinessExplicit() {
+    return {
+      ...(await super.readinessExplicit()),
+      scannerMaintenance: this.scanner.getMaintenanceStatus(),
+    };
   }
 
   protected readinessProbes(): readonly HealthProbe[] {

@@ -31,7 +31,37 @@ remain deferred, conditional on verified benefit and compatibility review.
 [Segment 4 receipt](docs/reports/2026-10-27-build-cleanup-segment4-env-review.md).
 D2 feature proofs and the adopted phase order below are preserved.
 
-Current execution (2026-11-03): follow [current-focus](docs/current-focus.md): **close dependency maintenance -> reconcile B0 release evidence**. D2 Batches 0-4, D1 and F5 Core are accepted. Local Media tasks M1-M7 are now accepted: patched community SeaweedFS supply/security evidence, scoped persistent setup, the verified 302-object cutover, active generic S3 routing and native processing/CORS/derivative/metadata/recovery/Product/Gateway proofs. MinIO remains stopped with data retained for guarded rollback. Eight-owner test types, 89 tooling tests and post-recovery health pass; detailed live suite counts were not supplied. Host frozen package realignment is already complete. Maintenance D1 review and D2 attribution/shipping scope are accepted. Joi 18.3.1 is installed and verified on the host; the fresh dependency gate passes with 47 explicitly deferred Web findings. Maintenance D3 host acceptance is complete; D4 infrastructure maintenance is next. Nine running images have older Nest/gRPC packages than the lockfile; group their rollout under D8 after source preparation, rather than rebuilding per decision. The Joi update changes the host lockfile; current images remain unchanged pending the grouped rollout. B0 is not signed off, and current-snapshot hosted CI/recovery packaging remain open. Preserve accepted evidence; avoid repeating unchanged storage work. F7/D3 Vite admin integration requires its own later checklist; tenant implementation, cloud/CDN and non-selected media expansion remain deferred. [Media closure](docs/reports/2026-10-28-seaweedfs-transition.md); [D2 exit](docs/reports/2026-10-28-d2-exit-proof.md).
+As of 2026-12-05, maintenance D5 and D6 are accepted on the host.
+D7 retains host/native acceptance and has local packaged parity. D8's
+eleven patched local image IDs passed the runtime probes and image gate.
+The backend production dependency audit also passed, covering 409 versions.
+The [D8 closeout](docs/current-focus.md#maintenance-d8) carries live, recovery
+and hosted proofs into B0. [D9](docs/current-focus.md#maintenance-d9)
+reconciled the canonical docs. [D10](docs/current-focus.md#maintenance-d10)
+accepted local tooling preparation. [D11](docs/current-focus.md#maintenance-d11)
+accepted the approved workspace cleanup. [D12](docs/current-focus.md#maintenance-d12)
+reconciled the local maintenance ledger. B1 accepted scoped startup on all
+eleven D8 images after verifying the recovery inputs. B2's Orders and
+Checkout recovery proofs passed. Both B3 showcases verified and reran with
+all seven D2 Orders preserved. Both limits reruns, clean Seaweed bootstrap,
+and D2 limits reset/recreation passed. PostgreSQL and Seaweed restores
+matched the original showcase rows and Media objects. Both isolated Redis
+restores passed. B4 is accepted locally. The selected 15-image archive
+saved, verified and loaded with exact IDs. The December 12 isolated D1
+reset and recreation verified 27 replacement fixtures and preserved
+seven retained Orders. B3 is accepted locally. D4 production freshness
+remains deferred. B5 hosted verification and B6 sign-off remain open
+for first release.
+[B0 evidence](docs/reports/2026-10-31-b0-release-evidence.md). The
+[maintenance D5 section](docs/current-focus.md#maintenance-d5) holds the
+completed checklist and detours. Product D5 (Mobile Product Flow) comes later
+in this roadmap.
+
+Existing Web stays excluded, with incidental pinned-tool metadata discovery
+allowed during selected backend work. Preserve its working edits and membership.
+D4 scanner, F4 and the blocked Glob 10 prototype stay deferred. Publication
+is held. Replacement admin integration remains the next product priority after
+the backend gates. Architecture and reuse await a separate plan.
 
 ## Purpose
 
@@ -41,7 +71,8 @@ expansion.
 
 The 2026-09-14 correction preserves completed F4 R0-R5 as a dormant checkpoint,
 hardens Product and Order through a gateway-only backend ecommerce release, and
-uses the separately developed Vite admin only after those contracts are stable.
+integrates the replacement admin after those contracts are stable and its
+separate plan is approved.
 Storefront structure, production client endpoints, and deployment topology wait
 for concrete client requirements. Remaining tenant implementation resumes after
 cloud deployment has supplied operational evidence.
@@ -65,7 +96,7 @@ following coherently:
 ```text
 gateway-only external access
 -> complete product, cart, checkout, and order backend in explicit single-site mode
--> admin-validated commerce workflow after the supplied Vite panel is integrated
+-> admin-validated commerce workflow after the approved admin is integrated
 -> client-driven storefront only after its requirements are known
 -> governed media and content lifecycle
 -> bounded web showroom and storage-compatible advanced media
@@ -186,8 +217,8 @@ Committed active path:
    Release through gateway APIs and live integration evidence. Media core adds
    actual validation/scan/promotion, resize/crop, saved view sizes, watermarking,
    and alt/title metadata; it does not implement cloud/CDN or a file-manager UI.
-4. When the user-supplied Vite admin is ready, execute `F7 -> D3` and close the
-   P0 Admin-Validated Ecommerce Demo. Do not build or convert an admin now.
+4. After B0 and the separate admin plan, execute `F7 -> D3` and close the
+   P0 Admin-Validated Ecommerce Demo.
 5. Treat D4 as a non-gating client-delivery track after B0. Start it only after
    concrete storefront requirements exist; its framework, origin, routes, and
    deployment shape remain unselected until then.
@@ -226,11 +257,11 @@ Deferred, not deleted:
 | F4             | R0-R5 preserved; R6.1 onward resumes after F9                                          |
 | F5             | Core image processing before D1 Batch 4; remaining consumers after M2; cloud/CDN in F9 |
 | F6             | Moved after F8 so the module contract follows proven web/mobile consumers              |
-| F7             | Runs after B0 when Vite source exists; integrates admin without conversion             |
+| F7             | Runs after B0 and the replacement admin review                                       |
 | F8             | Moved after the web showroom/media sequence and before F6/D5                           |
 | F9             | Moved before resumed F4; supplies actual cloud/storage operating evidence              |
-| D1-D2          | Next active phases; close the backend ecommerce release before frontend work           |
-| D3             | Runs with F7 after B0 to prove the supplied Vite admin against stable APIs             |
+| D1-D2          | Recorded catalog and commerce scope accepted; B0 release verification follows        |
+| D3             | Runs with F7 after B0 to prove admin workflows against stable APIs                    |
 | D4             | Client-driven storefront work after concrete requirements are available                |
 | D5             | Retained after F8/F6; closes the full commerce portfolio release                       |
 | M1             | Deferred until real merchant/payment scope exists                                      |
@@ -256,7 +287,7 @@ F0-F2 complete
 -> D1 Batch 4 deterministic fixtures and exit proof (closed)
 -> D2 cart/checkout/order backend (current)
 -> Backend Ecommerce Release B0 (gateway-only, frontend-independent)
--> wait for supplied Vite admin source
+-> review the replacement admin architecture and available source
 -> F7 admin integration foundation
 -> D3 admin workflow proof
 -> Admin-Validated Ecommerce Demo / Release P0
@@ -284,7 +315,7 @@ Release definitions:
   gateway. A deterministic API workflow proves catalogue administration,
   customer cart, idempotent demo checkout, durable order snapshots, ownership,
   role denial, failure rollback, and permitted order transitions without a UI.
-- **P0 Admin-Validated Ecommerce Demo:** F7 imports the supplied Vite admin and
+- **P0 Admin-Validated Ecommerce Demo:** F7 integrates the approved admin and
   D3 proves the operator workflows against B0. It does not require a storefront
   or fix production client/deployment endpoints.
 - **P1 Commerce Portfolio Product:** M2, F5, M5, M3S, F8, F6, and D5 pass on top
@@ -311,12 +342,12 @@ parallel or deferred work is kept after the active sequence.
 | F5 Core      | D1 references pass; ordinary upload promotion and image tools are required | Usable Media processing before demo seeds  |
 | F5 remaining | M2 supplies further consumers; Media core and access policy pass           | Extended content/media governance          |
 | F6           | F8 and M5 expose concrete capability/module needs                          | Evidence-backed independent module pattern |
-| F7           | B0 passes and the user supplies the Vite admin source                      | Integrated admin foundation                |
+| F7           | B0 passes and the replacement admin plan is approved                       | Integrated admin foundation                |
 | F8           | M3S and M5 define proven media/showroom needs                              | Default-site mobile core                   |
 | F9           | Web/mobile/media/AI runtime shapes are implemented and measurable          | Primary-cloud operating evidence           |
 | D1           | F3 and current single-site gateway contracts pass                          | Complete default-site catalog backend      |
 | D2           | D1 product invariants are stable                                           | Demo cart/order flow                       |
-| D3           | B0 passes, F7 passes, and the supplied Vite admin exists                   | P0 admin-validated ecommerce demo          |
+| D3           | B0 and F7 pass                                                           | P0 admin-validated ecommerce demo          |
 | D4           | B0 passes and concrete client storefront requirements are documented       | Client-specific public commerce flow       |
 | M2           | B0/P0 supplies stable backend and admin content operations                 | Governed CMS/composition corpus            |
 | M5           | F5 baseline assets and the storefront/admin consumers pass                 | Bounded web-first showroom                 |
@@ -670,7 +701,7 @@ are superseded by this checkpoint.
 
 ## Backend Ecommerce Exit Gate - Release B0
 
-- [ ] Complete the post-D2 dependency maintenance review before release sign-off:
+- [x] Complete the local post-D2 dependency maintenance review before release sign-off:
       target current stable, supported, mutually compatible runtime/build/test
       packages and container bases. Validate compatible updates and stage major
       migrations separately. Retained older versions need a documented concrete
@@ -681,7 +712,11 @@ are superseded by this checkpoint.
       control under maintenance D9-D11, then close the ledger at D12. Reuse the
       existing docs index and evidence folders; preserve accepted proofs, private
       settings and rollback data. Measure waste before deleting it. D2 advisory
-      attribution remains the next task; cleanup does not reopen tenant/cloud work.
+      attribution and D7 host/native are accepted at their recorded scopes. ClamAV/D4
+      investigation is DEFERRED under the November10 demo-only stale-signature
+      exception; production freshness remains unresolved. Disclose that exception
+      in B0 evidence, not as production security acceptance. Cleanup does not
+      reopen tenant/cloud work.
       Treat maintenance as the active foundation priority: prepare compatible
       changes with exact consumer tracing and focused proofs before advancing;
       distinguish reviewed candidates, source preparation and deployed acceptance.
@@ -693,29 +728,22 @@ are superseded by this checkpoint.
       passes: runtime=0, tooling=0, deferred-web=47, unresolved=0. Maintenance D2 is
       accepted locally; image rollout/parity/scans remain D8/B5-owned. Corrected attribution
       keeps Web findings visible and blocks unknown ownership. Legacy Web is
-      excluded from backend B0 shipping, with remediation owned by F7/D3 before
-      reuse; this does not certify the vulnerable Web packages as safe.
-      Nov 3 full module/log trace maps all 19 owners and 98 declared libraries.
-      Maintenance D3 host acceptance is complete; D4 owns confirmed scanner-update denials,
-      D5 owns the EOL lint cohort and D7 must account for Prisma 6 security
-      support ending Nov 19. Current running images still carry older Joi and
-      require the D8/B5 rollout/scan proof. See the maintenance execution report
-      for exact consumers, deprecated-package paths and optional cleanup findings.
-      Full workspace audit is collected and attributed: no high/critical backend
-      runtime records, but 70 high/critical backend-tooling advisory records
-      across 18 package names require D5 remediation. Preserve all Web and lower
-      severity records; the production gate alone does not close maintenance.
-      D3 now prepares Node 24.22.2 LTS as the newest explicitly documented
-      Prisma 6-compatible line, superseding the earlier proposed Node 26 target.
-      Local/CI/Docker source pins agree; Windows native/import/preload/configuration
-      checks and full tooling/watch regressions pass on Node 24. D3 host acceptance
-      is complete; deployed-image acceptance remains pending under D8/B5. No claim is made that
-      Node 22 is unsupported.
-      [Cost/priority assessment](docs/reports/2026-10-28-dependency-maintenance-assessment.md)
-      is complete; batch selection, implementation and validation remain open.
+      excluded from backend B0 shipping. Under the November16 replacement decision,
+      its findings are preserved historical risks, not active dependency repair
+      tasks; a new Web implementation gets its own plan/dependency selection.
+      Do not reuse or certify the vulnerable legacy packages as safe.
+      The earlier full-workspace audit and Prisma 6 support review are dated
+      baselines. Use the scoped D5/D6 findings for ongoing remediation. D3 host
+      evidence uses Node 24.22.2 and D7 host/native uses Prisma 7.10.1. The
+      D8 local packaged parity and the image gate passed on eleven patched
+      image IDs. Running-service and current release/CI evidence remain open.
+      [D12 maintenance evidence](docs/reports/2026-10-31-dependency-maintenance-execution.md#december5-d12-maintenance-ledger-reconciliation)
+      records the local reconciliation. [Current B0 obligations](docs/reports/2026-10-31-b0-release-evidence.md)
+      retain the live, recovery and hosted results. The historical
+      [cost/priority assessment](docs/reports/2026-10-28-dependency-maintenance-assessment.md)
+      retains its original batch priorities.
       [Frozen package realignment](docs/reports/2026-10-28-package-realignment.md)
-      is complete on the host with unchanged dependency inputs; image rollout
-      and the remaining maintenance decisions/validation remain open.
+      records the October 28 host baseline for the later accepted D8 image inputs.
       [Community SeaweedFS transition](docs/reports/2026-10-28-seaweedfs-transition.md)
       is accepted through local M1-M7: native S3/isolation/restart proofs, scoped
       persistent setup, verified 302-object cutover and deployed Media/Gateway
@@ -744,20 +772,19 @@ are superseded by this checkpoint.
 
 # RELEASE P0 - ADMIN-VALIDATED ECOMMERCE
 
-Execution order: `F7 -> D3`, after B0 and after the user supplies the Vite admin
-source. Backend work does not wait for this source.
+Execution order: `F7 -> D3`, after B0 and the separate admin architecture
+and component-reuse review.
 
 ## F7 - Admin Integration Foundation
 
-Purpose: import and adapt the separately developed Vite admin as a consumer of
-the stable B0 gateway contracts. F7 does not create a storefront or convert the
-admin to Next.js.
+Purpose: integrate the approved admin as a consumer of the stable B0 gateway
+contracts. Storefront work remains under D4.
 
 ### Admin Import And Runtime Boundary
 
-- [ ] Import the supplied source as `apps/admin` and inventory its routes,
-      dependencies, state, environment, build, tests, and assets before edits.
-- [ ] Keep Vite unless evidence at integration time proves an unmet requirement.
+- [ ] Review available source, architecture and component reuse in the
+      separate plan before implementation. Inventory routes, dependencies,
+      state, environment, build, tests and assets of any selected source.
 - [ ] Configure gateway base URL, public client ID, application origin, and
       deployment paths through environment/registry settings rather than fixed
       production assumptions.
@@ -765,8 +792,8 @@ admin to Next.js.
       internal gRPC, service URLs, S2S keys, or trusted-context construction.
 - [ ] Select and prove the browser session/BFF/proxy topology against the real
       deployment requirements available at F7 entry.
-- [ ] Preserve current `apps/web` as a rollback/compatibility implementation
-      until D3 parity passes.
+- [ ] Follow the separate Web retirement/replacement plan; do not maintain
+      legacy `apps/web` as the admin's rollback/compatibility prerequisite.
 
 ### Integration Foundations
 
@@ -781,16 +808,18 @@ admin to Next.js.
 
 ### F7 Exit Gate
 
-- [ ] The supplied Vite admin builds and authenticates through the gateway at a
+- [ ] The approved admin builds and authenticates through the gateway at a
       configurable local/test origin.
 - [ ] Its session and proxy behavior matches the chosen deployment contract.
 - [ ] It owns no backend, identity, media, storage, tenant, or entitlement
       policy.
-- [ ] Current `apps/web` remains available as rollback until D3 exits.
+- [ ] Legacy `apps/web` retirement/replacement follows its separate approved
+      plan; maintaining or reusing its dependencies is not this gate's rollback
+      requirement. The November16 decision supersedes the old retention rule.
 
 ## D3 - Admin Product Flow
 
-Purpose: prove the operator side of B0 through the supplied Vite admin and the
+Purpose: prove the operator side of B0 through the integrated admin and the
 real gateway contracts.
 
 - [ ] Authenticate, refresh, and log out an admin through the gateway.
@@ -819,7 +848,7 @@ real gateway contracts.
 
 ## Admin-Validated Ecommerce Exit Gate - Release P0
 
-- [ ] The Vite admin exercises B0 Product, Taxonomy, Media-reference, and Order
+- [ ] The integrated admin exercises B0 Product, Taxonomy, Media-reference, and Order
       contracts through the gateway.
 - [ ] Backend behavior remains independently testable without the panel.
 - [ ] The release records configurable client/deployment inputs and does not
@@ -2231,10 +2260,11 @@ not a claim that commercial SaaS productization exists.
 2. Preserve completed D1 Batches 0-4 and F5 Core Media; final suites/live gates
    and the D1 exit report passed on 2026-10-12. Do not repeat these proofs or
    rebuild/reset without a new relevant change or failure.
-3. Start D2 with the evidence-first audit in `docs/current-focus.md`, then
-   complete D2 and close B0 through a deterministic gateway-only Product,
-   cart, idempotent demo-checkout, Order, denial, replay, and rollback proof.
-4. When Salar supplies the Vite admin, execute `F7 -> D3` and close P0. Keep
+3. Complete the remaining maintenance gates and B0 evidence. Product D2 was
+   accepted on 2026-10-28. Retain the gateway-only Product, cart, idempotent
+   demo-checkout, Order, denial, replay and rollback contracts. Reconcile
+   only missing B0 proofs. [Current work](docs/current-focus.md#maintenance-d6)
+4. After B0 and the separate admin review, execute `F7 -> D3` and close P0. Keep
    client origins, proxy paths, domains, and deployment endpoints configurable.
    D4 is a separate non-gating track that begins only after concrete storefront
    requirements are documented.

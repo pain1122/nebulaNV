@@ -20,7 +20,7 @@ const config: Config = {
     "<rootDir>/test/checkout-recovery.unit.spec.ts",
   ],
   moduleFileExtensions: ["ts", "js", "json"],
-  transform: { "^.+\\.ts$": ["ts-jest", { tsconfig: "tsconfig.json" }] },
+  transform: { "^.+\\.ts$": ["ts-jest", { tsconfig: "tsconfig.test.json" }] },
   setupFiles: ["dotenv/config", "<rootDir>/test/jest.env.ts"],
   clearMocks: true,
 };

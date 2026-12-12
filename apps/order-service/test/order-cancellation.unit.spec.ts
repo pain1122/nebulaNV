@@ -54,7 +54,7 @@ function harness() {
           nextRetryAt: new Date(0),
           failures: 0,
           createdAt: new Date(),
-        } as OrderCancellation;
+        };
         return Promise.resolve(row);
       },
     ),

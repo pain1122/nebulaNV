@@ -1,5 +1,5 @@
 import { Injectable, OnModuleInit, Inject, Logger } from '@nestjs/common';
-import { ClientGrpc } from '@nestjs/microservices';
+import type { ClientGrpc } from '@nestjs/microservices';
 import { Metadata } from '@grpc/grpc-js';
 import { firstValueFrom, timeout } from 'rxjs';
 import { userv1 as user } from '@nebula/protos';

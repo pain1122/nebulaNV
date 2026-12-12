@@ -23,6 +23,8 @@
 - These requirements apply to each subsequent change. Preserve earlier passing
   evidence unless a new relevant change/failure invalidates it. Broad/long
   execution stays with Salar; preparation and focused checks stay with the agent.
+- Give Salar-run commands one attempt, with zero automatic retries and no
+  agent-added timeout. Preserve the exit code and logs for review.
 
 ## Evidence Before Security Or Architecture Recommendations
 

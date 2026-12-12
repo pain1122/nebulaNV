@@ -1,6 +1,13 @@
 ﻿# Docker Configs
 
+The November 28 D8 closeout verifies the eleven patched local images,
+including all nine Prisma client/adapter bindings. D7 owns the host and
+native database evidence. B1/B4/B5 retain startup, recovery and hosted
+verification. [D8 closeout](reports/2026-10-31-dependency-maintenance-execution.md#november28-d8-local-closeout-and-release-handoff)
+
 ## Prisma 7 owner preparation (November 7)
+
+The following is the November 7 preparation checkpoint.
 
 Each migrated owner's `prisma.config.ts` joins selected schema generation and
 legacy install inputs. Its CJS client compiles under `dist/generated/prisma`
@@ -12,14 +19,14 @@ pass. Realm DEFAULT/OPERATOR still share one image. Tenant Authority adds the
 final config COPY; its candidate compilation/spec/tools types, strict lint/92
 tests and native populated/seed/role/resolver/audit/rollback/cleanup pass. Root
 CLI/client pins and final owner now match7.10.1 in source; offline lockfile-only
-publication synchronization passes. Combined frozen install and installed final
-reconciliation remain pending. BuildKit verifies all60 local COPY inputs and
+publication synchronization passed at this checkpoint. Combined frozen install
+and installed reconciliation were pending. BuildKit verified 60 local COPY inputs and
 the selected graph has no sibling application dependency (static graph check,
 not an application image proof). Sibling source/schema test inputs do not enter the app graph.
 Media's recovery helper selects legacy versus modern clients from the image manifest,
 supporting existing images while refusing stale output in a modern image.
-All nine prepared owner image acceptances remain D8 work. The maintenance report records exact
-input cohorts and detailed evidence.
+The [maintenance report](reports/2026-10-31-dependency-maintenance-execution.md)
+records the later accepted inputs and owner evidence.
 
 ## Purpose
 
@@ -153,8 +160,8 @@ Purpose:
 - Builds all backend services from one shared Dockerfile.
 - Targets immutable official `node:24.22.2-bookworm` and
   `node:24.22.2-bookworm-slim` image-index digests for build and runtime stages,
-  matching `.node-version` and both CI jobs. D3 Windows host proof passes; the
-  grouped D8 Linux rebuild remains pending. Older images are not certified by this pin.
+  matching `.node-version` and both CI jobs. D3 verified Windows host tooling
+  and D8 verified the Node version on eleven local Linux image IDs.
   This prevents sequential service targets from resolving different base bytes
   during one build. Updating either digest is an explicit dependency/security
   maintenance change followed by backend image and scan evidence.

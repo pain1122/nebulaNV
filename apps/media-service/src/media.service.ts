@@ -1357,7 +1357,7 @@ export class MediaService implements OnModuleDestroy {
             originalFilename: dto.originalFilename ?? filename,
           }
         : this.deriveSensitiveLibraryMetadata(
-            accessClass as SensitiveAccessClass,
+            accessClass,
             filename,
             dto.displayName,
             dto.originalFilename,
@@ -1999,7 +1999,7 @@ export class MediaService implements OnModuleDestroy {
             input.originalFilename,
           )
         : this.deriveSensitiveLibraryMetadata(
-            accessClass as SensitiveAccessClass,
+            accessClass,
             filename,
             input.displayName,
             input.originalFilename,

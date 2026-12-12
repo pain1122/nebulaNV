@@ -5,7 +5,7 @@ import eslint from "@eslint/js";
 import globals from "globals";
 
 const rootRequire = createRequire(
-  new URL("../../package.json", import.meta.url),
+  new URL("../../apps/auth-service/package.json", import.meta.url),
 );
 const eslintPluginPrettierRecommended = rootRequire(
   "eslint-plugin-prettier/recommended",

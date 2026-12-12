@@ -38,7 +38,6 @@ COPY apps/product-service/package.json apps/product-service/package.json
 COPY apps/settings-service/package.json apps/settings-service/package.json
 COPY apps/taxonomy-service/package.json apps/taxonomy-service/package.json
 COPY apps/user-service/package.json apps/user-service/package.json
-COPY apps/web/package.json apps/web/package.json
 
 COPY packages/clients/package.json packages/clients/package.json
 COPY packages/config/package.json packages/config/package.json
@@ -161,7 +160,7 @@ RUN --mount=type=cache,id=nebula-pnpm-store,target=/root/.local/share/pnpm/store
 # Selected graph: prune once, then let content-addressed copies isolate install,
 # generation and compilation inputs. Unrelated source can rerun pruning only.
 FROM build-base AS graph-pruner
-RUN pnpm add --global turbo@2.5.8
+RUN pnpm add --global turbo@2.9.14
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml .npmrc turbo.json tsconfig.base.json ./
 COPY apps/auth-service ./apps/auth-service
 COPY apps/realm-auth-service ./apps/realm-auth-service
@@ -269,9 +268,12 @@ WORKDIR /workspace
 
 ENV NODE_ENV=production
 
-RUN apt-get update && \
-    apt-get install -y --no-install-recommends \
-      ca-certificates openssl libpcre2-8-0 perl-base && \
+# Upgrade the affected Bookworm packages with retries disabled while updating APT.
+RUN apt-get -o Acquire::Retries=0 update --error-on=any && \
+    DEBIAN_FRONTEND=noninteractive apt-get -o Acquire::Retries=0 install -y --no-install-recommends \
+      ca-certificates openssl libpcre2-8-0 perl-base \
+      apt libapt-pkg6.0 libpam-modules libpam-modules-bin \
+      libpam-runtime libpam0g libzstd1 && \
     rm -rf /var/lib/apt/lists/* && \
     rm -rf /usr/local/lib/node_modules/npm \
       /usr/local/lib/node_modules/corepack \

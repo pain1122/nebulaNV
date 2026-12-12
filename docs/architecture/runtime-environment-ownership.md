@@ -94,9 +94,9 @@ The selected-native preload now checks the effective MEDIA_S3_INTERNAL_ENDPOINT
 or MEDIA_S3_ENDPOINT fallback and the effective MEDIA_S3_PUBLIC_ENDPOINT against
 its existing loopback policy. An unused legacy fallback does not override a valid
 internal endpoint; local storage mode does not use S3 endpoints. Nest precedence,
-credentials and owner-specific database rewriting are preserved. The active
-Media service remains in Docker because scanner TCP is intentionally unpublished;
-these checks do not certify a native Media watch profile.
+credentials and owner-specific database rewriting are preserved. The prepared
+Media profile uses Docker with private scanner TCP. The recorded checks cover
+that profile.
 
 Backend boot reads the literal rendered Media storage configuration without
 emitting it, checks the matching healthy storage dependency and chooses MinIO or

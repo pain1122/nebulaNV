@@ -156,6 +156,40 @@ describe("Media processing publication", () => {
     expect(store.fail).not.toHaveBeenCalled();
   });
 
+  it("publishes only after a clean scan of the retried upload", async () => {
+    const bytes = await png();
+    const { worker, store, storage, scanner, job } = workerHarness(bytes);
+    const retryJob = {
+      ...job,
+      attempts: job.attempts + 1,
+      leaseToken: "00000000-0000-4000-8000-000000000014",
+    };
+    const interruption = new ProcessingError(
+      "scanner_response_incomplete",
+      true,
+    );
+    store.claim.mockResolvedValueOnce(job).mockResolvedValueOnce(retryJob);
+    scanner.scan.mockRejectedValueOnce(interruption);
+
+    await worker.runOnce();
+    expect(store.fail).toHaveBeenCalledWith(job, interruption);
+    expect(storage.writeCopy).not.toHaveBeenCalled();
+    expect(store.complete).not.toHaveBeenCalled();
+
+    await worker.runOnce();
+    expect(storage.readUpload).toHaveBeenNthCalledWith(
+      2,
+      retryJob.media,
+      retryJob.expectedUploadBinding,
+    );
+    expect(scanner.scan.mock.calls).toEqual([[bytes], [bytes]]);
+    expect(storage.writeCopy).toHaveBeenCalledTimes(1);
+    expect(store.complete).toHaveBeenCalledWith(
+      retryJob,
+      expect.objectContaining({ scanner: "ClamAV test/database" }),
+    );
+  });
+
   it.each([
     new ProcessingError("scanner_timeout", true),
     new ProcessingError("scanner_unavailable", true),

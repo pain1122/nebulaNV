@@ -25,9 +25,7 @@ const RECORD_KIND = /^[A-Z][A-Z0-9_]{0,63}$/;
 export type MigrationSourceOwner = "USER_SERVICE" | "AUTH_SERVICE";
 export type JsonPrimitive = string | number | boolean | null;
 export type JsonValue =
-  | JsonPrimitive
-  | JsonValue[]
-  | { [key: string]: JsonValue };
+  JsonPrimitive | JsonValue[] | { [key: string]: JsonValue };
 
 export type MigrationKey = Readonly<{
   id: string;
@@ -316,13 +314,13 @@ export function sealMigrationArtifact(input: {
   };
   const manifestHmac = hmac(input.recordHmacKey, canonicalManifest(manifest));
   const manifestDigest = sha256(
-    canonicalMigrationJson({ manifest, manifestHmac } as unknown as JsonValue),
+    canonicalMigrationJson({ manifest, manifestHmac }),
   );
   const plaintext = canonicalMigrationJson({
     manifest,
     manifestHmac,
     records,
-  } as unknown as JsonValue);
+  });
   const nonce = input.nonce ?? randomBytes(12);
   if (!Buffer.isBuffer(nonce) || nonce.length !== 12) fail("nonce_invalid");
   const header = {
@@ -347,7 +345,7 @@ export function sealMigrationArtifact(input: {
     ciphertext: base64url(ciphertext),
     authenticationTag: base64url(cipher.getAuthTag()),
   };
-  const serialized = `${canonicalMigrationJson(artifact as unknown as JsonValue)}\n`;
+  const serialized = `${canonicalMigrationJson(artifact)}\n`;
   if (Buffer.byteLength(serialized, "utf8") > limits.maxBytes)
     fail("size_limit_exceeded");
   return {
@@ -574,7 +572,7 @@ export function openMigrationArtifact(
     canonicalMigrationJson({
       manifest,
       manifestHmac: payload.manifestHmac,
-    } as unknown as JsonValue),
+    }),
   );
   return {
     manifest,

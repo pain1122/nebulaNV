@@ -1,1147 +1,1016 @@
-# Current Focus - Media, Dependency Maintenance And B0
-
-Updated: 2026-11-07. Execution order: **M -> D -> B**. D7 host/native acceptance passes;
-next operator-owned obligation is **D4 scanner signature freshness**. D8 image acceptance remains open.
-This checklist ends at backend ecommerce release B0. F7/D3 Vite admin integration
-will receive a separate checklist; it is outside this implementation scope.
-
-## November 7 D7 Tenant Authority And Root
-
-Salar's full Realm foundation transcript verifies both deployments and removal
-of two disposable DBs; agent confirms zero Realm verification DBs remain. All nine
-owners now have host/native acceptance. Tenant Authority is the final owner on the
-approved CLI/client/adapter7.10.1, pg8.23.1/dotenv17.2.3 cohort. Root CLI/client
-pins join the same install. All nine owner manifests/configs now match in source;
-The publication preparation now synchronizes the root/Tenant lock importers;
-installed identities agree7.10.1; final native/clean CLI acceptance now passes.
-
-Candidate generation/source/spec/tools types, strict lint and92 tests pass.
-All17 authority policy bodies,21 models/27 enums and eight migrations are
-unchanged. All six CLI clients use the adapter. Four awaited cleanup wrappers
-pass16 lifecycle cases; stdin narrowing passes eight byte/string/error cases.
-Source scans omit only generated Prisma, retaining handwritten-code assertions.
-Batch2 verifier now counts exact default manifest pairs: its required nine events
-pass with20 real revision-one rows present, preserving later control-plane data.
-
-Actual PG18 checks pass for original native migrations, Prisma6-populated bigint/
-dates, base/role/editor seed guards/reruns, actor resolution, default actor
-evidence, independent audit v1/v2 HMAC chain and epoch reference, append-only/
-uniqueness/rollback and owned DB/pool cleanup. Nine focused orchestration/legacy
-optional-peer checks pass. Static60-input COPY existence and owner graph checks
-pass; sibling schemas/source copied for tests are not app build dependencies.
-
-Publication checkpoint: offline lockfile-only synchronization passes; all19
-importers match and no new package identities are introduced. BuildKit verifies
-all60 COPY inputs. No dependency installation or application rebuild ran.
-
-Salar's frozen install succeeds in46.9s; no reinstall needed. Installed identity
-and lock review pass for root/all nine owners and19 importers. Scoped dependency
-gate passes runtime0/tooling0/unresolved0, deferred-Web47. Actual installed
-source/spec/tools no-emit types, strict lint and92 tests/19 suites pass. The
-eight-service test-type gate passes132 files with zero errors. Lock hash and
-published content remain unchanged. No build, Docker/Compose or SQL ran in this
-preparation. Existing candidate native evidence does not certify installed runtime.
-
-Operator results accepted without reruns:
-
-- Scoped installed build exits0 (explicit operator report; installed-build.log).
-- Installed native receipt reports success=true/cleaned=true for owned DB
-  nebula_authority_verify_045bcdf747d0; native exit0 follows the successful
-  helper/guarded operator flow, not a separately persisted numeric exit record.
-- Clean CLI shows eight migrations current, SQL controls and both base/control-
-  plane seeds CREATED then ALREADY_CURRENT in nebula_authority_verify_3fd370a0efdd.
-  Exit0 is accepted from the operator's no-STOP guarded flow; the log does not
-  separately print the numeric exit. The reviewed runner throws on cleanup
-  failure; no independent catalog query or command rerun is claimed.
-- Clean CLI NativeCommandError wraps Prisma config/schema stderr notices.
-  Native proof also logs expected sanitized prisma_error for append-only/P2002
-  denial controls. Neither is an identified unexpected database failure.
-
-PowerShell execution rule: NativeCommandError can represent native stderr
-without a nonzero process exit. Capture `$LASTEXITCODE` immediately after each
-native command and retain the nonzero STOP check. Accept success only with the
-exit result and expected proof/cleanup evidence; inspect unexpected stderr even
-when exit0. Never suppress errors or classify them as informational by label alone.
-
-Classification: **D7 PASS for source/installed host/generated client/native PG18**.
-No running-image, current hosted-CI, D4 freshness or B0 acceptance is implied.
-Evidence directory: .ci-evidence/dependency-review/d7-prisma/tenant-authority/.
-See installed-native-result.json, installed-native.log, installed-build.log,
-installed-clean-cli.log and the earlier installed-preparation-result.json.
-
-Next operator-owned action: D4 official scanner update/freshness verification,
-only after inspecting and respecting persisted cooldown. Last recorded eligibility
-is November8 07:13:48UTC / 10:43:48Tehran; loaded definitions were28145/October6.
-Confirm Docker/WSL egress, use the existing supported updater once when eligible,
-then inspect updater outcome and the loaded daemon VERSION. Stop on403/429 or
-new cooldown; do not delete cooldown state, bypass AV or start a second updater.
-Do not repeat accepted D7 proofs, reinstall, rebuild images or resume F4 features.
-D4, D5/D6, D8-D12 and B0 obligations remain; no next-phase work runs in this task.
-
-D4 inspection preparation: a local ignored read-only collector is prepared at
-.ci-evidence/dependency-review/d4-scanner-inspect.cjs. Agent reviewed retained
-receipts/config/source only and ran synthetic parser/wire checks; no Docker,
-CDN request, update or live health command ran. Current persisted cooldown,
-signature files, loaded VERSION and health must be observed by the operator;
-November8 eligibility above is historical, not live authorization.
-
-```powershell
-fnm exec --using=24.22.2 node .ci-evidence/dependency-review/d4-scanner-inspect.cjs inspect
-$d4Exit = $LASTEXITCODE
-"exit_code=$d4Exit"
-if ($d4Exit -ne 0) { throw 'STOP: review D4 inspection receipt; do not update' }
-```
-
-Prerequisites: repository root, Node24.22.2, existing Docker/scanner/Media
-containers running and retained signature volume; VPN is not needed for these
-local reads. Receipt/raw local evidence goes under
-.ci-evidence/dependency-review/d4-scanner-freshness/inspection-\*/.
-Stop on FAIL, WAIT_COOLDOWN or BLOCKED_REVIEW. ELIGIBLE_FOR_NETWORK_REVIEW only
-establishes the inspection prerequisites; it does not verify CDN routing or
-authorize an update. Return that receipt before any updater action. FreshClam
-can itself exit0 while skipping updates during cooldown; neither exit0, image
-health nor disk headers alone establish loaded-definition freshness.
-
-Remaining D4 acceptance: official updater success/current-version evidence
-without unresolved403/429/new cooldown; loaded daemon version matches updated
-disk daily version; scanner healthy/PONG after reload; benign/EICAR controls
-retain expected outcomes; original volume/controls remain. Reuse accepted
-engine/image/PG18/Redis evidence. No new age limit, mirror, restart or F4 work.
-Exact files, findings and evidence:
-[maintenance report](reports/2026-10-31-dependency-maintenance-execution.md).
-
-## November 7 D7 Realm Auth
-
-Salar accepts User's scoped clean CLI proof; zero User verification DBs remain.
-Seven owners have host acceptance. Realm Auth source is prepared on matching
-CLI/client/adapter7.10.1, pg8.23.1 and dotenv17.2.3 using the same audited bytes.
-Its13 models/enums, original migration, fixed DEFAULT/OPERATOR deployments and
-all nine migration/CLI policy bodies remain unchanged. No F4 activation.
-
-Candidate generation/source compilation, actual spec/tools types, strict typed
-lint and all56 tests pass. Test typing replaces the default-project20 fallback;
-one existing deployment-selector inference error is corrected without changing
-assertions. Logging checks retain the exact sanitized marker and shutdown check.
-Seven focused runner scope/seed/foundation/cleanup regressions pass.
-
-Native PG18 checks pass for both deployments: Prisma6-populated DEFAULT boundary/
-key preservation, seeds/reruns/crossed conflicts/readiness, concurrent operator
-staging/verify/password denial/generation guard/rollback, actual encrypted
-concurrent import/rerun/login/rollback and terminal receipts. All five CLI tools
-run against owned synthetic fixtures. Keys stay in memory; artifacts/pools/two
-DBs are cleaned. Static59-input Docker COPY existence and isolated graph checks
-pass; BuildKit/runtime acceptance remains D8.
-
-Root install succeeds in1m30.8s/exit0. Installed CLI/client/adapter7.10.1,
-pg8.23.1/dotenv17.2.3 match candidate bytes. Actual source/spec/tools types,
-strict lint/all56 tests, narrow lock review and fresh dependency gate
-(runtime0/tooling0/unresolved0; deferred-Web47) pass. Installed native checks
-repeat both-deployment seed/readiness/stage/encrypted import/login/rollback and
-owned cleanup successfully. All19 importer specifiers match; package identities,
-integrities and snapshot runtime maps are unchanged.
-
-The full clean CLI/SQL foundation proof now passes both deployments; Salar's
-transcript confirms cleanup of two DBs and agent observes no remaining Realm
-verification DB. Resume Tenant Authority/root above; host acceptance does not
-certify running images. Tenant features stay paused.
-Exact consumer/evidence trace:
-[maintenance report](reports/2026-10-31-dependency-maintenance-execution.md).
-
-## November 7 D7 User
-
-Salar reports Blog's scoped clean CLI proof done; agent confirms zero remaining
-Blog verification databases. Six owners have host acceptance. User source is
-prepared on the same audited Prisma7.10.1/client/adapter, pg8.23.1 and
-dotenv17.2.3 cohort. Its model, both migrations and public contracts are unchanged.
-All five Prisma CLI consumers use the owner factory; their role/password/export
-policies stay. The editor seed now awaits cleanup, including failure paths.
-
-Candidate generation/source compilation, test/tools types, scoped typed lint
-and29 units pass. Actual PG18 checks pass for populated upgrade, both seeds and
-reruns/production refusal, login/profile/ownership/password-free lists, role
-audit/fixture, encrypted export/open/no-overwrite and uniqueness rollback. Only
-synthetic users and in-memory keys were used; owned artifacts, pools and DB were
-cleaned. UserService/CLI policy AST comparisons and cleanup regressions pass.
-The existing generic migration selector includes User; focused seed/scope/F4
-orchestration/cleanup checks pass. No tenant feature implementation resumes.
-
-Root install passes in1m42.1s/exit0. Actual CLI/client/adapter7.10.1,
-pg8.23.1 and dotenv17.2.3 match candidate bytes. Installed source/test/tools types,
-typed lint/all29 units, eight-service test types (132 files), narrow lock review,
-dependency gate (runtime0/tooling0/unresolved0; deferred-Web47) and actual native
-owner/five-CLI/legacy/crypto/SQL/cleanup checks pass. All19 lock importers match;
-package identities/integrities and snapshot runtime maps are unchanged.
-
-The full scoped clean CLI proof is now accepted from Salar's done; zero User
-verification databases remain. Resume Realm Auth above. Host results do not
-certify running images. Detailed evidence and consumer trace:
-[maintenance report](reports/2026-10-31-dependency-maintenance-execution.md).
-
-## November 7 D7 Blog
-
-Salar accepts the scoped Settings clean CLI proof; agent confirms no Settings
-disposable verification database remains. Five owners now have host acceptance.
-Blog source is prepared on the identical audited7.10.1 client/CLI/adapter and
-pg8.23.1 cohort. All three models/enum, original migration, empty seed and public
-method/mapper/DTO bodies stay unchanged. Catch/warn startup behavior is preserved.
-
-Candidate generation/compilation, test/tools types, typed lint and all28 units
-pass. Actual PG18 legacy category/post/comment/arrays/nulls/dates, empty seed,
-publication/archive/slug rules, mapper with real protobuf roundtrip, uniqueness/
-rollback/FK actions and zero-connection cleanup pass. The finite generic migration
-selector includes Blog with focused scope/cleanup/seed regressions passing.
-Root install now passes in27.8s/exit0. Actual six owner CLI/client/adapter versions
-agree7.10.1 with pg8.23.1. Installed Blog source/test/tool types, typed lint/all28
-units, eight-service test types (131 files), strict dependency gate, narrow lock
-and actual owner/legacy/empty seed/mapper-codec/SQL/cleanup checks pass. All19
-lock importers match; package identities/integrities and snapshot runtime maps
-are unchanged apart from the intended cumulative owner importer changes.
-The complete scoped clean CLI proof is now accepted from Salar's DONE; zero Blog
-verification databases remain. Resume User above. Host acceptance does not
-certify new images; grouped D8 images, signature freshness and hosted CI stay open.
-
-## November 7 D7 Settings
-
-Taxonomy's supplied native clean deploy/status succeeds for its single migration;
-agent confirms the exact disposable database is removed. Product, Order, Media
-and Taxonomy host acceptance stays valid. Settings source is now prepared using
-the identical audited7.10.1 client/CLI/adapter and pg8.23.1 cohort. Its model and
-migration are unchanged. The four existing seed helper/main ASTs and exact
-locales/currency symbols/default currency/cart TTL stay unchanged; cleanup now
-awaits disconnect on both success and failure without suppressing typed lint.
-
-Candidate generation/compilation, test/tools types, focused typed lint, all23
-units and native PG18 legacy typed-row/real seed create-rerun/value clearing/
-service/rollback/cleanup checks pass. Three in-memory lifecycle cases verify
-disconnect and primary/cleanup error reporting. Settings is also added to the
-existing finite migration scope; focused selection/cleanup/ownership checks pass.
-Root install now passes in1m27.3s/exit0. Actual Settings and the four earlier owners
-match CLI/client/adapter7.10.1 and pg8.23.1. Installed source/test/tool types,
-typed lint/all23 units, eight-service test types (130 files), strict dependency
-gate and actual owner/legacy-row/seed/rerun/type clearing/rollback/cleanup pass.
-All19 lock importers match; package versions/integrities and snapshot dependency
-maps are preserved, with only named deferred-Web peer metadata normalization.
-The named `fnm exec --using=24.22.2 pnpm.cmd db:verify:migrations settings` is now
-operator-accepted; no Settings disposable databases remain. This does not certify
-new application images. Resume Blog's handoff above; no Settings repetition.
-Blog, User, Realm Auth and Tenant Authority plus inherited root tooling remain;
-grouped D8 images, D4 signature freshness and B5 hosted CI are still open.
-
-## November 7 D7 Taxonomy
-
-Salar reports both installed Media7 clean/populated CLI proofs pass. Product,
-Order and Media host SQL acceptance is retained. Taxonomy source is prepared on
-the same audited CLI/client/adapter7.10.1, pg8.23.1 cohort. Its model and single
-migration are unchanged. Candidate generation/compilation, test/tool types,
-typed lint, all19 unit tests, empty CLI seed and real PG18 service/tree/JSON/
-uniqueness/concurrent system ensure/rollback/shutdown/owned cleanup checks pass.
-
-Salar's root install now passes in4m54.3s/exit0. Actual client/CLI/adapter versions
-match7.10.1 and pg8.23.1. Installed source/test/tool types, typed lint, all19 units,
-eight-service test types (129 files), strict dependency gate and actual native
-owner/seed/SQL checks pass. A separately SQL-authored legacy row preserves UUID,
-JSON false/zero/arrays, flags and millisecond timestamps through7 reads and seed
-rerun; owned databases/pools are cleaned. All19 lock importers match; package
-versions/integrities remain unchanged outside the intended Taxonomy importer.
-
-The supplied `fnm exec --using=24.22.2 pnpm.cmd db:verify:migrations taxonomy`
-proof now passes. The existing runner accepts this finite Taxonomy scope;
-selection, cleanup/fail-fast regressions, syntax/lint/format pass. This reuses the
-generic command, without a new alias or whole-backend verification. Complete
-native clean CLI deploy/status is accepted; this does not establish image acceptance. Settings, Blog, User,
-Realm Auth and Tenant Authority plus inherited root tooling still need D7 work.
-Retain pending grouped D8 application images and B5 hosted CI; no app rebuild now.
-
-## November 7 D4 resume
-
-All sixteen active containers and eleven backend readiness checks pass after
-restoring the eleven stopped existing application containers (exit255, no OOM;
-cause unproven). PG18.6 is running. Both recreated Redis containers now run7.4.12
-on the selected digest, preserving both original /data volumes and saved witnesses.
-Both owned witnesses are removed and cleanup persisted in RDB. The new reviewed
-ClamAV image preserves its named signature volume and passes benign/EICAR controls.
-The existing ignored dependency-review d4-nov7-rollout.json receipt now records
-infra-verified with exact identities and completed cleanup. No app image rebuilt.
-
-Media's subsequent clean/populated CLI proofs are now operator-accepted; use the
-Taxonomy handoff above next. No further infrastructure recreation is needed. FreshClam's single
-supported retry again received403; signatures remain28145
-datedOct6. Preserve cooldown until **Nov8 10:43:48 Tehran / 07:13:48UTC**. New
-scanner-image health does not prove fresh signatures or close D4.
-
-Hosted CI41849532008 failed on two Order test-fixture import-format errors;
-they are corrected locally, focused typed lint and all26 affected Order generated
-client import formatting checks pass. CI is still unaccepted under B5; do not
-mistake local formatting for a new hosted run. The report and preparation ledger
-record the missed helper boundary. The accepted Media host proofs and successful
-installed checks stay valid.
-
-## November 4 device handoff
-
-**Next objective: finish Media's native CLI migration proofs.** Salar's serialized
-install passed in3m46.1s with exit0. Actual CLI/client/adapter7.10.1, pg8.23.1 and
-generated Media source are present. Candidate preparation passed three type
-projects, 63 focused tests, 11 real PostgreSQL processing/derivative cases and
-14 recovery helper tests. Installed source/test/tool types, typed lint, 63 focused
-tests, the eight-service type gate (128 files), dependency security and contract
-preflight (24 tests) now pass. Installed check results and publication receipt are
-in the final section of the [maintenance execution report](reports/2026-10-31-dependency-maintenance-execution.md).
-Do not infer installed/native-CLI/image acceptance from candidate results.
-
-1. Confirm this checkpoint's installed checks in that receipt; run any explicitly
-   pending source/test/tool type, eight-owner test-type, lock/security checks.
-   Use existing Media `prisma-options`/CJS/config and exact caller trace in the
-   report; no further implementation is presumed necessary.
-2. With PostgreSQL18.6 ready, Salar runs `pnpm db:verify:media`, then
-   `pnpm db:verify:media:upgrade`, stopping on failure. These are the next complete
-   native CLI clean/populated upgrade proofs. No application rebuild is needed
-   for these host checks. Record actual results; preserve first errors and cleanup.
-3. After Media acceptance, trace the next D7 owner before changing it. Remaining:
-   Taxonomy, Settings, Blog, User, Realm Auth and Tenant Authority; root inherited
-   Prisma tooling also needs final reconciliation. Product/Order host gates are
-   already accepted. Tenant compatibility maintenance does not resume F4 features.
-4. Then follow D8's grouped runtime rollout and D4's remaining infrastructure/
-   scanner gates before B0. Avoid one image build per host-owner migration.
-
-For another device, clone/pull **main**, select `.node-version` (24.22.2), enable
-Corepack/pnpm10.17.1 and use `pnpm install --frozen-lockfile`; do not resolve a new
-lock or install CLI latest (currently an RC). See [Setup](../Setup.md) for shared
-producer generation/builds and example env materialization. Installs/builds stay
-Salar-owned. The current device's `.env`, `.nebula-storage`, journals, evidence,
-Docker images/volumes and generated output are deliberately absent from Git.
-Keep existing-device credentials private; another empty demo setup needs its own
-bootstrap, not copied secret values in source. Fresh-machine bootstrap remains
-the explicit B3 gate; successful source checkout does not prove it.
-
-SQL proofs need the custom PostgreSQL image from
-`docker/postgres/security.Dockerfile` (18.6/gosu1.20/Go1.26.10); a new device must
-build/load it before starting PostgreSQL. Seaweed's verified archive is available
-through the pinned release in `docker/seaweedfs/vendor-image.json`; follow
-[storage supply and setup](../docker/seaweedfs/README.md), retaining verification.
-Do not follow historical MinIO cutover instructions as a fresh bootstrap, attach
-old PostgreSQL17 data to18, or assume images/tags exist on a different machine.
-
-Reference map: [D2 accepted exit](reports/2026-10-28-d2-exit-proof.md),
-[build cleanup](ASAP-BUILD-CLEANUP.md),
-[Media/Seaweed acceptance](reports/2026-10-28-seaweedfs-transition.md),
-[dependency decision](reports/2026-10-28-dependency-maintenance-assessment.md),
-[current maintenance evidence](reports/2026-10-31-dependency-maintenance-execution.md).
-Tenant/cloud/CDN/admin work stays deferred. This is a continuation checkpoint,
-not a D7/D8/B0 completion or current-snapshot CI pass.
-
-## Accepted baseline
-
-D1, F5 Core and D2 Batches 0-4 are accepted. B0 is not signed off. Media scanning,
-immutable promotion, cropped saved sizes, watermarking, descriptive metadata and
-checksums have native/live evidence. Required signed upload headers are deployed.
-On Oct 31 all sixteen running containers were healthy; the Media database wrapper
-passed eight migrations, SQL constraints and eleven isolated database cases,
-then cleaned its disposable database.
-
-**SeaweedFS is active.** Gateway, Media and Seaweed are healthy, the initializer
-exited successfully, and all eleven backend health checks pass. MinIO is stopped
-with its data retained. The 302-object copy and persistent selection are verified;
-Seaweed-specific feature/recovery acceptance passes; current-snapshot hosted CI remains open.
-The original host frozen realignment passed without version or lockfile changes;
-the separate Nov 3 Joi 18.3.1 maintenance update now changes the host lockfile and
-passes its focused checks/fresh audit. Neither certifies all images. Build cleanup and the bounded
-Order/Gateway watch pilot are accepted. This end-of-day checkpoint is being
-published to main; current-snapshot hosted CI remains a separate B5 gate.
-
-Keep tenant implementation, cloud/CDN, file manager, real payments, frontend work
-and speculative package/env restructuring deferred. Storage credential namespaces
-are compatibility primitives, not completed tenant isolation. Community storage
-must operate without paid activation/subscriptions.
-
-History: [previous focus checkpoint](reports/2026-10-31-current-focus-checkpoint.md),
-[Media transition](reports/2026-10-28-seaweedfs-transition.md),
-[dependency assessment](reports/2026-10-28-dependency-maintenance-assessment.md),
-[host realignment](reports/2026-10-28-package-realignment.md),
-[D2 exit ledger](reports/2026-10-28-d2-exit-proof.md).
-
-## Execution rules
-
-Each checkbox is one action. Its files are the starting dependency trace; its
-completion condition is the exit gate. Record edited, unchanged-with-reason and
-explicitly deferred consumers in the active evidence report. Follow the
-[mandatory preparation checklist](testing/pre-suite-checklist.md) on every change;
-extend the trace only when an actual dependency requires it.
-
-Agent owns edits and cheap checks. Salar owns long installs/builds, Compose and
-native/live proofs unless explicitly asking the agent to execute them. Preserve
-valid passing evidence; repeat only affected checks. Group compatible image
-changes before export. No routine force builds, cache pruning or demo-volume
-resets. Never weaken contracts, inventory assertions or security policy for green.
-
-## M - Finish core Media and SeaweedFS setup
-
-Record M1-M7 results in the existing Media transition report. Already accepted
-signed-header/API and worker/database proofs remain the baseline.
-M1-M7 here are local Media task IDs, not the similarly named roadmap phases.
-
-Execution: **M2 prepare storage -> M3 reconcile consumers -> M4 prepare image
-supply -> M5 reconcile objects and activate -> M6 accept the running stack -> M7
-close evidence**. M2-M4 may be checked together while preparing their shared
-consumers. Keep live Media on MinIO until M5's prerequisites pass; prepared
-configuration is not an activated provider. Every operational handoff records
-exact PowerShell commands, prerequisites and expected results in the Media report.
-Salar runs long commands and stops at the first failure.
-
-- [x] **M1 - Complete the pinned SeaweedFS image security review.**
-      Files: docker/seaweedfs/compose.proof.yml;
-      scripts/storage/seaweed-s3-proof.mjs; scripts/backend.mjs security helpers;
-      .github/workflows/ci.yml.
-      Complete when: current authoritative release/support/license checks and
-      actual image findings are recorded against a digest; blockers are resolved
-      or explicitly open. A functional S3 pilot is not an image-security scan.
-      Oct 31: latest release/license and registry/platform digests reverified;
-      all 25 published advisory ranges reviewed. GHCR retry completed with a fresh
-      DB: zero HIGH/CRITICAL Alpine findings, one HIGH in compiled go-jose 4.1.5
-      (CVE-2026-116587; minimum fix 4.1.6). Selected current stable target is
-      **go-jose 4.1.7**, released Oct 30, including further security fixes.
-      The original vendor image was blocked; the patched hosted artifact now
-      passes security review and local S3/restart proof. See the Media
-      report for source/scan identities, compatibility cost and exact scope.
-      Candidate recipe and isolated override are prepared under docker/seaweedfs/;
-      static and native BuildKit checks pass with no warnings. Engine readiness
-      is restored; native Compose comparison changes only candidate image/pull
-      policy. First build passed go-jose tests/graph/hash guards, then failed on
-      unrelated module ZIP downloads (Google proxy HTTP 403). Checksum-verified
-      alternate proxy retry built successfully. Local candidate identity and
-      embedded 4.1.7/compiler/source/module-patch checks pass; the hosted scan
-      passes, and the hosted artifact's S3/restart proof now also passes.
-      Salar selected a hosted build route to avoid local download restrictions:
-      standalone .github/workflows/seaweed-vendor.yml builds/scans and exports a
-      short-lived checksummed archive. Evidence-gate helpers/tests live under
-      scripts/storage/seaweed-vendor-evidence\*.mjs. Hosted run
-      [41203305981](https://github.com/pain1122/nebulaNV/actions/runs/41203305981)
-      passed from isolated commit c26ca397: build, ten evidence tests, image scan,
-      evidence validation and export succeeded. Downloaded archive checksum,
-      embedded image config/layers and scan/version evidence are verified;
-      local image load/config/layer verification passes. Nov 2: Salar reports
-      all eleven backend readiness checks passing; the candidate tag still
-      matches the verified import. Salar reports all four proof operations pass;
-      agent inspection confirms session 0b263ed8a1e64a5246eefaed is complete and
-      the healthy proof container uses that exact verified image. M1 is accepted;
-      active Media still uses MinIO. Long operations remain Salar-owned.
-      This is the same M1 vendor task, not full backend CI acceptance.
-
-- [x] **M2 - Prepare persistent SeaweedFS alongside the active store.**
-      Files: docker-compose.yml; docker-compose.release.yml; .env.example;
-      deploy/.env.production.example; apps/media-service/.env.example;
-      docker/seaweedfs/{compose.storage.yml,filer.toml,.env.storage.example};
-      scripts/storage/{seaweed-setup,seaweed-setup.test,seaweed-storage-proof}.mjs;
-      .gitignore; .dockerignore.
-      Complete when: exact pinned-source behavior and both prepared renders agree
-      on credential loading, scoped Media access, bounded repeatable bucket
-      initialization, internal/public/native endpoints, readiness and separate
-      persistent object/filer metadata paths. Verify initializer reruns and denied
-      anonymous/out-of-scope access. App credentials must not grant admin access.
-      Record CORS origins/methods/signed headers and prepare preflight assertions.
-      Verify container recreation preserves stored bytes and metadata on the
-      actual prepared topology; the M1 restart proof alone is insufficient.
-      Use a new Seaweed volume and retain MinIO data plus a runnable rollback
-      configuration. Do not activate Media or remove old storage in this task.
-      Dependency trace and execution boundary are recorded in the Media report's
-      Nov 2 M2 preparation section. Reconcile actual startup/boundary/inventory
-      consumers before an active-stack handoff; do not test a half-switched stack.
-      Nov 2: opt-in fragment and native bootstrap/recreation proof are prepared.
-      Local/release renders preserve all 19 existing services; private generated
-      compose.env carries only port/origins to avoid redirecting release Media.
-      Root/Media env files and active Compose files remain unchanged. Salar's
-      native startup and initialization/rerun pass. The first witness stopped on
-      an incorrect 403-only header-preflight assumption; the proof now checks
-      actual withheld browser permission, with the failed empty journal preserved.
-      Fresh run 06d5f1e9e064cf004ee93b8b passes browser preflights, signed upload,
-      scoped access, actual container recreation and owned cleanup. Agent confirms
-      complete journal, different container ID, same accepted image and healthy
-      server. M2 preparation is accepted. Media remains on MinIO; M3 is next.
-
-- [x] **M3 - Reconcile storage-dependent runtime and tooling consumers.**
-      Files: scripts/backend.mjs; scripts/backend.test.mjs;
-      scripts/backend-dev-env.mjs; scripts/backend-dev.test.mjs;
-      apps/media-service/src/config/env.validation.ts;
-      apps/media-service/src/health.controller.ts;
-      apps/media-service/src/media.service.ts;
-      apps/media-service/src/processing/media-processing.storage.ts;
-      apps/media-service/src/dto/create-media.dto.ts.
-      Complete when: boot, native endpoints, health, backup assumptions, provider
-      labels and their fixtures agree with M2's prepared topology. Prefer existing
-      s3 compatibility labeling unless an actual requirement needs an enum change.
-      Existing generic S3 behavior is preserved where sufficient. Relevant scoped
-      tooling/env/storage and negative boundary checks pass without weakening
-      signatures, conditional writes or upload binding. M2 and M3 changes may be
-      prepared together; do not run active-stack startup until M5.
-      Nov 2: existing backend tooling now resolves storage from the effective
-      Media endpoint/healthy dependency; base MinIO remains selected alongside
-      Seaweed. Strict release checks reject management and unused-store ports.
-      Native checks cover actual effective MEDIA_S3 inputs without changing env
-      precedence or unused fallbacks; Media scanner transport stays unsupported.
-      Generic service storage/readiness/DTO logic is retained. Focused checks and
-      actual base renders pass. Salar reports full backend-tooling 86/86 and
-      backend-dev 16/16 passing, zero failures/skips. M3 preparation is accepted;
-      M4 supply/bootstrap integration is next. Live activation still belongs to M5.
-
-- [x] **M4 - Replace MinIO-specific CI and release image supply.**
-      Files: .github/workflows/ci.yml; .github/minio-offline.yml;
-      .github/seaweed-runtime.yml;
-      .github/workflows/seaweed-vendor.yml;
-      docker/seaweedfs/{vendor-image.json,compose.bootstrap.yml};
-      scripts/storage/seaweed-vendor-evidence.mjs;
-      scripts/storage/seaweed-vendor-evidence.test.mjs;
-      scripts/storage/seaweed-setup.test.mjs;
-      scripts/storage/seaweed-setup.mjs; package.json;
-      scripts/backend.mjs source-scan scope;
-      scripts/docker/release-image-inventory.mjs;
-      scripts/docker/record-image-identities.mjs;
-      scripts/docker/save-release-images.ps1;
-      scripts/docker/load-release-images.ps1; scripts/backend.test.mjs.
-      Complete when: a durable verified vendor source or reproducible build route
-      supports fresh machines and CI under actual network constraints; the
-      three-day M1 artifact alone is insufficient. Source/archive/config/layer
-      identities, local/release coverage and count/hash assertions match the
-      prepared topology. Verify imported config/layers without confusing Docker's
-      local store ID with the archive config digest. Reconcile M3's startup and
-      inventory consumers before handoff; retire MinIO supply only for the new
-      topology while preserving the M5 rollback route. Review any new public
-      vendor archive before publication. Final snapshot hosted CI remains B5.
-      Register the new setup regressions in the regular hosted quality command;
-      their focused local pass alone is not hosted CI coverage.
-      Nov 2: supply manifest, archive/load checks and existing-image container
-      bootstrap are prepared; 25 storage and seven focused CI/inventory tests pass.
-      Both renders add only the initializer; current Media stays unchanged.
-      Actual archive verification passes; Salar reports the initializer repeat
-      and updated full tooling suite pass (counts not supplied). Prepared selected
-      CI/local/release models validate with
-      15 images and gated initialization. Base local Media remains on MinIO.
-      Vendor release 431347730 is published as a non-latest prerelease; all eight
-      server asset checksums/sizes and the source tag match the reviewed input.
-      Public download and Docker load succeed; the final verifier exposed only
-      omitted User/OnBuild versus Docker's empty-string/null defaults. The narrow
-      correction and all 26 storage tests pass. Salar reports verify-loaded passes;
-      agent inspection confirms the sanitized pinned-identity/layer receipt.
-      M4 supply/bootstrap preparation is accepted; the missed two-sided boundary
-      and its prevention are logged in the mandatory preparation checklist. Full
-      current-snapshot hosted acceptance remains B5. Media activation stays M5.
-
-- [x] **M5 - Reconcile owned objects and activate SeaweedFS.**
-      Files: scripts/storage/; scripts/demo/gateway.mjs;
-      scripts/demo/runner.mjs; scripts/demo/state.mjs;
-      scripts/demo/commerce-runner.mjs; scripts/demo/commerce-state.mjs;
-      both Compose files and the M2/M3 runtime configuration;
-      docs/architecture/d2-demo-workflow.md; ignored .nebula-demo/ journals;
-      Media stored object keys/provider labels.
-      Requires accepted M2-M4 preparation. Complete when: the recorded copy or
-      owned-fixture recreation route has reconciled objects, metadata, keys,
-      checksums, Media rows/provider labels and journals, and Media is deliberately
-      activated on the prepared Seaweed configuration. Bound writes/processing
-      during transition so the inventory cannot drift; record the execution order
-      for the selected route before mutation. Define rollback including any new
-      post-switch writes; switching endpoints alone cannot reconcile them.
-      Activation is conditional on that reconciliation and readiness, not merely
-      a healthy empty bucket. Keep old storage intact through M6 acceptance. No
-      unrelated fixture deletion or silent database/volume wipe.
-      Nov 2: read-only plan finds 302 objects / 20,109,453 bytes and 250 currently
-      deliverable references. All rows already use s3/media; copy preserves IDs,
-      keys, rows and journals. Four intentionally cleaned retired outputs are
-      distinguished from 200 required approved outputs. The bounded transfer
-      helper's native copy receipt passes for all 302 objects; Gateway/Media and
-      old MinIO are stopped, with its volume retained. Persistent local selection
-      and native Media loopback env are prepared with hash-checked backups.
-      Media-only credentials are in private media.env, not shared root .env;
-      setup upgrades/reruns verify that derived file without rotating settings.
-      Actual default Compose and Node inventory agree on fifteen images, and the
-      selected release boundary passes. Forty storage tests and five focused
-      hosted-flag tooling cases pass. A stale third-file registration assertion
-      is corrected and logged. Salar reports 89 full tooling tests passing,
-      successful selected startup and all eleven backend health checks green.
-      Agent confirms actual Media s3/Seaweed routing, healthy running containers,
-      successful initializer and stopped retained MinIO. M5 is accepted.
-
-- [x] **M6 - Verify the running Media pipeline against SeaweedFS.**
-      Files: apps/media-service/test/http/media.http.e2e.spec.ts;
-      apps/media-service/test/grpc/media.e2e.spec.ts;
-      packages/api-client/test/{media-processing-live,media-processing-recovery,
-      media-derivatives-live,media-metadata-live,d1-references-live,
-      f3-live-flows}.mjs.
-      Complete when: prepared native/live proofs cover scan/promote/render,
-      presets/crop/watermark/metadata, bad-file denial, immutable approved bytes,
-      Product references and outage/restart recovery with owned cleanup on the
-      exact activated image. Exercise browser-style OPTIONS preflight and actual
-      upload with the required signed headers/origin, including denied origins;
-      SDK upload success alone is insufficient. No admin UI implementation needed.
-      Use existing test:media:\*:live, test:d1:references:live and test:f3:live
-      package scripts; fix provider assumptions before handoff. Reuse Oct 31 SQL
-      evidence unless a worker/store/schema change invalidates it. Distinguish
-      default-suite skips from separately executed opt-in proofs; record actual
-      commands/results and repeat only invalidated evidence.
-      Nov 2 preparation catches Media recovery forcing the old base Compose file;
-      it now honors the accepted default and has a native config-only check.
-      Gateway-issued upload proofs now assert allowed/denied browser-style
-      preflight and Origin-bearing PUT using the existing signed headers.
-      Eleven focused recovery and 41 storage tests pass; native feature/restart
-      proofs are now accepted as recorded below. Salar's whole-backend type gate passes all eight
-      owners/125 files. The final Media Jest fallback is corrected from removed
-      Supabase to Seaweed; Media-only no-emit recheck passes 21 files/errors=0
-      and typed lint passes. Next: the recorded Media suite, derivatives,
-      metadata, recovery, ready-Media references and F3 live sequence. The base
-      processing proof is included in the three feature modes; don't run it twice.
-      Salar reports the full six-command sequence passes. Detailed live/Jest
-      counts were not supplied; database opt-in evidence stays separate. Agent
-      confirms all sixteen selected running containers healthy after recovery,
-      actual Seaweed provider preserved, MinIO stopped and initializer exit zero.
-      M6 is accepted.
-
-- [x] **M7 - Close the Media transition evidence.**
-      Files: docs/reports/2026-10-28-seaweedfs-transition.md;
-      docs/services/media-service.md; docs/packages/api-client.md;
-      docs/docker-configs.md; docs/architecture/local-dev-and-docker-boot.md;
-      docs/current-focus.md; TODO-ALTERNATIVE.md.
-      Complete when: actual provider, source/images, security findings,
-      persistence/rollback instructions and consumer proofs agree. Keep remaining
-      limits explicit. Advance to maintenance only after M1-M6 are accepted.
-      Nov 2: current docs, runtime/provider/supply, native evidence, retained
-      rollback and known limits are reconciled. M1-M7 are accepted. No image,
-      credential, data, schema or runtime change follows this doc closure.
-      Maintenance D1 is next; B0/B4/B5 and later Vite/tenant/cloud work remain open.
+# Current Focus - Dependency Maintenance And B0
+
+Updated 2026-12-12. The adopted route is accepted Media/Seaweed, dependency
+maintenance, B0 evidence, then separately planned F7/D3 admin integration.
+Maintenance D1-D12 are distinct from similarly named product phases.
+
+## Next action
+
+Development, builds and runtime proofs use the local workstation through
+first-release preparation. B1–B4 are accepted locally. The B5
+candidate is prepared against the live public GitHub `main` ref.
+Review the publication target for the draft pull request that will
+run hosted CI. B6 sign-off follows B5. The server-side transfer test
+waits for the first deployment target.
+[B5 preparation](reports/2026-10-31-b0-release-evidence.md#december-12-b5-snapshot-and-hosted-ci-preparation)
+
+B1 scoped startup and B2 Orders and Checkout recovery are accepted. B3
+showcase and limits reruns, clean Seaweed bootstrap and D2 limits
+reset/recreation passed. The isolated PostgreSQL and Seaweed restores
+matched the original D1 showcase rows and all ten checked Media objects.
+Both isolated Redis restores passed. B4 is accepted locally. All 15
+Linux/amd64 release images loaded and their exact IDs matched. The
+isolated Media scan with daily 28202 and production `offline` mode is
+accepted. Further scanner proofs follow their task-list order.
+
+The December 12 B3 rehearsal resumed on the accepted image IDs and
+passed all 15 readiness checks. D1 reset and recreation retired the
+original 27 fixture IDs and verified 18 Products, two clean Media
+records and seven Taxonomies under new IDs, exit 0. Independent
+review matched the seven retained Orders, unrelated catalogue rows,
+19 protected container bindings and three active journals, exit 0.
+The offline rehearsal scanner stopped. D4 production freshness
+retains its deferred scope.
+[B3 local acceptance](reports/2026-10-31-b0-release-evidence.md#december-12-b3-local-acceptance)
+[B3 startup and recreation commands](reports/2026-10-31-b0-release-evidence.md#december-12-b3-same-container-resume-preparation)
+[B3 readiness check](reports/2026-10-31-b0-release-evidence.md#december-12-b3-recreation-readiness-check)
+[B3 recreation handoff](reports/2026-10-31-b0-release-evidence.md#december-8-b3-d1-reset-and-recreation-preparation)
+[B3 startup handoff](reports/2026-10-31-b0-release-evidence.md#december-8-b3-isolated-startup-and-showcase-handoff)
+[B3 target preparation](reports/2026-10-31-b0-release-evidence.md#december-8-b3-isolated-backend-preparation)
+[B1 startup acceptance](reports/2026-10-31-b0-release-evidence.md#december-5-b1-startup-acceptance)
+[B2 recovery acceptance](reports/2026-10-31-b0-release-evidence.md#december-5-b2-checkout-recovery-acceptance)
+[B3 showcase rerun acceptance](reports/2026-10-31-b0-release-evidence.md#december-5-b3-showcase-rerun-acceptance)
+[Runtime restore acceptance](reports/2026-10-31-b0-release-evidence.md#december-7-local-runtime-restore-acceptance)
+[D2 limits acceptance](reports/2026-10-31-b0-release-evidence.md#december-7-b3-d2-limits-seed-acceptance)
+[D1 limits acceptance](reports/2026-10-31-b0-release-evidence.md#december-7-b3-d1-limits-seed-acceptance)
+[Limits rerun acceptance](reports/2026-10-31-b0-release-evidence.md#december-7-b3-limits-rerun-acceptance)
+[Clean Seaweed acceptance](reports/2026-10-31-b0-release-evidence.md#december-7-b3-clean-seaweed-bootstrap-acceptance)
+[D2 limits recreation acceptance](reports/2026-10-31-b0-release-evidence.md#december-7-b3-d2-limits-recreation-acceptance)
+[PostgreSQL restore acceptance](reports/2026-10-31-b0-release-evidence.md#december-7-isolated-postgresql-restore-acceptance)
+[Seaweed restore acceptance](reports/2026-10-31-b0-release-evidence.md#december-7-isolated-seaweed-restore-acceptance)
+[Redis restore acceptance](reports/2026-10-31-b0-release-evidence.md#december-7-isolated-redis-restore-acceptance)
+[B4 local acceptance](reports/2026-10-31-b0-release-evidence.md#december-7-b4-local-recovery-acceptance)
+[D1 scope review](reports/2026-10-31-b0-release-evidence.md#december-7-b3-d1-reset-recreation-scope-review)
+[Isolated scanner stop](reports/2026-10-31-b0-release-evidence.md#december-7-b3-scanner-definition-version-stop)
+[Daily 28204 acquisition result](reports/2026-10-31-b0-release-evidence.md#december-7-b3-daily-28204-acquisition-stop)
+[Scanner alternative review](reports/2026-10-31-b0-release-evidence.md#december-7-scanner-alternative-and-mirror-review)
+[Local scanner preparation](reports/2026-10-31-b0-release-evidence.md#december-8-b3-local-scanner-preparation)
+[Scanner health check review](reports/2026-10-31-b0-release-evidence.md#december-8-b3-scanner-health-check-review)
+[Media probe production mode review](reports/2026-10-31-b0-release-evidence.md#december-8-b3-media-probe-production-mode-review)
+[B3 isolated scanner acceptance](reports/2026-10-31-b0-release-evidence.md#december-8-b3-isolated-scanner-acceptance)
+
+D5 and D6 are accepted on the host. The 15-project Nest 11.2.12 link
+passed all seven operator stages. The installed proof passed 85 tests,
+including User 6/6 and contract preflight 24/24. Test types passed for
+231 files. D7 retains its documented host/native acceptance.
+[D6 host acceptance](reports/2026-10-31-dependency-maintenance-execution.md#november25-d6-nest-11212-linked-host-acceptance)
+
+D8 local image rollout, packaged runtime parity and the image gate are
+accepted for all eleven patched image IDs. The Gateway recovery exited 0.
+The probes matched 2,080 artifact hashes and all seven Debian package
+fixes. Trivy recorded zero blockers and 34 unfixed Debian findings per
+image under the existing policy.
+[D8 local image acceptance](reports/2026-10-31-dependency-maintenance-execution.md#november28-d8-patched-local-image-acceptance)
+
+The backend-only production dependency audit passed, exit 0. Trivy
+reported all 409 locked package versions and zero high or critical
+findings on the November 28 database. D8 local packaging is closed. B0
+retains live readiness, recovery and current hosted verification.
+[D8 closeout](reports/2026-10-31-dependency-maintenance-execution.md#november28-d8-local-closeout-and-release-handoff)
+
+D9 reconciled the repository entrypoints and verification guides. D10
+corrected CI selection for the frozen install and e2e dispatch. The live
+scoped dependency audit passed, exit 0. All six workspace `clean` commands
+passed in disposable fixtures. Windows Protos generation matched all ten
+files and `proto:check` passed. D11 removed the two approved D5 fixture
+caches, verified the protected inputs and measured 3.54 GiB remaining.
+D12 reconciled all 18 selected manifest/lock importers, the installed policy,
+the D8 image inputs and the D10 workflow seal. B5 retains the fresh hosted
+and packaged proof on the later source inputs.
+[D12 reconciliation](#maintenance-d12)
+
+## Direction and scope
+
+- Existing `apps/web` remains excluded from active modernization, repair and
+  testing. Future admin architecture and component reuse remain undecided.
+  No manual Web source/manifest/configuration inspection or deletion is authorized.
+- Latest explicit direction supersedes the temporary Web locked-graph freeze,
+  annotation ledger and Web-specific metadata tracing/approval gates. Normal
+  automatic pinned pnpm/Turbo metadata discovery may occur while preparing the
+  selected backend commands; it no longer requires a Web preservation proof.
+  No manual Web inspection, frontend task, audit, installation, modification,
+  deletion or membership change. Preserve every pre-existing Web edit.
+- The replacement admin panel is the next product priority. Architecture,
+  component reuse and integration inputs remain undecided; this dependency
+  correction does not select or start an admin implementation.
+- Active scope: root +11 backend apps +6 shared packages =18 projects. Physical
+  workspace/lock membership still includes legacy Web; no configuration was
+  changed to remove it. Preserve pre-existing Web edits without inspecting them.
+- Earlier all19/Web-upgrade decisions are superseded. Their audits/inventories
+  remain historical evidence, not current upgrade instructions.
+- Preserve gateway-only external access, service/database ownership, S2S/auth
+  controls, runtime CommonJS and existing architecture. F4/cross-tenant remains
+  DEFERRED except separately justified critical compatibility/security/integrity.
+- D4/ClamAV remains DEFERRED: demo daily28145/October6 only, with reduced malware
+  coverage. No updater/CDN/offline implementation, import, cooldown change or
+  generic scanner restart. Production freshness is unresolved.
+- Node 24.22.2 and pnpm 10.17.1 remain fixed. Continue routine development and
+  compatibility fixes within the adopted scope. Use interactive approval for
+  architectural decisions.
+
+<a id="active-modernization-checkpoint---full-workspace"></a>
+
+## Verified checkpoint
+
+| Observation | Recorded evidence and limits |
+| --- | --- |
+| Git | `agent/f2-quality-reproducibility` at `e68ea24a529dad9a99104be9a75e038475786345`. December 5 pre-edit check recorded 156 in-scope modified/untracked paths and an empty scoped index. Publication held. |
+| Maintenance D5 | Host tooling and C1 accepted. The named cache case, 15 source builds and native Windows watch passed. The closure check confirmed 60 shared module paths and ten constructors. [D5 closure evidence](reports/2026-10-31-dependency-maintenance-execution.md#november23-d5-host-cohort-closure) |
+| D7 / D4 / F4 | D7 Prisma host/native accepted across nine owners with recorded provenance. D4 scanner deferred with demo signatures 28145. F4 remains deferred. |
+| Runtime and release | The December 7 restore passed 11/11 readiness checks on the same D8 image IDs. PostgreSQL, both Redis containers and SeaweedFS reported healthy on their original volumes. The retained MinIO container is stopped. [Recorded state](reports/2026-10-31-b0-release-evidence.md#december-7-local-runtime-restore-acceptance) |
+
+The [maintenance reconciliation](reports/2026-10-31-dependency-maintenance-execution.md#november21-d5-reconciliation---single-source-of-truth)
+links the dated receipts and explains their scope.
+
+<a id="exact-next-action-and-ownership"></a>
+
+## Maintenance ledger and remaining course
+
+The table is a progress overview. The [detailed D1-D12 checklist](#maintenance-d-checklist)
+below owns each task's actionable requirements and acceptance conditions.
+
+Historical acceptance stays scoped to recorded inputs. M1-M7 and product D1/
+F5 Core/D2 are accepted history, not latest-image/B0 acceptance.
+
+| Task | Status | Owner and next required outcome / starting files |
+| --- | --- | --- |
+| D1 inventory | ACCEPTED historical | Nov2 host19-importer/516-entry0-drift receipt; later18-project scope above supersedes all19 upgrade instructions. |
+| D2 attribution/Joi | ACCEPTED historical | Nov3 audit runtime0/tooling0/unresolved0/deferred-Web47; does not clear current lock/images. |
+| D3 Node | ACCEPTED host and local image parity | The Windows native evidence covers Node 24.22.2. D8 checked the eleven Linux images. B5 retains hosted verification. |
+| D4 infrastructure | DEFERRED scanner obligation | Retain PG18.6/gosu/Redis/Seaweed evidence and demo scanner exception. Production freshness/update ownership still open; no immediate action. |
+| D5/C1 | ACCEPTED host | [Closure checklist and completed log](#maintenance-d5). Recorded upstream matcher dispositions and transferred runtime, image and tooling follow-ups to their owners. |
+| D6 framework/runtime libraries | ACCEPTED host | Auth Redis, Throttler, qs, Swagger YAML, Prisma Effect, Media Smithy, gRPC and Protos retain their recorded scopes. Nest 11.2.12 passed the 15-project frozen link and 85 installed cases. Test types passed for 231 files. |
+| D7 Prisma | ACCEPTED host/native and local packaged parity | Prisma 7.10.1 across nine owners. Eight installed native JSON receipts record success and cleanup. Media final installed proofs and some broad counts have operator provenance. D8 verifies the nine client/adapter bindings in the local images. |
+| D8 packaging | CLOSED LOCAL PACKAGING | Eleven patched images passed runtime parity and the Trivy image gate. The 409-version production audit passed. B1–B5 retain the live, recovery and hosted proofs. |
+| D9 documentation | ACCEPTED | Canonical entrypoints, setup, verification and dependency notes agree with current source and the dated receipts. |
+| D10 tooling ownership | ACCEPTED local preparation | Scoped CI selection, the live advisory gate, six owned cleanup commands and Windows Protos parity passed. B5 retains fresh hosted execution. |
+| D11 artifact retention | ACCEPTED scoped workspace cleanup | The two approved fixture caches were removed, exit 0. The repeated scope matched the 1,984-file removal and D: gained 619.16 MiB. Retention and protected-asset decisions are recorded. |
+| D12 sign-off | ACCEPTED local reconciliation | Matched 18 importers, 60 module paths and ten constructors, exit 0. The current lock and dated image/audit evidence retain their scopes. D4 stays demo-only. |
+| B0/B1-B6 | ACTIVE on B3 and B4 restore | B1 startup, B2 commerce/recovery and B3 reruns, clean bootstrap and D2 limits reset/recreation passed. PostgreSQL and Seaweed restored and matched the original showcase. Run the two isolated Redis restores. |
+
+Continue with B3. Legacy Web replacement
+and F7/D3 each require their own later plan.
+
+<a id="maintenance-d-checklist"></a>
 
 ## D - Close dependency maintenance
 
-D1-D12 here are maintenance task IDs, not roadmap phase D1. Record execution in
-docs/reports/2026-10-31-dependency-maintenance-execution.md. D9-D11 add bounded
-documentation, tooling and waste control; the former D9 closure is now D12.
-Apply the ongoing hygiene checks during D2-D8; close cleanup after the rollout.
-Reverify authoritative versions/support at execution time;
-Oct 28 candidate versions are historical observations, not automatic targets.
+This is the primary maintenance execution checklist. D1-D12 are maintenance IDs,
+not the earlier Catalogue/Commerce roadmap phases. Detailed execution logs remain
+in the maintenance report; each task below retains its purpose, files, dependency
+and acceptance gate so it can be followed without reconstructing that history.
 
-### Execution discipline
+Reconciled from the original segment:
 
-Maintenance is the active delivery priority before B0 reconciliation and new
-feature work. Its outcome is a reproducible, supported and understandable backend
-baseline, with evidence for retained choices as well as upgrades.
+- Retain the concrete compiler, runtime-library, image-parity, executable,
+  documentation and retention obligations that the summary omitted.
+- Replace all 19/Web repair and legacy-Web rollback instructions with the approved
+  18-project scope. Physical workspace membership is unchanged; no Web deletion
+  or metadata exception is implied.
+- Preserve accepted Node/Prisma/infrastructure work; remove obsolete per-owner
+  install instructions, Prisma6 migration deadlines and scanner retry commands.
+- Treat old target versions, vulnerability counts and deployed-image versions as
+  dated observations. Do not promote them to current measurements or new targets.
 
-- Keep one active maintenance task. Before editing, record the current mechanism,
-  confirmed requirement, exact producer/consumer files and the smallest justified
-  correction in the execution report. Review affected documentation and tooling
-  ownership during each task; D9-D11 consolidate those results rather than defer
-  correctness until the end.
-- Resolve each cohort's compatibility and migration cost before implementation.
-  Classify required fixes, stale guidance, optional modernization and future
-  scaling separately. Current stable compatible versions are the goal; a major
-  replacement needs an evidence-backed decision, not an automatic latest install.
-- Prepare each coherent change with an identifiable before/after diff, dependency
-  inputs and recovery path. Run applicable focused checks before starting another
-  change. If owners must change together, record that dependency and validate the
-  combined slice; never accumulate known broken intermediate states until D8.
-  Install/generate when needed for meaningful checks; D8 groups final image
-  rollout, not all validation into one late step.
-- Record review complete, source prepared and native/deployed accepted separately
-  in the report. Each pending proof names its command, owner and expected result.
-  A task with required evidence pending stays unchecked. Preserve passing evidence
-  unless changed inputs or relevant findings invalidate it; mock/host results do
-  not certify PostgreSQL, native modules, packaged images or hosted CI.
-- Use the mandatory preparation receipt before every broad handoff. Salar runs
-  long installs/builds/suites and operational commands; the agent owns tracing,
-  narrow fixes and cheap checks. Consolidate compatible heavy proofs without
-  hiding which change they cover, and inspect failures before requesting rebuilds.
-- D12 must reconcile the final lockfile, local/CI/image inputs, supported-version
-  decisions, actual required maintenance proofs and D9-D11 cleanup dispositions.
-  Unresolved required failures prevent closure. Name any supported exception and
-  its owner/revisit trigger; leave B0 release-wide evidence to B rather than claim
-  maintenance alone proves the release.
+### Execution rules and task dependencies
 
-Nov 3 full trace is recorded in the maintenance execution report under
-"Full dependency, consumer and deprecation trace": nineteen owners, all 98
-declared libraries, the 1,669-package lock graph, exact callers/config/command
-consumers, publisher metadata, retained logs and actual container versions.
-Use its F01-F12 findings and local full-trace evidence; do not repeat discovery
-or treat a newer version alone as a confirmed defect. Full audit data is now
-collected: reported paths identify 70 high/critical backend-tooling records across
-18 package names, including seven critical records in four libraries. D5 owns
-their remediation; the accepted D2 high/critical production gate stays valid.
+- Classify findings as confirmed defects, stale implementation/documentation,
+  optional hardening or future scaling; do not turn optional work into a blocker.
+- One active implementation slice at a time. Trace exact affected owners and
+  direct/indirect consumers before editing; record changed, unchanged-with-reason
+  and explicitly deferred consumers in the report after the change.
+- Follow the [mandatory preparation gate](testing/pre-suite-checklist.md).
+  Known cheap failures block broad handoff. Preserve assertions, inventory counts,
+  codecs and security controls; no force fixes, blind overrides, warning
+  suppression, artificial snapshot refresh or broad skipping.
+- Distinguish REVIEWED, PREPARED, INSTALLED, VERIFIED and DEPLOYED observations.
+  A checked condition is scoped to its recorded inputs; historical/cached passes
+  do not prove a newly built image, native database or current service health.
+- Codex owns inspection, routine implementation, preparation and focused checks.
+  Salar owns installs, broad/long suites, builds and operational proofs.
+  Commands below are future acceptance references, not execution authorization.
+- Give Salar-run commands one attempt, zero automatic retries and no agent-added
+  timeout. Preserve the exit code and logs.
+- D1/D2/D3/D7 supply accepted constraints. The C1 command boundary and D5 host
+  tooling are accepted. Use the D5 closure scope when preparing D6 cohorts.
+  D7 was completed early for PostgreSQL compatibility.
+- Verify each source cohort while changing it; do not defer all testing to D8.
+  Group final compatible image exports/rollout under D8 to preserve build gains.
+  D9-D11 hygiene runs alongside changes; final cleanup/sign-off follows rollout.
+- Reuse accepted proofs unless relevant changed inputs invalidate them. No
+  automatic recreation of a missing local receipt, reinstall, native rerun,
+  cache purge or infrastructure reset.
+- D4's demo scanner obligation, F4/cross-tenant and legacy Web remain deferred.
+  Obtain interactive approval for architectural decisions.
 
-- [x] **D1 - Finalize the compatible maintenance cohort.**
-      Files: root package.json; pnpm-lock.yaml; pnpm-workspace.yaml; .npmrc;
-      apps/_/package.json; packages/_/package.json;
-      docs/reports/2026-10-28-dependency-maintenance-assessment.md.
-      Complete when: installed/locked/image versions, current supported targets,
-      affected owners and concrete exceptions are recorded. Reuse the completed
-      frozen realignment; do not reinstall just to repeat its result.
-      Reuse M1's accepted SeaweedFS/go-jose version, digest, scan and compatibility
-      receipt when available; do not repeat that work here unless changed inputs,
-      a new relevant advisory or a freshness requirement invalidates the evidence.
-      Nov 2: fresh 19-importer/516-entry host comparison has no installed drift;
-      one duplicate runtime/dev declaration is explained. Actual eleven-image
-      inventory finds nine older Nest/gRPC deployments. Fresh publisher targets,
-      compatible peer ranges, supported infrastructure lines and concrete
-      TypeScript/build-tool exceptions are recorded in the maintenance execution
-      report. No version/lock/image change is applied. One grouped rollout stays
-      D8 after source preparation; D2 audit attribution is next.
+### D1 - Finalize the compatible maintenance cohort
 
-- [x] **D2 - Resolve dependency-audit attribution and shipping scope.**
-      Files: scripts/backend.mjs; scripts/backend.test.mjs;
-      root/backend owner and packages/config, packages/grpc-auth package.json;
-      apps/web/package.json; pnpm-lock.yaml; .github/workflows/ci.yml;
-      docker-compose.release.yml; docs/architecture/testing-and-health.md.
-      Complete when: unmatched Web paths are classified from evidence rather than
-      presumed backend-tooling exposure; scan:dependencies:backend stays strict.
-      Patch vulnerable shipping Web consumers or explicitly exclude unshipped Web
-      from B0 with a tracked security owner. No admin redesign or hidden skip.
-      Accepted Nov 3: Joi 18.3.1 installed across fourteen direct owners and
-      twenty-two shared resolutions; lock review passes. Eight classifier checks,
-      32 focused compatibility tests and two shared type checks pass. Fresh audit:
-      runtime=0, tooling=0, deferred-web=47, unresolved=0; unknown ownership blocks.
-      Legacy Web is absent from backend release/build selection; findings remain
-      owned by F7/D3 before reuse. All sixteen running containers and eleven
-      readiness checks pass, but image contents are unchanged. Actual image
-      update/parity/scans remain D8/B5-owned. See the maintenance execution report
-      for exact input hashes, scope limits and preserved audit receipts.
+**Status: ACCEPTED historical inventory.** Codex owns inventory/compatibility review;
+Salar owns any later authorized installed/image observations. No repeat install.
 
-- [x] **D3 - Align the selected supported Node runtime.**
-      Files: .node-version; root/affected owner package.json engines and Node types;
-      docker/backend.Dockerfile; scripts/backend.test.mjs;
-      .github/workflows/ci.yml;
-      scripts/backend-dev.mjs; scripts/backend-dev.test.mjs; Setup.md;
-      README.md; AI_CONTEXT.md; docs/docker-configs.md;
-      docs/architecture/local-dev-and-docker-boot.md.
-      Complete when: local instructions, CI and build/runtime images agree on a
-      supported compatible baseline; native Sharp/bcrypt, generated Prisma imports
-      and watch cleanup pass. Preserve pinned pnpm unless D1 justifies changing it.
-      First resolve support/native-library compatibility and trace both image
-      bases, Corepack bootstrap, CI setup and local instructions. D1's proposed
-      Node-major target is not an applied change or automatic replacement order.
-      Trace includes exact Node/Corepack assertions in scripts/backend.test.mjs,
-      native/generated engine probes and ts-node/watch consumers. Node 22 is
-      still LTS; choose the supported target from compatibility and product
-      horizon, not a false EOL assumption. Full-scope audit attribution is recorded
-      in the maintenance report; use its concrete parent/range constraints before
-      finalizing dependent maintenance changes. No further audit collection is
-      needed before source preparation.
-      Selected compatibility baseline: Node 24.22.2 LTS, the newest explicitly
-      listed Prisma 6 line and the existing backend type major. Node 26 remains
-      an option after its Prisma/native/bootstrap proof; Node 22 is not EOL.
-      Nov 3: Salar selected Node 24.22.2/pnpm 10.17.1. Agent checks explicitly
-      on Node 24 pass: 12 real bcrypt/Sharp/Prisma native observations, all eleven
-      compiled runtime imports, ten focused preload/watch/process checks,
-      32 schema/security/registry tests and four topology/CI checks. No dependency
-      reinstall or runtime code fix was needed. Salar reports full tooling 91/91
-      and watch 16/16 pass, zero skipped, including the real pinned pnpm/Turbo
-      producer/cache-restoration proof. D3 host acceptance is complete;
-      Linux-image and hosted acceptance remain explicitly D8/B5-owned.
+**Purpose:** establish actual declared, locked, installed and deployed inputs,
+compatible supported targets, affected owners and justified retained versions.
+**Files:** root/in-scope owner manifests, `pnpm-lock.yaml`,
+`pnpm-workspace.yaml`, `.npmrc`; dependency assessment and maintenance report.
+**Dependency:** reuse accepted frozen realignment and Media/Seaweed supply evidence.
 
-- [ ] **D4 - Apply selected infrastructure maintenance patches.**
-      Files: both Compose files; docker/seaweedfs/; .github/workflows/ci.yml;
-      scripts/backend.mjs; scripts/backend.test.mjs;
-      scripts/docker/release-image-inventory.mjs; docs/docker-configs.md.
-      Complete when: PostgreSQL, Redis, ClamAV and storage versions/digests have
-      current support decisions and applicable readiness/persistence/scanner
-      evidence. Preserve accepted SeaweedFS inputs and archive identity checks;
-      database/storage major changes require a separately justified need.
-      F02: current freshclam logs show CDN 429/403 download denials and Oct 6
-      signatures. Restore supported updating and verify freshness as well as
-      scanner functionality; healthy clamd alone is insufficient.
-      Nov 3: D3 host acceptance passes 91 tooling / 16 dev tests. Both Compose
-      files and the owned R3 fixture now select immutable PostgreSQL 17.11/Trixie
-      and Redis 7.4.12/Bookworm references. Redis Alpine's published OS is EOL;
-      no database major or new vendor is introduced. Real catalogs show only
-      text/UUID btree_gist keys, no ltree/pgcrypto or replication slots. Keep
-      ClamAV 1.4.6 on supported Alpine 3.24.2. Selected PostgreSQL/Redis downloads
-      now pass native index/config/layer verification; running containers and
-      volumes are unchanged. The Nov 3 scanner update received CDN 403 while
-      Salar's VPN was off; it is now on. The exited updater is restored as one
-      process, preserving cooldown until Nov 4 10:52:58 UTC / 14:22:58 Tehran.
-      Image scans, preserved-data rollout, readiness/replay and successful
-      post-cooldown signature update/reload remain pending. Follow the D4 receipt
-      in the maintenance report; do not restart the stack yet.
-      Checkupino comparison: its recorded fix was a corrected Docker VPN/TUN
-      route and ordinary FreshClam, not a GitHub image build. A bounded shared
-      Docker-network metadata check now reports DE egress; actual post-cooldown
-      CDN download remains unverified. Preserve the Nov 4 cooldown and verify
-      the next update before introducing a hosted database-transfer mechanism.
-      All three image reports now match the intended digests/layers. Existing
-      policy retains 63 PostgreSQL / 33 Redis unfixed Debian OS records. Redis
-      has zero blockers; PostgreSQL has 26 reported Go-stdlib findings in gosu
-      requiring applicability review. The publisher's refreshed scanner now
-      passes with zero HIGH/CRITICAL findings on Alpine 3.24.3; its verified 1.4.6
-      digest is selected in both Compose defaults. Four affected tests and native
-      config/archive checks pass; the old scanner is still running. No custom
-      rebuild or blanket vulnerability exception is selected. Actual gosu bytes
-      are extracted for applicability analysis; no helper is replaced.
-      Salar requests engine mirrors: Arvan then Liara are merged into the host
-      daemon config after exact pinned PostgreSQL/Node/ClamAV metadata/blob checks,
-      preserving enabled 40GB builder GC and a private byte-for-byte backup.
-      Mirrors are now active. Desktop restart timed out and only part of the
-      stack returned; agent direct-start recovery restores all sixteen healthy
-      containers and eleven readiness passes, preserving original IDs/images and
-      infra mounts. Native new-image pull remains pending. Keep source image
-      identities and existing builders unchanged;
-      mirrors cover Docker Hub, not FreshClam or Go/npm/GHCR downloads. No new
-      image rollout is accepted yet; follow the report's existing-container
-      restart receipt rather than applying unaccepted source pins prematurely.
-      End-of-day Nov 3: Salar runs the pinned Go 1.26.10 / govulncheck v1.9.0
-      diagnostic. Tool/module downloads succeed, but vulnerability database GET
-      https://vuln.go.dev/index/modules.json.gz returns HTTP 403; exit code 1.
-      The saved JSON stream is partial, not a completed analysis; all 26 gosu
-      findings remain unresolved. Retain it and the exact helper identity.
-      Resume Nov 4 by resolving/validating the supported Go vulnerability-DB
-      access route before repeating the diagnostic. No blanket exception,
-      helper replacement or custom PostgreSQL build is authorized by this failure.
-      Separately, FreshClam's next controlled update must respect its existing
-      Nov 4 14:22:58 Tehran / 10:52:58 UTC cooldown and use verified Docker VPN
-      routing. D4/image rollout remains open; latest accepted runtime state is
-      sixteen healthy containers, eleven readiness passes and active mirrors.
-      Nov 4 resume: all sixteen main containers remain healthy and all eleven
-      actual backend readiness probes pass; no restart is needed. With the VPN
-      off, Windows/Docker database probes still return 403. After Salar enables
-      it, the exact pinned Go image on Docker's default network downloads the
-      official database metadata and both compressed indexes successfully.
-      All 26 original gosu CVEs map to Go IDs present in the stdlib index. This
-      verifies index coverage, not symbol applicability or a clean binary. Next:
-      Salar reruns the bounded analysis into a separately dated output, preserving
-      yesterday's partial stream. No image deployment or exception is accepted.
-      FreshClam remains untouched before today's 14:22:58 Tehran cooldown expiry.
-      Completed diagnostic: Salar reports exit 0; the complete stream contains
-      266 messages, including 71 finding messages / 59 unique advisory IDs.
-      JSON mode returns zero even with findings. All 26 original CVEs are covered
-      by emitted advisory records, with zero vulnerable-function matches (one
-      has an os-package match). Separately, GO-2026-6686 / CVE-2026-61801 matches
-      three Moby user-parser functions actually used by gosu. Its published
-      severity is Moderate and requires attacker-controlled user/group files;
-      neither Compose mounts such files into PostgreSQL. No remote exploit is
-      demonstrated. Official gosu 1.20 pins the fixed parser 0.4.1, but the
-      selected PostgreSQL image still ships gosu 1.19. Keep the strict scan gate
-      unchanged; choose reviewed applicability handling or a narrowly maintained
-      helper update before any PostgreSQL rollout. Full results/tradeoffs are in
-      the maintenance report; no custom image or exception is implemented yet.
-      Salar clarifies Nov 4: all current project data is disposable seeded demo
-      data. Existing dummy rows/objects/history need not survive a necessary
-      rollout; prefer recreation and seeder verification over data-preservation
-      work. This does not waive migration/rollback correctness proofs or select
-      a custom PostgreSQL image. No reset has been performed by this clarification.
-      Salar now explicitly selects stable PostgreSQL 18.6 plus latest gosu 1.20.
-      Prepare the pinned derived image, PostgreSQL 18 volume layout, initialization,
-      CI/release consumers and focused checks together; long build/scan/rollout
-      remains operator-owned. Fresh database creation is allowed; application
-      migration/seed compatibility must still be proved before accepting rollout.
-      **Recheck on November 19, 2026:** PostgreSQL 19 GA is planned for that date,
-      conditional on release readiness. Verify actual final release, current
-      official image/helper, Prisma/driver support and relevant native proofs;
-      review whether our helper customization can be retired. This is a review
-      checkpoint, not automatic adoption of a release candidate or a scheduled job.
-      Preparation complete: pinned helper recipe, all six Compose image references,
-      fresh pgdata18 layout, CI build/scan ordering and dynamic release inventory
-      agree. Nine focused CI/inventory/security-policy checks and 125 test-file
-      type checks pass; BuildKit recipe validation has no warnings. The actual
-      vendor build, fresh image scan, PG18 initialization/migrations/seeds and
-      runtime acceptance remain pending. Salar runs the image build next; the
-      currently running PostgreSQL 17 database has not been replaced.
-      First full build stops on an upstream Moby 0.4.1 test-fixture defect, before
-      runtime export. The exact publisher test-only correction is prepared in
-      an isolated module copy; runtime dependency versions are unchanged and all
-      test cases remain. Re-establish focused native parser acceptance before
-      retrying the full image. Failed output is preserved in the D4 evidence.
-      Correction verified: the actual helper-tests stage passes the full parser
-      package (all eleven top-level tests retained), both production-file manifest
-      comparisons, module-cache verification and unchanged source module hashes.
-      No runtime image is exported by this focused proof. Focused source/CI checks
-      pass; Salar can retry the same full build with its warmed caches. Runtime
-      helper tests, image scan and PG18 rollout are still pending.
-      Full build now passes, including named/numeric IDs, supplementary groups,
-      non-root and invalid-user rejection. Loaded image/base layers, inherited
-      entrypoint/data layout, gosu version, actual helper SHA and provenance agree;
-      embedded parser log shows eighteen passing top-level tests across all files.
-      The expected unknown-user error is the successful denial case. Next: Salar
-      scans the built image with a fresh Trivy database; review actual findings
-      under the existing policy before initializing PostgreSQL 18. Running
-      PostgreSQL remains 17; no database/seed reset has occurred.
-      Fresh Trivy review passes the existing demo gate: zero blockers and zero
-      gosu HIGH/CRITICAL findings; 63 unfixed Debian records remain visible,
-      including one Critical libxml2 record. Scan store identity, all 17 layers
-      and effective runtime configuration match the built image. Next operator
-      gate: stop all eleven applications and initialize only PostgreSQL 18 on
-      pgdata18, then verify server version and data directory. Migrations, cache/
-      journal reconciliation and seeding follow; no broad backend rebuild is needed.
-      Fresh startup accepted: PostgreSQL 18.6 is healthy on pgdata18 with the
-      correct data directory and nine initialized owner databases. All eleven
-      applications are stopped. Old D1/D2 journals are archived under .nebula-demo/
-      archive-pg17-before-pg18-20261104; both verified project Redis caches are
-      cleared. No Seaweed objects/configuration were deleted. Next: Salar runs
-      both existing role initializers, then nine-owner migrate-deploy/status/base
-      seed through the existing runner with explicit local schema-owner URLs.
-      This avoids rebuilding application images or migrating as restricted roles.
-      The inline Node handoff failed before Prisma launch because it omitted
-      pnpm's required lifecycle context. Fixed with the root `pnpm db:prepare`
-      command, reusing boot's migration/status/base-seed function. Seven focused
-      checks pass; a real pnpm lifecycle launches Prisma and reads the intended
-      127.0.0.1:15432 database, reporting the expected pending User migrations.
-      All three prerequisite runtime roles exist. Next: Salar runs db:prepare;
-      no container restart or repeat of the role initializers is required now.
-      Owner preparation now passes: all 45 migrations across nine databases and
-      all base seeds complete. Native reads exposed default grants permitting
-      runtime writes to newly created Prisma history tables; the existing role
-      scripts have now reapplied their SELECT-only restriction successfully.
-      db:prepare/boot now perform that reconciliation after DDL/seeds; seven
-      focused tests cover order and fail-fast behavior. Next: Salar restores the
-      eleven existing application images without builds/dependency upgrades,
-      checks readiness, then seeds/verifies D1 and D2 showcase profiles.
-      Restoration/showcases pass: all eleven applications are healthy with the
-      same witnessed image IDs; D1 seed/verify has 18 products, 2 Media and 7
-      taxonomies; D2 seed/verify has 7 orders, 3 products and a ready cart. Agent
-      repeats all eleven readiness reads on Node 24 successfully. Operator logs
-      show the parent shell still used Node 22.14.0; fnm exec only changed its
-      child, not that shell. Keep the passing functional evidence, switch the
-      shell to 24.22.2, then verify existing showcases and run the named PostgreSQL
-      18 SQL/rollback and F3 regressions. Redis/scanner rollout and FreshClam
-      freshness remain separately open; D4 is not complete.
-      Nov4 PG18 regressions: demo-payment SQL and all six F3 profiles pass on
-      Node24. Media SQL passes, but its inherited Jest config needs an explicit
-      ts-node loader; that fix now passes actual config/test-selection and lint
-      checks. Retry only db:verify:media. Five raw parent-RESTRICT proof assertions
-      now require PG18's exact 23001; invalid child references still require 23503. Native probing additionally proves Prisma 6.16.2 fails to map 23001
-      to P2003, affecting Product hard-delete conflict translation and the stock
-      proof's unchanged runtime assertion. Do not hand off that known-failing
-      stock proof or close PG18 acceptance. Prepare D7's supported Prisma/adapter
-      migration next, ahead of unrelated D5/D6 upgrades; no FK weakening or
-      internal-message parsing workaround. Exact traces/results are in the
-      maintenance report's November 4 regression section. D1 upgrade and Node24
-      showcase verification results were not included in the latest attachment.
-      Media retry is now operator-accepted: all eight migrations/status checks,
-      processing/derivative SQL constraints and complete claim, lease, atomic
-      replacement, retry, deletion and watermark database proofs pass. No repeat
-      is needed for unchanged inputs. Next is D7's isolated 7.10.1 adapter proof;
-      keep D4 open for the stock/client incompatibility and remaining infra work.
+- [x] Record actual owner inventory and explain duplicate runtime/dev dependency
+  normalization rather than treating it as missing installation.
+- [x] Separate host versions from image versions and record engine/peer/native/
+  compiler constraints and concrete exceptions before choosing a major.
+- [x] Preserve the November 2 host receipt: 19 historical importers/516 declarations,
+  0 drift; images/upstream receipts are dated observations.
+- [x] Reconcile current active scope: 18 manifests/522 declarations, 0 importer
+  mismatches in the November 16 review. Legacy Web stays excluded.
+- [x] Retain accepted Seaweed/go-jose digest, scan and compatibility receipts;
+  no repeat vendor rebuild absent relevant changed inputs/advisory/proof need.
 
-- [ ] **D5 - Apply the selected compiler/test/lint compatibility cohort.**
-      Files: root/affected owner manifests; pnpm-lock.yaml; tsconfig.base.json;
-      affected apps/_/tsconfig_.json and packages/_/tsconfig_.json;
-      root/owner ESLint and Jest configs; scripts/check-backend-test-types.mjs;
-      turbo.json; packages/api-client/scripts/generate-client.mjs.
-      Complete when: applicable deprecated resolution settings are corrected;
-      compiler API, ts-jest, typed lint and browser/React Native client checks
-      remain compatible. Warning suppression is not migration. Native TypeScript
-      major changes require actual compiler-API compatibility, not assumed speed.
-      F03/F05-F07: ESLint 9 is EOL; trace four baseUrl and eight explicit node10
-      settings plus inheritance. Remove three redundant @types/helmet stubs with
-      owner checks; resolve optional SWC-helper range mismatches and parent-owned
-      deprecated transitive packages. Avoid blind global overrides or suppressed
-      warnings. Full exact paths and compatibility constraints are in the report.
-      Full-scope audit adds critical Handlebars (ts-jest), shell-quote
-      (concurrently), decompressor and piscina (SWC tooling) plus high findings in
-      the existing test/lint/CLI dependency graph. Resolve through compatible
-      parent/transitive updates, then verify the full audit before closing D5.
-      No force-fix, broad cross-major override or reliance on a production-only
-      green result. Exact advisories, minimum ranges and consumer paths are in
-      the Nov 3 full-scope audit section of the maintenance report.
+**Acceptance retained:** inventory identifies every selected owner/input,
+compatibility decision and evidence limit. Later target refreshes and changed
+cohort proofs belong to D5/D6/D8; D1 acceptance does not certify today's upstream
+latest versions or final running images.
+**Evidence:** `.ci-evidence/dependency-review/2026-11-02-{host,images,upstream}.json`;
+November 16 report handoff and `webpack-explicit-peer/installed-review.json`
+under the C1 evidence root below.
 
-- [ ] **D6 - Resolve the Nest/framework maintenance cohort.**
-      Files: root/owner/shared manifests; pnpm-lock.yaml; apps/\*/src/main.ts;
-      affected module/config/health files; packages/config/src/;
-      packages/grpc-auth/src/; Gateway DTO/OpenAPI tests.
-      Complete when: compatible framework packages agree across actual auth,
-      validation, lifecycle, worker and transport consumers. Apply a major with
-      scoped proofs or document the concrete supported compatibility exception
-      and upgrade path. Do not replace validators/test runners by default.
-      Full audit also records five low/moderate qs findings through Express and
-      one moderate js-yaml finding through Gateway Swagger. Preserve query,
-      validation and OpenAPI behavior when preparing compatible corrections;
-      zero high/critical runtime findings is not a zero-advisory claim.
+### D2 - Resolve dependency-audit attribution and shipping scope
 
-- [x] **D7 - Resolve Prisma maintenance independently.**
-      Accepted November7 for the source/installed host/generated-client/native
-      PG18 cohort across all nine owners. Runtime image versions remain a required
-      D8 gate; neither D4 freshness nor B0 is closed by this checkbox.
-      Files: root and nine Prisma owner manifests; each owner's
-      prisma/schema.prisma, generators, seeds and Prisma service; scripts/backend.mjs;
-      docker/backend.Dockerfile; packages/migration-artifacts/; scripts/db/.
-      Owners: Blog, Media, Order, Product, Realm Auth, Settings, Taxonomy, Tenant
-      Authority and User.
-      Complete when: CLI/client/config/generation/runtime versions agree. A major
-      needs its own exact owner trace and SQL/upgrade/recovery evidence; otherwise
-      record the concrete supported exception and next migration gate. Do not
-      select an RC through latest. Dormant-owner compatibility work does not
-      resume tenant feature implementation.
-      F04: upstream Prisma 6 security support ends Nov 19, 2026. Account for this
-      deadline; do not sign off an indefinite v6 exception past support. Eight
-      package-level seed configs are deprecated; all nine owners and generated
-      path/native-engine proofs must participate. Reject mismatched CLI latest
-      (8 RC) versus client latest (7 stable) installs.
-      Required PG18 compatibility correction: the installed 6.16.2 Rust client
-      surfaces RESTRICT 23001 as an unmapped ConnectorError. Upstream adapter
-      correction is documented in Prisma 7.10.0. Advance this cohort's preparation
-      after the isolated Media retry; trace each changed owner's full consumers
-      before its installation. Product migrates first to unblock stock; eight
-      remaining owners stay explicitly tracked under D7.
-      Preserve P2003/409 dependent-delete assertions and prove the actual selected
-      generated client against PG18 before handing off broad suites or rebuilding
-      application images. PostgreSQL migration success alone cannot close D4.
-      Isolated pilot prepared in .ci-evidence/dependency-review/d7-prisma/pilot/:
-      matching 7.10.1 packages, CJS generator/config, unchanged Product model
-      definitions and a separate pnpm workspace. Actual pnpm root resolves to
-      that pilot; 62 Prisma consumer paths are inventoried for the later full
-      trace. Isolated install, generation and TS5.9 compilation now pass. The
-      actual client/adapter7.10.1 on PG18.6 returns P2003 for the exact held-Product
-      RESTRICT rejection; existing Product hardDelete returns
-      product_has_dependents/409. Decimal/date reads, transaction rollback,
-      invalid-child rejection, valid deletion after hold removal, pool shutdown
-      and owned database cleanup pass. Product's configuration, generated CJS
-      path, runtime/SQL callers, Docker/watch inputs and real typed lint projects
-      are now prepared. Candidate source/test/tool types, 63 focused tests,
-      owner-native stock/replay/conflict/rollback/schema/shutdown and CLI seed/
-      temporary-schema override checks pass. Root tooling cache/import/watch
-      checks pass. Root install/generation now succeeds; actual Product7.10.1,
-      all three installed type projects and 63/63 focused tests pass. Security
-      review finds eight high findings through CLI Ajv8.17.1 -> fast-uri3.1.0;
-      a parent/version-scoped3.1.9 override is prepared within Ajv's range.
-      The transitive refresh now passes: Ajv actually binds3.1.9, legitimate
-      URI/schema-reference validation and malicious-port rejection pass, and
-      the unchanged dependency gate reports runtime0/tooling0/unresolved0 with
-      47 deferred Web findings. Installed Product/CLI engine versions remain
-      matched7.10.1. Salar's complete db:verify:d2:stock now passes: populated
-      preservation/first-error rollback, exact constraints, replay/no oversell,
-      multiline rollback, finalization/cancellation/tombstones, admin overwrite
-      protection, variants and boundary/refund cases; owned DB cleanup succeeds.
-      The five remaining Product host gates now pass: clean/populated native CLI
-      migration, finalized restoration, coordination and demo-payment consumers.
-      Preserve Product7/Order6 acceptance; installed/image/D7-wide claims remain
-      distinct. Order's source migration is now prepared: config/CJS generator,
-      owner adapter, 24 generated-import consumers, seven SQL constructors,
-      typed projects, unit registration and Docker config input. The candidate
-      uses the identical audited Product7 dependency bytes. Three type projects,
-      typed lint, 96 focused tests, real cart/money/receipt-RESTRICT/rollback/
-      shutdown SQL and empty CLI seed checks pass. Order install now passes:
-      actual CLI/client/adapter7.10.1 and pg8.23.1 match Product; installed types,
-      typed lint, 96 focused tests, native owner/driver checks and strict security
-      gate pass. Eight-owner test types pass (127 files); all 19 workspace lock
-      importer declarations match. Salar now reports all nine complete installed
-      Order host SQL gates pass; preserve those Product7/Order7 inputs.
-      Media's full owner/caller trace and CJS/config/adapter migration are prepared.
-      Candidate source/test/tool types, typed lint, 63 focused tests, 11 actual
-      processing/derivative DB cases, compiled recovery selection/source fixture
-      loading and zero-connection cleanup pass. Fourteen recovery helper tests
-      pass; models/eight migrations and external contracts are unchanged.
-      Media root install now passes. Installed identity/lock/security/types,
-      63 focused tests and eight-service types (128 files) pass; current-snapshot
-      contract preflight passes24 tests. Salar now accepts Media's complete native
-      clean/populated CLI proofs. Taxonomy source/config/client preparation,
-      compilation, all19 units, typed lint and native service/seed/SQL/cleanup
-      controls pass in the isolated candidate. Taxonomy install now passes;
-      installed identity/lock/security, all19 units, source/test/tools and
-      all-service test types (129 files), native owner and populated-row/seed
-      preservation pass. Next: db:verify:migrations taxonomy, using the narrowly
-      extended existing scoped runner. That native clean CLI proof now passes;
-      the exact owned database is cleaned. Settings candidate/source preparation
-      passes23 units, source/test/tools, typed lint, original typed legacy row,
-      exact four-default seed/rerun/type clearing, lifecycle and native cleanup.
-      Settings install now passes; actual versions, source/test/tools/lint,
-      all23 units, all-service test types (130 files), lock/security and actual
-      native owner/seed/populated-data preservation/cleanup pass. Next:
-      db:verify:migrations settings now passes; no owned verify database remains.
-      Blog candidate generation/compilation/types/lint/28 units and native
-      legacy/owner/empty seed/mapper-protobuf/rollback/FK/cleanup pass. Next:
-      Blog install now passes. Actual versions, source/test/tools/lint/28 units,
-      all-service types (131 files), lock/security and installed native owner/
-      legacy/empty seed/mapper-codec/SQL/cleanup pass. Blog's complete scoped
-      clean CLI proof is accepted; no verification DB remains. User candidate
-      generation/compilation/test/tools types/lint/29 units and native populated
-      upgrade, five CLI consumers, auth/profile/roles/crypto/rollback/cleanup
-      checks pass. User root install now passes; actual identity, installed
-      source/test/tools/lint/29 units,132-file shared test types, lock/security
-      and native owner/five-CLI/legacy/crypto/SQL/cleanup pass. User scoped clean
-      CLI proof is accepted. Realm Auth candidate compilation/spec/tools/lint/56
-      tests, frozen policy checks and native both-deployment/seed/stage/encrypted
-      import/login/rollback/cleanup pass. Realm Auth install succeeds; installed
-      identities/lock/security, source/spec/tools/lint/56 tests and native
-      both-deployment/five-CLI/crypto/SQL/cleanup pass. Realm's complete foundation
-      proof now passes both deployments and cleanup. Final Tenant Authority/root
-      installed identity/lock/security, types/lint/92 tests and132-file backend
-      test types pass. Operator build/native/clean CLI proof now pass with eight
-      migrations current, exact seed/rerun and owned cleanup. D7 host/native
-      sign-off is accepted; all nine owner runtime images remain D8-owned. D4
-      signature freshness stays open. The missed pilot audit remains in the ledger.
+**Status: ACCEPTED historical classifier/Joi checkpoint.**
+Codex owns attribution/consumer tracing; Salar owns authorized future scans.
+**Files:** `scripts/backend.mjs`, `scripts/backend.test.mjs`, root/in-scope
+manifests/lock, `.github/workflows/ci.yml`, `docker-compose.release.yml`;
+`docs/architecture/testing-and-health.md`.
+**Dependency:** D1 inventory; changed graphs require their own later security review.
 
-- [ ] **D8 - Reconcile the installed and packaged dependency cohort.**
-      Files: pnpm-lock.yaml; docker/backend.Dockerfile; docker-bake.hcl;
-      scripts/docker/backend-build-graph.mjs;
-      scripts/docker/backend-build-graph.test.mjs;
-      scripts/docker/verify-runtime-imports.mjs; scripts/backend.mjs;
-      scripts/backend-dev.mjs; .github/backend-cache.hcl; turbo.json.
-      Complete when: one grouped rollout has approved inputs, native/artifact
-      parity and actual in-image versions matching the lockfile. Preserve graph
-      selection, injected shared outputs and cache correctness; source parity
-      alone does not establish dependency parity.
-      F01/F07: all eleven running containers still have pre-patch Joi (nine
-      18.0.1, Media/Gateway 18.2.6). Enforce actual patched bytes before B0. Review
-      the global glob override forcing CLI's requested 11.0.3 to 10.4.5 rather
-      than preserving an incompatible stale pin through toolchain changes.
+- [x] Classify findings using actual parent/consumer/shipping paths, separating
+  runtime, tooling and excluded ownership; unknown/mixed attribution fails closed.
+- [x] Retain the Joi18.3.1 fix, declared/installed identity review, classifier
+  regressions and focused compatibility/type results for their recorded inputs.
+- [x] Retain the November 3 raw accepted-audit summary:
+  runtime=0/tooling=0/unresolved=0/deferredWeb=47. It is not a current-graph audit.
+- [x] Preserve the historical full-workspace audit, including all severity levels
+  and excluded Web findings; do not relabel them as safe or subtract them to
+  manufacture active-scope clearance.
 
-- [ ] **D9 - Reconcile canonical documentation and navigation.**
-      Files: docs/README.md; README.md; Setup.md; AI_CONTEXT.md;
-      docs/current-focus.md; TODO-ALTERNATIVE.md; docs/services/;
-      docs/packages/; docs/architecture/; relevant docs/reports/.
-      Complete when: roadmap owns phase order, current-focus owns active actions,
-      service/package/operations notes describe current behavior, and dated reports
-      hold evidence. Reuse docs/README.md as the index; fix conflicting current
-      claims and links. Condense completed handoffs in current-focus into accepted
-      checkpoints with evidence links. Mark superseded guidance explicitly;
-      preserve migration, rollback, F4 audit and accepted historical evidence.
+**Acceptance retained:** strict attribution and evidenced shipping boundaries.
+Future security checks must scope attribution and output to the approved backend
+paths. The dated backend advisory comparison and remaining owner decisions are
+recorded in [D5](#maintenance-d5) and D6. D8/D12 retain final shipping review.
+**Evidence:** `.ci-evidence/dependency-review/2026-11-03-d2-accepted-audit.json`;
+report D2 acceptance; historical audit in `webpack-explicit-peer/`.
 
-- [ ] **D10 - Reconcile tooling ownership and repository patterns.**
-      Files: scripts/; root/owner package.json commands; .github/workflows/;
-      docker/; scripts/backend.mjs; scripts/backend.test.mjs;
-      scripts/docker/; turbo.json; owning service/package notes.
-      Complete when: each reviewed tool has a purpose, entrypoint and disposition
-      in the maintenance report. Trace package commands, CI, Docker COPY inputs,
-      dynamic inventories, tests and documented operator commands before moving,
-      merging or removing anything. Use existing domain folders and shared helpers
-      where real consumers justify them; retain active proofs and seed/reset tools.
-      A missing text reference alone does not prove a script is unused. No broad
-      architecture rewrite, package split or cosmetic service renaming.
-      F08/F09: six clean scripts call undeclared/uninstalled rimraf; resolve the
-      command dependency with guarded-path checks. Ten lint configs deliberately
-      borrow Auth's dev tooling; distinguish that optional tooling ownership
-      cleanup from runtime service dependencies. Seven absent override targets
-      and deferred Web/vendor duplication are review candidates, not automatic
-      removals or permission to resume frontend work.
-      Full audit identifies unused-candidate Nx 21.5.3 with three high records:
-      no active command/import/Nx config was found, but root dependency and its
-      ignored-build entry remain. Complete the caller review before removal;
-      preserve unrelated Redis NX flags. Prefer removing a verified unused tool
-      over introducing another build-framework upgrade solely to keep it.
+### D3 - Align the selected supported Node runtime
 
-- [ ] **D11 - Apply a measured artifact and disk-retention cleanup.**
-      Files: .gitignore; .dockerignore; .ci-evidence/; .security-reports/;
-      root build logs/archives; scripts/docker/; docs/ASAP-BUILD-CLEANUP.md;
-      docs/docker-configs.md; maintenance report.
-      Complete when: measured outputs have keep/rotate/remove decisions, owners,
-      retention limits and regeneration/retrieval instructions; record bytes
-      reclaimed and what remains. Keep raw logs in existing ignored output folders.
-      Review duplicate vendor downloads, old snapshots, generated outputs and
-      Docker containers/images/cache together with their callers and rollback use.
-      Protect private envs, .nebula-storage/, .nebula-demo/, persistent volumes,
-      migrations, fixtures, required generated contracts and accepted proof receipts.
-      Stopped MinIO is deliberate rollback data. Preserve the approved 40GiB cache
-      target and useful warm layers. No blanket prune, volume deletion or dependency
-      reset; only verified owned targets, with heavy cleanup handed to Salar.
+**Status: ACCEPTED host baseline; Linux/image/hosted proof remains D8/B5.**
+**Purpose:** keep local tooling, CI and build/runtime images on a supported,
+mutually compatible runtime without breaking native modules or development tools.
+**Files:** `.node-version`, root/owner engines and Node types,
+`docker/backend.Dockerfile`, `.github/workflows/ci.yml`,
+`scripts/backend{,.test}.mjs`, `scripts/backend-dev{,.test}.mjs`,
+README/Setup/Docker/dev instructions.
+**Dependency:** D1 engine/native constraints and the fixed pnpm policy.
 
-- [ ] **D12 - Close the maintenance ledger.**
-      Files: the maintenance execution report;
-      docs/reports/2026-10-28-dependency-maintenance-assessment.md;
-      docs/reports/2026-10-28-package-realignment.md;
-      docs/ASAP-BUILD-CLEANUP.md; docs/current-focus.md; TODO-ALTERNATIVE.md.
-      Complete when: selected cohorts have actual results and retained older
-      versions have concrete compatibility/replacement reasons, support/security
-      status and upgrade paths. D9-D11 include canonical-doc ownership, tooling
-      dispositions and measured cleanup/retention results. Optional package
-      splits/env redesign remain deferred; unresolved required maintenance proofs
-      or security blockers prevent maintenance sign-off.
+- [x] Select Node 24.22.2/pnpm 10.17.1; preserve the chosen engine policy and both
+  Docker base/Corepack/CI/command assertions for later parity.
+- [x] Retain actual bcrypt/Sharp/Prisma and compiled-import compatibility:
+  12/12 native observations on the selected host baseline.
+- [x] Retain preload/watch/process cleanup and shared producer/cache-restoration
+  evidence; 91 tooling and 16 dev results are historical operator reports.
+- [x] Keep host acceptance distinct from the still-unverified final Linux images
+  and current hosted run; do not revive superseded Node 26 proposals.
+
+**Acceptance retained:** actual native/import/dev behavior on the selected host
+runtime; D8 must finish declared/local/CI/build/runtime agreement. Do not upgrade
+pnpm or Node again just to repeat this task.
+**Evidence:** `.ci-evidence/dependency-review/2026-11-03-d3-native.json`;
+report D3 acceptance and the accepted build/dev workflow reports.
+
+### D4 - Apply selected infrastructure maintenance patches
+
+**Status: PARTIALLY COMPLETED; ClamAV obligation DEFERRED, not accepted.**
+Codex reviews evidence/compatibility; Salar owns separately authorized runtime work.
+**Files:** Compose/release configuration, `docker/{postgres,seaweedfs}/`,
+release-image inventory, backend tooling/CI, Media scanner, shared config and
+`scripts/security/clamav-maintenance*`.
+**Dependency:** infrastructure support/digest/security evidence and D7 PG18 compatibility.
+
+- [x] Preserve recorded PostgreSQL 18.6/gosu, Redis, pinned ClamAV 1.4.6 and
+  SeaweedFS supply/compatibility observations; no automatic rebuild or rescan.
+- [x] Preserve the demo-only daily 28145/October 6 decision, reduced coverage warning,
+  cooldown/signature volume state and retained independent source work.
+- [x] Prove private GitHub Release delivery and resumption with a synthetic
+  asset on the workstation. The full digest matched after HTTP 206 resumed
+  at byte 4,096. The downloader retries one interrupted transfer and records
+  both attempts. Operator candidate verification has no default deadline.
+- [ ] **DEFERRED production requirement:** after explicit reactivation, approve
+  an authorized source of fresh signatures and verify GitHub delivery on the
+  intended route. Prove the signed bundle through the existing offline
+  verification and activation requirements before accepting maintenance.
+- [ ] **DEFERRED verification:** prove current authenticated signatures, native
+  validity, disk/loaded version agreement, daemon VERSION/PING, health and
+  benign/EICAR controls on the approved installation.
+- [ ] **DEFERRED design acceptance:** any offline/bootstrap/mode transition or
+  activation/rollback path still needs its own approved design and applicable
+  drain/crash/recovery proof; source preparation is not operational acceptance.
+- [ ] Verify final infrastructure digest/version/security/persistence parity as
+  part of D8's approved rollout, not a new scanner investigation here.
+
+**Acceptance:** retained patch evidence plus actual required native controls for
+the selected deployment. The demo exception cannot close production freshness.
+An expired cooldown or old healthy observation grants no update authorization.
+No immediate FreshClam/CDN/offline/import/startup task; preserve volumes/rollback.
+**Evidence:** report D4/PG18 sections and
+`.ci-evidence/dependency-review/d4-closeout/2026-11-10/closeout.json`.
+[GitHub delivery and verifier review](reports/2026-10-31-b0-release-evidence.md#december-8-d4-github-release-delivery-and-verifier-deadline)
+
+<a id="maintenance-d5"></a>
+
+### D5 - Apply the selected compiler/test/lint compatibility cohort
+
+**Accepted on the host as of 2026-11-23.** This section records the completed
+checklist, detours and follow-up owners. The maintenance report holds the dated
+attempts and evidence.
+
+The backend scope is 18 projects (root, 11 apps and six shared packages).
+The reviewed cohort uses Node 24.22.2, pnpm 10.17.1, TS 6.0.3,
+Nest CLI 12.0.15, Schematics 12.0.13, Jest 30.5.2, ts-jest 29.4.15,
+Prettier 3.10.1, concurrently 10.0.7 and webpack 5.112.2. Runtime Nest remains
+11.2.5. The verified host lint cohort is ESLint 10.15.0 and typescript-eslint
+8.73.0. The wanted lock SHA-256 at D5 closure was
+`4f657403748aa11d09168436c227659c46f639b88b484c5e74ebacffa122358f`.
+C1 command selection and the four-command host gate retain their accepted
+baseline scope. Current installed checks match all 60 module paths and ten
+constructors. The CLI update passed frozen completion and focused fixtures.
+All ten actual `nest build` owners and five shared producers passed on the host.
+
+#### D5 closure checklist
+
+- [x] **1. Resolve the tooling findings through their owning dependencies.**
+  Compatible wait-on, paired lint, form-data, diff, picomatch, Babel and Turbo
+  changes passed the recorded host checks. The two remaining matcher records
+  have upstream parent dispositions. SWC and checker bindings keep the existing
+  alternate builder contract. [Parent dispositions](reports/2026-10-31-dependency-maintenance-execution.md#remaining-matcher-and-alternate-builder-paths)
+- [x] **2. Finish the override decisions with D10.** Revalidated 10 active and
+  nine inactive selectors. All 19 have a keep decision, owner and revisit
+  condition. D10 owns stale dormant ranges and the `rimraf` executable gap.
+  D6 retains runtime pins and their evidence requirements.
+  [Override dispositions](reports/2026-10-31-dependency-maintenance-execution.md#all-19-override-dispositions)
+- [x] **3. Prove the affected owners against the final tooling cohort.** The
+  injected-cache fixture passed 1/1 and the actual source build passed 15/15
+  with zero cache hits. The native Windows `nest start --watch` fixture
+  compiled with zero errors. One Ctrl+C stopped the CLI, shell and compiled
+  child, exit 0. The four controlled watch-hook cases retain their scope.
+  [Owner build result](reports/2026-10-31-dependency-maintenance-execution.md#november23-d5-cache-and-owner-build-results)
+  [Native watch result](reports/2026-10-31-dependency-maintenance-execution.md#november23-d5-host-cohort-closure)
+- [x] **4. Reconcile final evidence and close D5.** The final check exited 0.
+  All 18 importers and ten constructor identities passed. The scoped lock
+  comparison reproduced the 17 retained virtual-store snapshot differences
+  and separately confirmed the installed paths. The dated comparison moved
+  from 54 to nine saved advisory matches. The two tooling findings have
+  upstream dispositions. Runtime, image and tooling follow-ups retain their
+  D6, D8 and D10 owners. [Final receipt](reports/2026-10-31-dependency-maintenance-execution.md#november23-d5-host-cohort-closure)
+
+Codex owns tracing, routine edits and focused checks. Salar owns installs,
+broad suites/builds and native operations. Follow the preparation checklist for
+dependency changes. The dependency refreshes and both final D5 proof commands
+are consumed. Resume with [D6](#maintenance-d6).
+
+#### Advisory and owner evidence
+
+The saved November 21 registry comparison matched 54 advisory records across
+13 package names. Of those, 47 records across 10 names match versions reachable
+only through development dependencies. Seven records have a production-declared
+path. These counts describe version matches. Actual use and deployment reach
+are separate questions. The evidence and full parent paths are in the report.
+
+| D5 tooling package | Matched version(s) | Records | Parent or consumer |
+| --- | --- | --- | --- |
+| axios | 1.13.2 | 35 | root wait-on 9.0.3 |
+| follow-redirects | 1.15.11 | 1 | Axios |
+| lodash | 4.17.21 | 2 | wait-on 9.0.3 |
+| form-data | 4.0.4 | 1 | Axios and Superagent test paths |
+| @babel/core | 7.28.4 | 1 | Jest transforms and Istanbul |
+| diff | 4.0.2 | 1 | ts-node 10.9.2 |
+| picomatch | 2.3.1 | 2 | micromatch 4.0.8 and anymatch 3.1.3 |
+| minimatch | 9.0.9, 10.2.6 | 1 | ESLint, typescript-estree, test-exclude, Glob and SWC CLI |
+| glob | 10.5.0, 13.0.7 | 1 | test-exclude and Jest |
+| turbo | 2.5.8 | 2 | root task runner |
+
+The matcher work belongs to item 1. The installed ESLint/parser pair moves their
+two matcher paths to 11.0.9. The optional native TypeScript peer is unbound.
+CLI uses 11.0.9 and config-array keeps 11.0.8. The remaining 9.0.9 and 10.2.6
+paths go through SWC CLI, test-exclude and Glob. The older 3.1.5 paths are
+recorded in the parent inventory.
+The D5 closure graph matched nine saved records, seven production-declared and
+two tooling. The remaining tooling records are Glob and minimatch. The published
+Jest, Istanbul/test-exclude and SWC CLI ranges stop before the patched releases.
+The checker 9.2.0 still uses `node-abort-controller` and adds an affected
+minimatch edge. Retain checker 9.1.0. The remaining [parent dispositions](reports/2026-10-31-dependency-maintenance-execution.md#remaining-matcher-and-alternate-builder-paths)
+identify each upstream owner and revisit event. Linux Turbo execution stays D8.
+
+| Carried work | Owner and scope |
+| --- | --- |
+| qs 6.14.0 and 6.16.1 | Five D5 matches and a separate applicable maintainer record were compared in D6. One installed 6.17.1 copy serves all 33 checked parent edges, with six in-process parser cases passed. [Accepted evidence](reports/2026-10-31-dependency-maintenance-execution.md#november24-d6-qs-host-acceptance) |
+| js-yaml 5.2.3 (1 record) | Gateway resolves the reviewed 5.5.0 override. Four installed cases and 24/24 contract tests passed. [Evidence](reports/2026-10-31-dependency-maintenance-execution.md#november24-d6-swagger-host-acceptance) |
+| effect 3.20.0 (1 record) | One installed Effect 3.22.5 copy serves the root and all nine Prisma owners. Frozen link and all 12 config cases passed. [Evidence](reports/2026-10-31-dependency-maintenance-execution.md#november24-d6-prisma-effect-host-acceptance) |
+| Throttler 6.4.0 and 6.5.0 | Separate D6 maintainer advisory GHSA-5wh8-6fqf-738g. All ten host owners resolve 6.8.0 and the installed Gateway proof passed 19/19. D8 owns image parity. [Evidence](reports/2026-10-31-dependency-maintenance-execution.md#november24-d6-throttler-host-acceptance) |
+| Smithy logger redaction | Media uses the SDK's default logger. Core 3.38.1 and types 4.19.0 passed the Media link, eight installed SDK cases, 32 unit tests and source types. [Evidence](reports/2026-10-31-dependency-maintenance-execution.md#november24-d6-media-smithy-host-acceptance) |
+| Auth native Redis (8 cases) | Accepted under D6 on a verified disposable instance. Jest and fixture cleanup exited 0. [Evidence](reports/2026-10-31-dependency-maintenance-execution.md#november23-d6-auth-redis-native-acceptance) |
+| Packaging and release | D8 owns grouped image parity. D9–D12 and B0 retain documentation, tooling, retention, final security and release gates. |
+
+The seven carried D5 version records have D6 host dispositions for
+Express/qs, Swagger/js-yaml and Prisma config/Effect. D2 retains
+attribution, D8 retains installed image parity, and D12 retains final
+security sign-off.
+
+#### Affected owner proofs
+
+| Actual build consumers | Evidence or gap |
+| --- | --- |
+| User, Realm Auth, Tenant Authority, Settings, Media, Taxonomy, Product, Blog, Order and Gateway | Ten `nest build` paths passed under the patched CLI, each with an actual cache miss. |
+| Auth | Direct `tsc -p tsconfig.build.json`. Its retained checks need review only if a relevant input changes. |
+| Shared producers | Five real producer builds passed. The injected-cache fixture confirmed restore before consumer build. |
+| All 11 app `start:dev` scripts | Call `nest start --watch`. The representative native Windows compile and one Ctrl+C passed. The custom `dev:watch` runner has separate compiled-process evidence. |
+
+Seven standard Jest configs (User, Settings, Media, Taxonomy, Product, Blog and
+Order) have live-service setup hooks. Auth's default selection includes Redis
+and separate migration tests. Choose the actual unit config for focused work,
+and check its hooks and inputs. The source check had 21 cached tasks. The 195
+tooling tests, original User tests, client checks and prior owner proofs retain
+the inputs recorded in their receipts. The report has the exact command map.
+
+#### Detours and returns
+
+These are changes in the workstream. The Git branch stayed
+`agent/f2-quality-reproducibility` at the current checkout's recorded HEAD.
+
+| Date | Why work branched off | Where it returned |
+| --- | --- | --- |
+| Nov 10–11 | D7 finished early for PG18 compatibility and D4 scanner investigation was parked. The first baseUrl edit preserved compiler resolution but changed runtime alias origins. | D5 resumed with the CommonJS preload and the bounded three-config cleanup. |
+| Nov 11 | Glob 10 cancellation prototype stalled in the synchronous stream proof. | Returned to upstream tooling parents. Prototype remains blocked and unintegrated. |
+| Nov 11–14 | The tooling-first cohort exposed matcher and compiler peer constraints. | Kept the supported TS 6 bridge and paired CLI, test and lint tooling. |
+| Nov 14 | A Docker recovery query timed out before changes. A tooling-first Product candidate also exceeded the initial proof deadline. | Resumed source-only C1. Salar completed the existing Product unit suite (15/15, exit 0) before the tooling-first handoff. |
+| Nov 14–16 | The webpack update exited 0 but left incompatible automatic CLI peers. | Explicit compatible webpack declarations for 11 owners resolved the peer gate. Returned to source, test and contract checks. |
+| Nov 16 | Inventory discovery reached excluded apps and workspace tooling needed separate discovery approval. | Inventory-only graph and no-access regression passed. Pinned tool metadata discovery was allowed. Actual selection showed 21 intended tasks and zero Web tasks. |
+| Nov 16–18 | Lint retries uncovered the User exception constructor split. The isolated proof stopped at a missing offline archive. Shared-lock discovery, the interrupted attempt and the inherited preload worker failure blocked later attempts. | Chose the coordinated guard and peer alignment. Retired temporary Web graph preservation gates. The approved frozen repair returned to the original User and four-command checks. |
+| Nov 18 | Owner-specific lint failures stopped the original batch at several points. | Narrow owner fixes and layout-only autocorrection led to the completed four-command gate. |
+| Nov 18 | Reviewed the Helmet stubs and reconciled two old follow-ups. | Accepted stub-only removal. Auth Redis data proof stayed under D6 and changed-owner build evidence stayed under D5. |
+| Nov 18–21 | Nx/clone refresh first failed on unsupported pnpm update options. The corrected update exited 0 but left clone 1.3.0. | Nx retirement and the approved Jest-worker parent pin passed installed/frozen checks and 15 behavior cases. |
+| Nov 21 | Existing backend containers were restarted. A separate publishing proposal was reviewed. | Returned to local D5 parent review. Publishing is held, and the existing-image restart is dated runtime evidence. |
+| Nov 21 | CLI update hit the whole-operation cap and produced three additional in-range edges. The registry request needed exact payload approval. | Reviewed the three edges, completed the uncapped frozen run and focused checks, and compared the authorized advisory response. The four closure items tracked the return to tooling and owner proofs. |
+| Nov 21–23 | Root wait-on refresh changed one unrelated Testing peer edge and stopped at the original guard. | Restored that edge, passed the original lock guard and verified frozen metadata. Pinned partial-install behavior ruled out the proposed in-place reconciliation. Returned to the lint cohort review. |
+
+#### Completed D5 log
+
+- **Nov 10–11 — Alias and config cleanup accepted.** Rebased inherited aliases
+  using the existing CommonJS preload approach and completed the three-config
+  baseUrl cleanup. Retained 30 fixture cases and the operator-reported Gateway
+  OpenAPI check. [Evidence](reports/2026-10-31-dependency-maintenance-execution.md#november-11-bounded-baseurl-checkpoint---accepted)
+- **Nov 11–16 — Installed the compatible tooling cohort.** TS 6 and CLI 12
+  bridge, paired Jest/ESLint tooling, real test configs and webpack 5.112.2
+  peers. Preserved CommonJS, alias/decorator behavior, Product injection and
+  Gateway's lazy test imports. Removed the incompatible global Glob override
+  and retained the scoped Glob 13 async result. [Evidence](reports/2026-10-31-dependency-maintenance-execution.md#november16-explicit-webpack-installed-verification---peer-gate-passed)
+- **Nov 16 — Saved semantic, contract and client passes.** Source 21 cached
+  tasks exit 0, test types 15 projects and 231 files with zero errors,
+  preflight four suites and 24 tests, client build and 50 tests plus browser
+  and React Native checks. [Evidence](reports/2026-10-31-dependency-maintenance-execution.md#november16-sourcetestpreflight-and-client-platform-receipt-reconciliation)
+- **Nov 16–18 — Corrected shared and owner lint failures.** Kept exact rule and
+  behavior assertions through the migration-artifacts (3 tests) and grpc-auth
+  (62 tests) changes and the Realm/Clients, User/Authority, Auth,
+  Blog/Taxonomy, Product/Order and Media fixes. Owner types, focused tests
+  and checked emit comparisons are in the dated reports. [Evidence](reports/2026-10-31-dependency-maintenance-execution.md#november-18-d5c1-four-command-functional-gate-verified)
+- **Nov 16 — Fixed discovery and verified task eligibility.** The backend
+  inventory controls app manifest reads. The excluded-access regression
+  and all graph assertions remain. Graph/planner/packaging passed six cases.
+  The actual wrapper and launcher selected 21 backend/shared tasks and zero
+  Web tasks. [Evidence](reports/2026-10-31-dependency-maintenance-execution.md#november-16-approved-automatic-discovery---operator-preparation)
+- **Nov 17 — Replaced the stopped isolated peer approach.** The control install
+  lacked an offline archive. The coordinated policy and guard-first alternative
+  replaced it. Interrupted, Web-boundary and worker attempts remain in the
+  report. Salar retired the temporary Web graph preservation requirement.
+  [Evidence](reports/2026-10-31-dependency-maintenance-execution.md#november-17-backend-only-continuation---web-gates-retired)
+- **Nov 18 — Accepted the C1 dependency identity fix.** Frozen repair exit 0.
+  grpc-auth, Auth and Gateway use ioredis 5.11.1 within the retained ^5.9.2
+  ranges. grpc-auth retains its framework peer and the reviewed development
+  dependency. The installed guard verified 60 shared module identities and all
+  ten identical RpcException constructors. Original User tests passed 6/6.
+  Eight type projects, scoped lint and 34 focused consumer tests exit 0.
+  [Evidence](reports/2026-10-31-dependency-maintenance-execution.md#november-18-frozen-repair-result---installed-identity-and-user-regression)
+- **Nov 18 — Accepted the original four-command host gate.** Operator 9e408929
+  finished 16 layout-only passes and all four commands with exit 0. Lint
+  finished 21/21 tasks with 18 cached and 1,071 warnings. Tooling 168, dev 16
+  and graph 11 total 195 passing tests and zero skips. The 231 checked input
+  hashes matched. [Evidence](reports/2026-10-31-dependency-maintenance-execution.md#november-18-d5c1-four-command-functional-gate-verified)
+- **Nov 18 — Accepted Helmet stub cleanup.** Removed three empty
+  `@types/helmet` dev entries. Runtime Helmet 8.1.0 remains active in five
+  consumers with one runtime/type copy. Candidate types (10 projects),
+  HTTP-policy (18 tests), lock/link checks and frozen metadata passed.
+  [Evidence](reports/2026-10-31-dependency-maintenance-execution.md#helmet-stub-cleanup-accepted---frozen-result-reviewed)
+- **Nov 18 — Assigned follow-up evidence to its owners.** Inspected the actual
+  test selections and hooks. Auth Redis remains pending under D6. Required
+  changed-owner proofs stay in D5, and image parity stays in D8.
+  [Evidence](reports/2026-10-31-dependency-maintenance-execution.md#november-18-scope-check---c1-follow-ups-d6-redis-and-owner-proofs)
+- **Nov 18–21 — Recorded retained tooling policies.** TS 6.0.3 fits the
+  installed ts-jest/parser ranges. All 11 Nest selectors use tsc. SWC's
+  optional helper is absent from the backend lock. The build script policy is
+  retained. The specific deepmerge advisory was withdrawn, so its existing
+  parent paths retain 4.3.1. Kept upstream ownership of the remaining tooling
+  findings. [Evidence](reports/2026-10-31-dependency-maintenance-execution.md#november-18-d5-remainder---swc-disposition-and-narrow-tooling-proposal)
+- **Nov 21 — Accepted Nx removal and clone refresh.** Removed the unused root
+  Nx declaration and 57 exclusive backend snapshots. Jest-worker 30.5.1 uses
+  the approved parent-specific clone 1.4.0 pin. All five operator stages
+  exited 0 with frozen lock unchanged. Verified 13 Jest owners, one physical
+  copy and 15 process/thread/value tests. Revisit the pin when the parent changes.
+  [Evidence](reports/2026-10-31-dependency-maintenance-execution.md#november-21-nx-and-clone-host-acceptance---backend-publication-scope-review)
+- **Nov 21 — Verified CLI frozen completion and focused compatibility.** Run
+  b235b72e passed all four stages on 18 projects in 41.1s with zero downloads
+  and unchanged lock. CLI 12.0.15, minimatch 11.0.9 and the reviewed ancillary
+  edges passed. Compiler 4, controlled watch 4 and schema/source-map 9 total
+  17 passing cases. All 11 configured builder selectors returned tsc.
+  [Evidence](reports/2026-10-31-dependency-maintenance-execution.md#frozen-completion-and-local-functional-results---november21)
+- **Nov 21 — Completed the approved advisory comparison.** HTTP 200 and
+  comparison exit 0. Baseline 55 to current 54 records. Zero new matches
+  or affected-version pairs. One Ajv match removed. The remaining records
+  are tracked above. [Evidence](reports/2026-10-31-dependency-maintenance-execution.md#explicitly-authorized-registry-comparison---november21)
+- **Nov 21 — Reconciled the D5 checkpoint.** Verified the current 18-project,
+  1,144-snapshot lock and mapped all 85 old entries. The 80 checked entries
+  are retained as grouped history. The five open entries map to the four
+  remaining groups and the recorded D6 ownership above.
+  [Evidence](reports/2026-10-31-dependency-maintenance-execution.md#november21-d5-reconciliation---single-source-of-truth)
+- **Nov 23 — Verified the wait-on host repair.** Restored the exact previously
+  generated Testing peer edge. Original lock guard and isolated 18-manifest
+  frozen metadata check passed with exit 0. Installed wait-on 9.5.1, TCP 3/3,
+  C1 60 paths/10 constructors and original User 6/6 passed. The saved November
+  21 comparison drops 38 of 54 advisory matches. Six stored metadata edges
+  remain recorded separately from verified links. The consumed refresh stays
+  closed. [Evidence](reports/2026-10-31-dependency-maintenance-execution.md#november23-wait-on-wanted-lock-repair-and-frozen-metadata-proof)
+- **Nov 23 — Verified the paired lint cohort.** Frozen link and all four
+  supporting operator stages exited 0. All 18 project resolutions report
+  ESLint 10.15.0 and typescript-eslint 8.73.0. C1 kept 60 matching module paths
+  and ten constructors. Five focused checks passed with zero errors and
+  warnings. The two lint parents resolve minimatch 11.0.9. Remaining matcher
+  paths stay in item 1. [Evidence](reports/2026-10-31-dependency-maintenance-execution.md#november23-paired-lint-accepted-and-form-data-attribution)
+- **Nov 23 — Accepted form-data 4.0.6 on the host.** The four-project frozen
+  link exited 0 in 5.7 seconds with zero downloads and the wanted hash intact.
+  All seven paths and wait-on resolve one physical copy. The multipart fixture
+  and installed policy exited 0, with 60 matching modules and ten constructors.
+  The lock comparison attributes one fewer saved advisory record to the
+  wanted backend graph. [Evidence](reports/2026-10-31-dependency-maintenance-execution.md#november23-form-data-host-acceptance)
+- **Nov 23 — Accepted diff 4.0.4 and picomatch 2.3.2 on the host.** The
+  combined 13-project frozen link exited 0 in 5.6 seconds with zero downloads.
+  The three installed parent checks and policy guard exited 0. The wanted hash
+  stayed exact. Three additional saved matches drop out. [Evidence](reports/2026-10-31-dependency-maintenance-execution.md#november23-diff-and-picomatch-host-acceptance)
+- **Nov 23 — Accepted Babel 7.29.13 on the host.** Frozen link exited 0 in
+  15.6 seconds after the seven reviewed downloads. All 26 installed bindings
+  share one core copy. Three transform and coverage cases, the original User
+  6/6 and installed policy passed. One more saved match drops out.
+  [Evidence](reports/2026-10-31-dependency-maintenance-execution.md#november23-babel-7-host-acceptance)
+- **Nov 23 — Accepted Turbo 2.9.14 on the host.** Root-only link exited 0 in
+  26.7 seconds with the lock intact. The installed Windows launcher and binary
+  match the reviewed archives. Managed plans, prune and dependency policy exited
+  0. The saved match count falls by two. [Evidence](reports/2026-10-31-dependency-maintenance-execution.md#november23-turbo-2914-host-acceptance)
+
+- **Nov 23 — Accepted the named cache and real owner build proofs.** The cache
+  fixture passed 1/1. The ten Nest apps and five shared producers all built
+  from cache misses, exit 0. All 96 inputs matched and post-build policy
+  confirmed 60 module paths and ten constructors.
+  [Evidence](reports/2026-10-31-dependency-maintenance-execution.md#november23-d5-cache-and-owner-build-results)
+- **Nov 23 — Accepted native Windows watch and closed D5.** The watched
+  fixture compiled, received one Ctrl+C and exited with its parent processes.
+  The final lock and installed-policy review exited 0. The saved advisory
+  comparison retained two tooling and seven production-declared matches.
+  [Evidence](reports/2026-10-31-dependency-maintenance-execution.md#november23-d5-host-cohort-closure)
+
+<a id="maintenance-d6"></a>
+
+### D6 - Resolve the Nest/framework and runtime-library cohorts
+
+**Status: ACCEPTED on the host. Nest 11.2.12 linked and verified.**
+Codex owns paired consumer tracing/preparation; Salar owns broad/native proofs.
+**Files:** root/in-scope app/shared manifests/lock, owner bootstrap/module/config/
+health/worker files, `packages/config/src/`, `packages/grpc-auth/src/`,
+Gateway DTO/OpenAPI tests, Media storage/processing and Product/Order consumers.
+**Purpose:** compatible supported runtime packages must agree across the actual
+auth, transport, validation, lifecycle and storage boundaries. CLI 12 is tooling;
+it does not mean runtime Nest 12 has been migrated or accepted.
+
+- [x] Complete the carried native Redis data proof for
+  `apps/auth-service/test/redis/auth-redis.service.spec.ts`. The actual test
+  connection verified the disposable Redis 7.4.12 run ID before any flush.
+  Jest passed all eight cases against the owned DB15 over an ephemeral
+  loopback port, exit 0. Verified removal of the same container, exit 0.
+  The named command is consumed.
+  [Accepted result](reports/2026-10-31-dependency-maintenance-execution.md#november23-d6-auth-redis-native-acceptance)
+- [x] Review Config and JWT within the installed Nest framework family.
+  One Config 4.0.4 copy serves 13 direct owners, and one JWT 11.0.2
+  copy serves three. Auth passed its 23 original tests and the in-process
+  proof of the real Config and JWT registration. Retain these major lines.
+  [Framework review](reports/2026-10-31-dependency-maintenance-execution.md#november25-d6-framework-compatibility-review)
+- [x] Accept the five-package Nest 11.2.12 update on the linked host.
+  All seven operator stages exited 0. The fresh review verified 63
+  direct framework edges, 1,136 archive files, 10 matching constructors
+  and 60 module paths. Both injected Config copies resolve 11.2.12.
+  The installed specs passed 85/85, including User 6/6 and preflight
+  24/24. The command is consumed.
+  [Linked host acceptance](reports/2026-10-31-dependency-maintenance-execution.md#november25-d6-nest-11212-linked-host-acceptance)
+- [x] Review the other non-Web runtime cohorts. Retain the proved S3
+  client/presigner pair, Redis client contexts and Express/validation/
+  Joi/Helmet versions with their owner types as reviewed below.
+  [Retained runtime versions](reports/2026-10-31-dependency-maintenance-execution.md#november25-d6-retained-runtime-versions)
+- [x] Recheck installed edges and dated upstream fixes for the selected
+  cohorts. Record retained version decisions and revisit triggers.
+- [x] Trace the affected auth, transport, validation, OpenAPI/codegen,
+  configuration and Media SDK callers. Carry forward earlier lifecycle,
+  native and commerce evidence within its recorded boundaries.
+- [x] Record host dispositions for the seven version records carried
+  from the dated [D5 advisory register](#advisory-and-owner-evidence).
+  The qs, Swagger and Prisma config checks below cover those paths.
+  D10 retains scoped override ownership and D12 retains final security
+  sign-off. The separate Throttler proof is recorded above.
+- [x] Accept qs 6.17.1 for the host parser and serializer slice. The frozen
+  link passed across 15 projects, exit 0. All 33 edges resolve one copy and
+  six in-process cases passed. The wanted lock and consumed command receipt
+  are sealed. The stored pnpm lock retains three older references after the
+  filtered link. Live Gateway HTTP is deferred for this pass.
+  [qs accepted evidence](reports/2026-10-31-dependency-maintenance-execution.md#november24-d6-qs-host-acceptance)
+- [x] Accept Gateway's scoped js-yaml 5.5.0 update on the host. The
+  one-project link and all eight stages exited 0. Four installed checks
+  matched, including the exact OpenAPI JSON. Contract preflight exited 0
+  with four suites and 24/24 tests. Live Gateway HTTP stays deferred.
+  [Swagger host acceptance](reports/2026-10-31-dependency-maintenance-execution.md#november24-d6-swagger-host-acceptance)
+- [x] Accept Effect 3.22.5 through the existing Prisma config override.
+  All eight frozen-link and installed check stages exited 0. Ten projects
+  resolve one copy with Prisma CLI/config 7.10.1. All 12 installed config
+  cases and 363 file comparisons passed. D8 retains image parity.
+  [Prisma Effect host acceptance](reports/2026-10-31-dependency-maintenance-execution.md#november24-d6-prisma-effect-host-acceptance)
+- [x] Accept the scoped Media Smithy fix. All seven link stages
+  exited 0. The 41 parent paths resolve one core 3.38.1 and one types
+  4.19.0 copy, with eight installed SDK cases passed. Media unit checks
+  passed 32/32 and source types exited 0. The SDK pair is aligned at
+  3.1106.0. The inactive XML override retains D10 ownership.
+  [Media Smithy host acceptance](reports/2026-10-31-dependency-maintenance-execution.md#november24-d6-media-smithy-host-acceptance)
+- [x] Accept the scoped protobufjs 7.6.6 parser refresh. All eight link
+  stages, nine installed schemas, 171 RPCs and 15 round-trips passed.
+  The four linked preflight suites passed 24/24, exit 0. Native
+  code generation is a separate review.
+  [Protobufjs host acceptance](reports/2026-10-31-dependency-maintenance-execution.md#november24-d6-protobufjs-host-acceptance)
+- [x] Accept the 15-project gRPC JS 1.14.7 frozen link and linked
+  preflight. Frozen link exited 0. The original post-link guard reused
+  stale module resolutions and exited 1. Fresh-process verification
+  exited 0 with ten matching constructors, 60 module paths, 37 indirect
+  bindings and all six transport cases passed. Four preflight suites
+  passed 24/24, exit 0. The original command is consumed.
+  [gRPC host acceptance](reports/2026-10-31-dependency-maintenance-execution.md#november24-d6-grpc-js-host-acceptance)
+- [x] Review protoc, ts-proto and the exported protobuf runtime as a
+  generator cohort. Use the accepted D5 owner build as the native
+  baseline and compare candidate-generated inventory, types and wire
+  behavior before promotion. All three native cases and the D5 parity
+  check exited 0. All generated type checks, four consumer projects,
+  15 wire cases and 182 default codecs passed. The compiler change
+  affected only version comments when the plugin was held constant.
+  [Native generator acceptance](reports/2026-10-31-dependency-maintenance-execution.md#november25-d6-native-protobuf-comparison-accepted)
+- [x] Accept protoc 36.2.0, ts-proto 2.23.9 and Buf 2.17.0 on the
+  linked host. All 11 recovery stages exited 0 after the initial
+  registry reset. All 16 promoted lock edges agree, and 13 consumers
+  resolve one injected Protos copy. The build matched ten generated
+  and 22 compiled files. The 171 RPC paths, 15 wire cases and 182
+  codec registrations passed. Linked preflight passed 24/24, exit 0.
+  The recovery command is consumed. D10 owns the launcher warning.
+  [Linked protobuf acceptance](reports/2026-10-31-dependency-maintenance-execution.md#november25-d6-linked-protobuf-host-acceptance)
+- [x] Apply the reviewed compatible patches and record the remaining
+  version dispositions. Runtime major and architecture decisions retain
+  their separate review gates.
+- [x] Verify the installed codec, auth, validation and OpenAPI behavior.
+  The linked framework check passed 11 suites and 85 tests, and the
+  no-emit test type check passed 15 projects and 231 files, exit 0.
+- [x] Record the operator-owned offline links, Protos build and scoped
+  native Redis result. D8 owns grouped image builds and packaged
+  parity. SQL, Media, commerce and F4 retain their recorded scopes.
+
+**Acceptance:** selected runtime families are declared/installed compatible and
+their affected behavior passes; unresolved required findings or retained older
+versions have concrete approved dispositions, owners and revisit triggers.
+The D8 local image proof separately verifies packaged runtime and artifact
+parity for the selected cohort.
+
+<a id="maintenance-d7"></a>
+
+### D7 - Resolve Prisma maintenance independently
+
+**Status: ACCEPTED source/installed host/native PG18 cohort across 9 owners.**
+**Owners:** Product, Order, Media, Taxonomy, Settings, Blog, User, Realm Auth,
+Tenant Authority and root tooling. Dormant-owner compatibility is not F4 activation.
+**Files:** root/nine-owner Prisma manifests, configs/schemas/generators/seeds,
+Prisma services/options/import paths, `scripts/backend.mjs`, `scripts/db/`,
+`packages/migration-artifacts/`, Docker/watch/recovery consumers.
+**Dependency resolved:** PG18 RESTRICT mapping required the selected client/adapter.
+
+- [x] Match CLI/client/adapter/config/generation inputs at 7.10.1, with intended
+  model/contract preservation, CJS generated paths and seed lifecycle compatibility.
+- [x] Verify actual PG18 mappings/owner behavior, including expected
+  RESTRICT23001 -> P2003/409 dependent-delete behavior, invalid-child SQLSTATE23503,
+  valid controls, reads/precision/dates, transaction rollback and owner constraints.
+- [x] Verify clean/populated deployment, idempotent seed/migration reruns,
+  relevant stock/replay/recovery consumers and pool/owned-database cleanup.
+- [x] Retain source/spec/tools types, typed lint, focused units and actual SQL/
+  CLI evidence. Do not repeat completed installation/native proofs without an
+  affected input or relevant failure.
+
+**Acceptance retained:** all nine owners' host/native contracts.
+Eight raw installed native JSONs explicitly record success/cleaned; Media final
+installed clean/upgrade acceptance and Tenant clean-CLI numeric exit have
+operator provenance. D8 separately verified the nine in-image client/adapter
+bindings. Retain the origin of each result when reconciling release evidence.
+**Evidence:** `.ci-evidence/dependency-review/d7-prisma/` and report D7 final
+acceptance/owner receipts; concise provenance remains in the verified checkpoint.
+
+<a id="maintenance-d8"></a>
+
+### D8 - Reconcile installed and packaged dependency cohorts
+
+**CLOSED LOCAL PACKAGING.** Live and release proofs remain open under B0.
+**Files:** lock, `docker/backend.Dockerfile`, `docker-bake.hcl`,
+`scripts/docker/backend-build-graph{,.test}.mjs`,
+`scripts/docker/verify-runtime-imports.mjs`, backend/dev tooling,
+`.github/backend-cache.hcl`, CI workflows and `turbo.json`.
+**Dependency:** stable approved source cohorts, required audits/preparation,
+D3/D4/D7 recorded constraints and eligible backend-only tooling.
+
+- [x] Correct production metadata scope and exclude legacy Web from
+  the backend context. Frozen metadata passed for 16 selected projects.
+- [x] Accept the named copy-only BuildKit proof for all 59 local COPY
+  inputs, exit 0. Reviewed the saved receipt and its 29 input hashes.
+- [x] Seal the reviewed 612-file source snapshot, wanted lock, Node base pins
+  and 11-target Bake plan. Pinned Turbo/pnpm verified 17 pruned projects
+  and nine Prisma owners. Packaged artifact and vendor digest checks follow.
+- [x] Prepare one local image run with a version check before any build.
+  All selected exports use one graph scope, sequential execution and warm
+  layers. It records before/after image IDs and direct runtime versions.
+  [Proof and command](reports/2026-10-31-dependency-maintenance-execution.md#november25-d8-copy-acceptance-and-grouped-image-proof)
+- [x] Observe the 11 local tags and retain their IDs. The initial build
+  stopped at User's frozen fetch, exit 1, before image export. Restore
+  the Config directory record in the generated lock and verify both
+  dependency partitions with pinned tools. Six focused checks passed.
+  [Failure and repair](reports/2026-10-31-dependency-maintenance-execution.md#november25-d8-frozen-fetch-failure-and-repair)
+- [x] Accept the native cache-only graph-deps proof, exit 0. The full
+  selection completed frozen fetch and the 17-project offline install
+  on Linux under pnpm 10.17.1.
+- [x] Verify shared producer compilation, injected dependency synchronization,
+  cache restoration and changed/unrelated-source isolation using the pinned
+  graph checks and actual exports. Ten exports reused the compiler layer.
+  The image proof matched the compiled outputs of five shared packages.
+- [x] Accept the grouped image build, exit 0. Export and inspected IDs match
+  for all 11 targets. Node v24.22.2 and 160 direct runtime versions matched.
+  Linux generated nine Prisma clients and passed the build's import gates.
+- [x] Accept packaged runtime parity, exit 0. Eleven pinned image IDs
+  passed 2,080 artifact hashes, 132 package bindings, 60 framework paths,
+  ten constructors, nine Prisma clients/options, two bcrypt checks and
+  Sharp font rendering. [Parity acceptance](reports/2026-10-31-dependency-maintenance-execution.md#november28-d8-packaged-runtime-acceptance-and-image-security)
+- [x] Review the fresh Trivy scan of all eleven local image IDs, exit 1.
+  The reports repeat seven fixable Debian records across three advisories
+  and 34 unfixed Debian records per image.
+- [x] Accept the User image pilot, exit 0. All seven Debian fixes are
+  installed and 124 artifact hashes match. Trivy reports zero blockers
+  and 34 unfixed Debian findings under the existing policy.
+- [x] Review the partial OS rollout, exit 1. Ten exports completed.
+  BuildKit's Gateway frontend closed before export.
+- [x] Review the first recovery attempt, exit 1. Docker returned HTTP 500
+  on the User tag lookup. The repeated invocation exited 1 at the
+  evidence directory guard. Both stopped before any Gateway build.
+- [x] Verify the restored Docker image lookup, exit 0. Inspected IDs match
+  all ten saved exports and the prior Gateway ID. The native Bake print
+  and endpoint check also passed, exit 0.
+- [x] Accept the Gateway-only recovery, exit 0. The new Gateway export and
+  the ten retained exports passed eleven runtime probes, 2,080 hashes,
+  160 direct version checks and the seven Debian package floors. All
+  eleven Trivy scans passed with zero blockers and 374 repeated unfixed
+  Debian records across the images.
+  [Patched local image acceptance](reports/2026-10-31-dependency-maintenance-execution.md#november28-d8-patched-local-image-acceptance)
+- [x] Complete the backend-only production dependency audit, exit 0.
+  The 413 reachable lock snapshots match the image's wanted lock. The 409
+  resolved package versions include 386 eligible on Linux/amd64 under
+  the locked platform constraints. All were scanned, with zero high or
+  critical findings and owner paths retained.
+  [Production audit](reports/2026-10-31-dependency-maintenance-execution.md#november28-d8-backend-production-dependency-audit)
+- [x] Record the release handoff. B1/B2 own scoped startup, dependency
+  readiness and only the missing or invalidated live feature proofs. B3
+  owns clean-machine Seaweed/bootstrap evidence. B4 owns rollback inputs,
+  image archives and data recovery. B5 owns current hosted selection and
+  security gates. Preserve D4's demo-only limit.
+  [D8 closeout](reports/2026-10-31-dependency-maintenance-execution.md#november28-d8-local-closeout-and-release-handoff)
+
+**Acceptance:** the eleven local tags, packaged dependency graph, runtime
+imports and security results match the verified inputs. Reuse the saved
+graph/cache and runtime evidence for these IDs. B0 owns live readiness,
+archive recovery and hosted acceptance.
+
+<a id="maintenance-d9"></a>
+
+### D9 - Reconcile canonical documentation and navigation
+
+**ACCEPTED CANONICAL DOCUMENTATION.** The reviewed entrypoints and affected
+notes match current source and the dated results.
+**Files:** docs index, README/Setup, AI_CONTEXT/current-focus/adopted roadmap,
+service/package/architecture notes and existing dated reports.
+**Owner/dependency:** Codex reconciles docs against current code and saved
+proofs. Salar retains operator-owned runs and decisions about architecture.
+
+- [x] Inventory current claims and links across 38 in-scope documents.
+  Record future vision, dated acceptance and open live proofs.
+- [x] Keep phase order in TODO-ALTERNATIVE, actionable execution/acceptance here,
+  current behavior in service/package/runbooks and full receipts in dated reports.
+  Preserve the original TODO as historical comparison.
+- [x] Correct Web-inclusive setup examples, outdated runtime status and
+  unsupported admin assumptions. Retain the D4, F4 and B0 boundaries.
+- [x] Link nine Prisma owner notes to D7/D8 evidence. Preserve migration and
+  rollback history and summarize the active state in this ledger.
+- [x] Repair the roadmap's D8 bookmark and retain the older Setup and Seaweed
+  anchors. Check local links, documented commands and the eleven port rows.
+- [x] Review the documentation diff. Preserve archived reports, Web notes
+  and dormant design history. Track code and CI follow-ups in D10/B5.
+
+[D9 verification](reports/2026-10-31-dependency-maintenance-execution.md#november28-d9-canonical-documentation-reconciliation)
+
+<a id="maintenance-d10"></a>
+
+### D10 - Reconcile tooling ownership and repository patterns
+
+**Status: ACCEPTED local preparation.** Fresh hosted execution remains in B5.
+**Files:** `scripts/`, root/in-scope commands, CI workflows, Docker COPY/build
+inputs, backend/dev/build helpers, `turbo.json` and owner notes.
+**Purpose:** each tool has an evidenced purpose, owner and entrypoint; consolidate
+only where actual consumers justify it, preserving working mechanisms.
+
+- [x] Inventory reviewed tools and trace package commands, imports, CI, Docker
+  COPY inputs, dynamic inventories, tests and operator instructions before any
+  proposed move/merge/removal. A missing text reference is not proof of dead code.
+- [x] Scope both CI frozen installs and e2e dispatch to the backend inventory.
+  Pinned selector proof matched 18 install projects. The native fixture
+  dispatched all eight existing service suites after the build. The hosted
+  lane uses those backend commands and keeps the legacy compatibility alias
+  available separately.
+  [CI selection proof](reports/2026-10-31-dependency-maintenance-execution.md#november30-d10-ci-workspace-scope)
+- [x] Wire the scoped production graph into the existing dependency audit.
+  A pinned native run captured exactly 17 importers and 409 production
+  versions. The local clean, blocker and registry-failure cases each made
+  one request and produced their expected exit.
+- [x] Record the completed live scoped dependency audit. Exit 0 and zero
+  blocking findings. B5 retains the fresh hosted workflow proof.
+  [Live audit result](reports/2026-10-31-dependency-maintenance-execution.md#live-operator-audit-acceptance)
+- [x] Replace the six unavailable `rimraf dist` calls with guarded Node
+  cleanup. Gateway and packages api-client/clients/config/grpc-auth/protos
+  each passed the pinned pnpm launch in a disposable workspace.
+  [Owned cleanup proof](reports/2026-10-31-dependency-maintenance-execution.md#november30-d10-owned-dist-cleanup-commands)
+- [x] Correct the Windows Protos launch. The replacement uses the installed
+  compiler's declared Node entry and the existing plugin shim. The
+  spaced-path fixture generated ten byte-identical files and
+  `pnpm proto:check` exited 0.
+  [Windows launcher proof](reports/2026-10-31-dependency-maintenance-execution.md#november30-d10-windows-protos-launcher)
+- [x] Verify the cleanup owner boundary. Tests reject path arguments,
+  foreign owners, file targets and top-level output junctions. An outside
+  destination linked from inside a fixture `dist` remained intact.
+- [x] Complete Nx caller/config review and host retirement. The unused root dev
+  declaration was removed and the backend lock/installed result was accepted in
+  the [D5 completed log](#completed-d5-log). Retain the ignored-build entry, inert
+  Docker exclusion and unrelated Redis NX usage.
+- [x] Record legacy override purpose, active edges and decisions with D5.
+  [Evidence](reports/2026-10-31-dependency-maintenance-execution.md#all-19-override-dispositions)
+- [x] Retain the dormant `fstream`, `inflight` and `rimraf` policies. Their
+  resolved package counts are zero. Revisit a returning parent with its
+  D6 compatibility owner.
+- [x] Retain Auth toolchain ownership. The fourteen named config consumers
+  and installed module resolution were checked, exit 0.
+- [x] Retain active verifiers, seed/reset tools, recovery and contract-generation
+  entrypoints. Their caller and execution boundaries are recorded.
+  [Local dispositions](reports/2026-10-31-dependency-maintenance-execution.md#local-tooling-dispositions)
+
+**Acceptance:** reviewed tools/candidates have caller-backed keep/fix/remove
+dispositions, confirmed executable gaps have safe reproducible resolutions and
+eligible CI/dev/build commands retain their contracts. Actual removal needs
+separate authorization and must not erase security obligations.
+
+<a id="maintenance-d11"></a>
+
+### D11 - Apply measured artifact and disk-retention cleanup
+
+**Status: ACCEPTED scoped workspace cleanup.** The authorized cache
+removal and verified remaining inventory are recorded.
+**Files:** ignore rules, existing ignored evidence/security directories, root
+logs/archives/generated outputs, Docker/cache inventories, build-cleanup report
+and Docker runbook. Do not inspect private file contents.
+**Owner/dependency:** Codex classifies authorized read-only measurements; Salar
+owns approved heavy/destructive cleanup after callers/rollback needs are known.
+
+- [x] Measure the scoped workspace artifacts. The complete metadata pass
+  counted 46,767 files and 4,444,694,415 logical bytes with zero traversal
+  errors. Docker engine usage remains a separate authorized measurement.
+- [x] Record retention decisions, owners and reproduction rules. The two
+  isolated D5 resolver cache children measured 645,612,309 logical bytes
+  before removal.
+  [Inventory and targets](reports/2026-10-31-dependency-maintenance-execution.md#november30-d11-workspace-artifact-inventory)
+- [x] Record protection for raw receipts, private state, persistent data,
+  migrations, fixtures, generated contracts and B4 recovery inputs.
+  Both Seaweed archives, the dated Trivy cache and stopped MinIO retain
+  their recovery or evidence holds.
+- [x] Retain the approved 40 GiB BuildKit target and measured warm host caches.
+- [x] Obtain and apply explicit approval for the two isolated D5 resolver
+  cache children. Resolved paths and metadata were verified before removing
+  the two exact cache directories, exit 0.
+- [x] Record 645,612,309 logical bytes removed, a 649,236,480-byte increase
+  in D: available space and 3,799,082,106 logical bytes remaining.
+  The repeated scan and retained evidence checks passed.
+  [Removal and verification](reports/2026-10-31-dependency-maintenance-execution.md#november30-d11-approved-d5-cache-removal)
+- [x] Document future routine logs under existing ignored output folders.
+  Retain accepted and meaningful failure logs with the owning receipts.
+
+**Acceptance:** measured retention/disposition and authorized results are
+reproducible, protected assets survive and real reclaimed/remnant sizes are
+recorded. A plan or repository size estimate alone does not complete D11.
+
+<a id="maintenance-d12"></a>
+
+### D12 - Close the maintenance ledger
+
+**Status: ACCEPTED local maintenance ledger reconciliation on December 5.**
+**Files:** maintenance report, dependency assessment/realignment/build-cleanup
+reports, current-focus and adopted roadmap. This is maintenance sign-off, not B0.
+**Owners:** Codex reconciles evidence; Salar supplies pending operator results
+and explicit decisions/publication authorization where required.
+
+- [x] Map every selected in-scope cohort to its actual reviewed/prepared/
+  installed/verified/deployed inputs and required acceptance result.
+- [x] Record the accepted compatibility results, dated security proofs and
+  explicit remaining dispositions. D4 production freshness, upstream matcher
+  and merge follow-ups, and B5 fresh security execution retain their owners.
+- [x] For retained older versions/TS6 bridge, record the concrete compatibility
+  or replacement blocker, support/security evidence, owner and upgrade/revisit
+  trigger. Age alone is neither a defect nor an indefinite exception.
+- [x] Reconcile the 18 selected manifest/lock importers and installed bindings,
+  eleven accepted image IDs and D10 workflow seal. Record ten changed D8 source
+  inputs for B5 and retain the original proof provenance.
+- [x] Confirm D9 canonical docs, D10 tooling dispositions and D11 measured
+  retention/cleanup acceptance; preserve optional package/env redesign deferrals.
+- [x] Keep D4 production freshness DEFERRED and disclose its exact demo-only
+  limitation in B0 evidence. It is not production acceptance or an automatic
+  scanner restart/update task.
+- [x] Preserve excluded Web findings/replacement boundary and F4/cloud/new-admin
+  deferrals. No new phase or feature is activated by maintenance completion.
+- [x] Update this checklist and roadmap from actual final receipts and carry
+  the remaining release obligations into B1–B6.
+
+The [D12 receipt](reports/2026-10-31-dependency-maintenance-execution.md#december5-d12-maintenance-ledger-reconciliation)
+records the input comparisons, support decisions and carried proofs. The
+[B0 evidence ledger](reports/2026-10-31-b0-release-evidence.md) tracks current
+startup, commerce, demo, recovery, packaged and hosted verification.
+
+
+<a id="november-4-device-handoff"></a>
+<a id="d2-entry-audit"></a>
+
+Historical compatibility pointers: the November4 device handoff is superseded
+by this checkpoint; no old operational command resumes automatically.
+The [D2 entry audit](reports/2026-10-13-d2-entry-audit.md) remains historical.
+
+## Evidence index and read-first context
+
+- D5's [completed log](#completed-d5-log) links dated acceptance. The
+  [maintenance report](reports/2026-10-31-dependency-maintenance-execution.md#november21-d5-reconciliation---single-source-of-truth)
+  indexes the primary C1, Helmet, clone, CLI and advisory receipts and the
+  full mapping from the previous checklist. Local ignored receipts may be
+  unavailable on another device. Keep recorded provenance when they are absent.
+- Historical C1 evidence root is
+  `.ci-evidence/dependency-review/workspace-modernization/2026-11-11/inventory-d1e0378c-1076-4d64-b9fb-7e3f9b34e938/c1-compiler-2026-11-14-f32e70e0-64b3-4e01-a0d6-f8806cf8ac4e/`.
+  It holds the webpack, source/types/contracts/client and narrow lint receipts.
+- `.ci-evidence/dependency-review/d7-prisma/`: owner installed receipts;
+  maintenance report's D7 final acceptance distinguishes raw versus operator evidence.
+- `.ci-evidence/dependency-review/d4-closeout/2026-11-10/closeout.json`:
+  DEFERRED, saved cooldown SHA/health, no current runtime verification.
+- [Product D1 history](reports/2026-10-12-d1-exit-report.md),
+  [Commerce D2 history](reports/2026-10-28-d2-exit-proof.md),
+  [Media/Seaweed history](reports/2026-10-28-seaweedfs-transition.md),
+  [build cleanup](ASAP-BUILD-CLEANUP.md). Do not repeat accepted unchanged work.
+
+Read AGENTS.md, AI_CONTEXT.md, this file and the adopted TODO. Follow the
+[mandatory preparation gate](testing/pre-suite-checklist.md) for the selected
+boundary. Use the dated report to recover an older decision or a result.
 
 ## B - Reconcile backend ecommerce release B0
 
-Record results in docs/reports/2026-10-31-b0-release-evidence.md, creating it when
-B1 starts. Feature history remains valid only for the inputs actually tested.
-This section adds no product features.
+Record results in the [B0 evidence ledger](reports/2026-10-31-b0-release-evidence.md).
+Feature history remains valid for the inputs actually tested.
 
-- [ ] **B1 - Reconcile the exact B0 requirement-to-evidence ledger.**
+- [x] **B1 - Reconcile the exact B0 requirement-to-evidence ledger.**
       Files: TODO-ALTERNATIVE.md B0 gate;
       docs/reports/2026-10-12-d1-exit-report.md;
       docs/reports/2026-10-28-d2-exit-proof.md;
@@ -1149,8 +1018,14 @@ This section adds no product features.
       Complete when: each B0 row identifies source/image inputs, observed versus
       operator/hosted results and only missing/invalidated proofs. Keep accepted
       history; do not treat old CI as coverage of changed inputs.
+      The Compose review covered the nine prior hash-label differences and
+      matched the checked runtime fields. The scoped startup bound the verified
+      B4 inputs and passed all six stages. The operator's eleven readiness
+      responses and independent image/container verification are recorded.
+      [Startup receipt](reports/2026-10-31-b0-release-evidence.md#december-5-b1-startup-acceptance)
+      [D8 evidence and carryover](reports/2026-10-31-dependency-maintenance-execution.md#november28-d8-local-closeout-and-release-handoff)
 
-- [ ] **B2 - Verify the integrated Gateway-only commerce journey.**
+- [x] **B2 - Verify the integrated Gateway-only commerce journey.**
       Files: packages/api-client/test/{d1-product-live,d1-variants-live,
       d1-references-live,d2-cart-live,d2-checkout-live,d2-checkout-recovery,
       d2-demo-payment-live,d2-order-cancellation-live,f3-live-flows}.mjs;
@@ -1161,8 +1036,16 @@ This section adds no product features.
       role/owner denial, replay and affected degraded-dependency recovery on the
       accepted images. Reuse unchanged proofs; prepare fixtures/health and
       preflight before broad handoff. Demo payment is not real settlement.
+      Record readiness of the exact running image IDs and their backing
+      dependencies before the live proof.
+      The Orders run passed all six markers on the accepted B1 containers.
+      The recovery run passed all four markers for scoped cache loss,
+      Product outage and Order restart. All eleven accepted container/image
+      identities and four backing providers were verified afterward.
+      [Orders acceptance](reports/2026-10-31-b0-release-evidence.md#december-5-b2-orders-live-acceptance)
+      [Checkout recovery acceptance](reports/2026-10-31-b0-release-evidence.md#december-5-b2-checkout-recovery-acceptance)
 
-- [ ] **B3 - Verify repeatable showcase and limits demo setup.**
+- [x] **B3 - Verify repeatable showcase and limits demo setup.**
       Files: scripts/demo/{run,gateway,runner,state,demo.test,commerce-catalog,
       commerce-runner,commerce-state,commerce.test}.mjs;
       docs/architecture/d2-demo-workflow.md; relevant Product/Order/Media seeders.
@@ -1174,8 +1057,60 @@ This section adds no product features.
       Verify prepared Seaweed selection/bootstrap in a clean environment before
       advertising a fresh release recipe; bare base Compose is retained MinIO
       rollback. Existing workspace health is not clean-machine setup evidence.
+      Both showcase profiles verified and reran, exit 0. D1 retained its
+      catalogue and D2 verified all seven existing Orders after refreshing
+      its expired Cart. D2 limits seeded three Products and seven demo Orders,
+      verified the exact free-line maximum and preserved both showcase
+      journals. D1 limits verified 122 Products, 50 Media records and 71
+      Taxonomies with the original showcase and both D2 journals intact.
+      Both limits reruns passed. D1 kept its exact journal hash and D2
+      refreshed the limits Cart with the same seven Orders. The isolated
+      Seaweed bootstrap passed. The D2 limits reset/recreation retained
+      seven original Orders and verified seven new ones. D1 reset covers
+      the shared catalogue journal and needs a separate target. The
+      isolated PostgreSQL restore found the original showcase. The
+      isolated Seaweed restore matched both source images and eight
+      approved derivatives. Both isolated Redis restores passed. The
+      isolated scanner create exited 0. Definition staging exited 1 when
+      the signed daily file reported 28202 instead of 28145. The
+      disposable scanner is still in `created` state. The 28204
+      acquisition exited 17 on CDN 403 and retained signed 28202 seed
+      evidence. The December 8 local run verified all three signatures and
+      hashes, exit 0. Scanner startup exited 1 on the inherited health check
+      and the isolated container stopped cleanly, exit 0. The explicit IPv4
+      probe passed native scanner startup, exit 0. The Media fixture scan
+      exited 1 on the missing production update mode. The same-container
+      recovery passed with production `offline` mode, exit 0. The three
+      definition hashes matched, the packaged Media client scanned the
+      fixture clean on ClamAV 1.4.6 daily 28202, and the isolated scanner
+      stopped cleanly. The 27 original showcase entries and isolated
+      Compose configuration passed preparation. Native selection stopped
+      at Docker’s Linux engine with HTTP 500, exit 1. After Docker Desktop
+      recovered, Salar’s selector passed every stage. Four working copies
+      matched their sources, all 15 isolated services were healthy and
+      Gateway verified the 27 showcase fixtures, exit 0. The final
+      wrapper exited 1 on mount ordering. Independent preservation
+      review matched all 19 protected containers and accepted the
+      showcase, exit 0. On December 12 all seven same-container startup
+      groups passed. The D1 reset retired the original 27 fixture IDs
+      and seed verified their replacements, exit 0. The independent
+      check matched the retained Order and unrelated catalogue rows,
+      all 19 protected bindings and the three active journals, exit 0.
+      Both recreated Media were ready and clean. The scanner stopped
+      after the rehearsal attachment was removed.
+      [Showcase rerun acceptance](reports/2026-10-31-b0-release-evidence.md#december-5-b3-showcase-rerun-acceptance)
+      [D2 limits acceptance](reports/2026-10-31-b0-release-evidence.md#december-7-b3-d2-limits-seed-acceptance)
+      [D1 limits acceptance](reports/2026-10-31-b0-release-evidence.md#december-7-b3-d1-limits-seed-acceptance)
+      [Limits rerun acceptance](reports/2026-10-31-b0-release-evidence.md#december-7-b3-limits-rerun-acceptance)
+      [Clean Seaweed acceptance](reports/2026-10-31-b0-release-evidence.md#december-7-b3-clean-seaweed-bootstrap-acceptance)
+      [D2 limits recreation acceptance](reports/2026-10-31-b0-release-evidence.md#december-7-b3-d2-limits-recreation-acceptance)
+      [D1 target preparation](reports/2026-10-31-b0-release-evidence.md#december-8-b3-isolated-backend-preparation)
+      [D1 isolated startup handoff](reports/2026-10-31-b0-release-evidence.md#december-8-b3-isolated-startup-and-showcase-handoff)
+      [D1 isolated showcase acceptance](reports/2026-10-31-b0-release-evidence.md#december-8-b3-isolated-showcase-result-review)
+      [D1 reset and recreation handoff](reports/2026-10-31-b0-release-evidence.md#december-8-b3-d1-reset-and-recreation-preparation)
+      [D1 reset and recreation acceptance](reports/2026-10-31-b0-release-evidence.md#december-12-b3-local-acceptance)
 
-- [ ] **B4 - Verify the final release-image recovery package.**
+- [x] **B4 - Verify the final release-image recovery package.**
       Files: docker-compose.release.yml; deploy/.env.production.example;
       scripts/docker/release-image-inventory.mjs;
       scripts/docker/record-image-identities.mjs;
@@ -1185,8 +1120,27 @@ This section adds no product features.
       Complete when: the backend/vendor archive round trip preserves exact image
       identities; release configuration and appropriate migration/backup/restore
       evidence match the final cohort, including objects and filer metadata.
-      Run only missing/invalidated recovery proofs from B1. Health alone is not
-      persistence, and this is not a cloud deployment acceptance claim.
+      Establish a reloadable rollback source since the old app image lookups
+      exited 1. The accepted D8 app archive verified all eleven indexes and
+      131 blobs. The current PostgreSQL backup verified all ten dumps. Both
+      Redis restore files and the Seaweed archive passed content verification.
+      All ten PostgreSQL dumps restored and matched 78 public tables.
+      Seaweed archive comparison passed across the eight filer manifest
+      pairs, and the ten D1 object hashes matched. The isolated Redis
+      restores verified three serving backend keys and the empty default
+      Realm Auth snapshot. Both stopped. Local and release Compose
+      selected all 15 expected images and the exact IDs matched, exit 0.
+      Save, content verification, load and independent review exited 0.
+      All 15 Linux/amd64 images and 186 blobs verified. All 15 image IDs
+      matched before load, after load and at independent inspection.
+      The local recovery receipt records two digest-only bindings for
+      fresh-store use. B5 retains hosted and current packaged proof.
+      [Archive verification](reports/2026-10-31-b0-release-evidence.md#december-5-app-archive-verification)
+      [Backing storage verification](reports/2026-10-31-b0-release-evidence.md#december-5-backing-storage-verification)
+      [PostgreSQL restore acceptance](reports/2026-10-31-b0-release-evidence.md#december-7-isolated-postgresql-restore-acceptance)
+      [Seaweed restore acceptance](reports/2026-10-31-b0-release-evidence.md#december-7-isolated-seaweed-restore-acceptance)
+      [Redis restore acceptance](reports/2026-10-31-b0-release-evidence.md#december-7-isolated-redis-restore-acceptance)
+      [B4 local acceptance](reports/2026-10-31-b0-release-evidence.md#december-7-b4-local-recovery-acceptance)
 
 - [ ] **B5 - Validate the reviewed current snapshot in hosted CI.**
       Files: .github/workflows/ci.yml; .github/backend-cache.hcl;
@@ -1197,6 +1151,19 @@ This section adds no product features.
       record commit, run and image identities. Review generated artifacts,
       credentials and unrelated files before staging. Prior CI does not certify
       current local tooling; use publication authorization only where applicable.
+      Verify the fresh scoped install and live dispatch on the hosted runner.
+      Reuse D10's accepted local audit evidence and verify the same scoped
+      gate in the hosted run.
+      The December 12 local candidate contains 151 modified and twelve
+      new files against live `main`. Its Web tree matches that base.
+      Contract preflight, test types, scoped CI policy assertions, the
+      previous Product lint regression and the changed-file secret
+      scan passed. Hosted verification awaits the publication choice.
+      The private GitHub Release transfer test passed on the development PC.
+      Retain the prepared download and SHA-256 check for the first deployment
+      target. Fresh-store image resolution is part of that deployment proof.
+      Current hosted verification remains a first-release requirement.
+      [Release transfer evidence](reports/2026-10-31-b0-release-evidence.md#december-7-private-github-release-transfer-test)
 
 - [ ] **B6 - Close B0 and stop this checklist.**
       Files: the new B0 evidence report; TODO-ALTERNATIVE.md B0 checkboxes;

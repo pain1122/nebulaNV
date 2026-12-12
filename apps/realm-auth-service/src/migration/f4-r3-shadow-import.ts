@@ -99,7 +99,7 @@ function object(
     Object.keys(value).sort().join(",") !== [...keys].sort().join(",")
   )
     fail(`${label}_invalid`);
-  return value as Record<string, JsonValue>;
+  return value;
 }
 
 function string(value: JsonValue, label: string): string {

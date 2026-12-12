@@ -24,7 +24,10 @@ describe("tenant-authority-service application wiring", () => {
         "postgresql://nebula_authority_runtime:strong_runtime_password_123456789@127.0.0.1:15432/nebula_authority?schema=public",
     });
 
-    const { AppModule } = await import("../src/app.module");
+    const { AppModule } =
+      jest.requireActual<typeof import("../src/app.module")>(
+        "../src/app.module",
+      );
     const moduleRef = await Test.createTestingModule({
       imports: [AppModule],
     }).compile();

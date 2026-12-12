@@ -4,10 +4,12 @@ import {
   createReadStream,
   createWriteStream,
   existsSync,
+  lstatSync,
   mkdtempSync,
   mkdirSync,
   readFileSync,
   readdirSync,
+  realpathSync,
   rmSync,
   statSync,
   writeFileSync,
@@ -4601,6 +4603,53 @@ export function runBackendQualityTask(
   logger.log(`[backend] ${task} complete for ${services.length} services`);
 }
 
+export function runBackendInstall({
+  env = process.env,
+  execute = runPnpm,
+  services = backendServices,
+} = {}) {
+  const result = execute(
+    [
+      "--filter=./",
+      ...services.map((service) => `--filter=${service.packageName}`),
+      "--filter=./packages/*",
+      "--fail-if-no-match",
+      "install",
+      "--frozen-lockfile",
+    ],
+    { env },
+  );
+  if (result.status !== 0) {
+    throw new Error(
+      `backend_install_failed_exit_${result.status ?? "unknown"}`,
+    );
+  }
+}
+
+export function runBackendE2e({
+  env = process.env,
+  execute = runPnpm,
+  services = backendServices,
+  testArgs = [],
+} = {}) {
+  const result = execute(
+    [
+      "-r",
+      "--workspace-concurrency=1",
+      ...services.map((service) => `--filter=${service.packageName}`),
+      "--fail-if-no-match",
+      "--if-present",
+      "run",
+      "test:e2e",
+      ...testArgs,
+    ],
+    { env },
+  );
+  if (result.status !== 0) {
+    throw new Error(`backend_e2e_failed_exit_${result.status ?? "unknown"}`);
+  }
+}
+
 function ensureCiEvidenceDirectory(directory = CI_EVIDENCE_DIRECTORY) {
   mkdirSync(directory, { recursive: true });
   return directory;
@@ -5115,6 +5164,11 @@ export function classifyDependencyAdvisories(
           advisory.module_name,
           finding?.version,
         );
+        if (backend) scopes.add("backend-runtime");
+        if (!webInventory) {
+          if (!backend) scopes.add("unresolved");
+          continue;
+        }
         const web = dependencyVersionMatches(
           webInventory,
           advisory.module_name,
@@ -5125,7 +5179,6 @@ export function classifyDependencyAdvisories(
         // match is not evidence that this lockfile dependency is backend tooling.
         const isWebPath = (value) =>
           typeof value === "string" && value.startsWith("apps__web>");
-        if (backend) scopes.add("backend-runtime");
         if (web || paths.some(isWebPath)) scopes.add("deferred-web");
         if (
           !backend &&
@@ -5161,7 +5214,9 @@ export function classifyDependencyAdvisories(
           advisory.module_name,
           versions,
         ),
-        webPaths: dependencyPaths(webInventory, advisory.module_name, versions),
+        webPaths: webInventory
+          ? dependencyPaths(webInventory, advisory.module_name, versions)
+          : [],
       };
     })
     .sort((left, right) =>
@@ -5177,19 +5232,36 @@ function ensureSecurityReportDirectory(directory = SECURITY_REPORT_DIRECTORY) {
 }
 
 export function generateBackendDependencyReport({
+  auditDirectory,
   env = process.env,
   execute = runPnpm,
   logger = console,
   outputDirectory = SECURITY_REPORT_DIRECTORY,
   services = backendServices,
 } = {}) {
+  if (!path.isAbsolute(auditDirectory ?? ""))
+    throw new Error("backend_dependency_audit_scope_required");
+
   const commandOptions = {
     capture: true,
     emitCaptured: false,
     env,
   };
+  const auditConfig = {
+    npm_config_lockfile_dir: auditDirectory,
+    npm_config_fetch_retries: "0",
+  };
+  const auditEnv = Object.fromEntries(
+    Object.entries(env).filter(
+      ([key]) => !Object.hasOwn(auditConfig, key.toLowerCase()),
+    ),
+  );
   const auditReport = parseCommandJson(
-    execute(["audit", "--prod", "--json"], commandOptions),
+    execute(["audit", "--prod", "--json"], {
+      ...commandOptions,
+      cwd: auditDirectory,
+      env: { ...auditEnv, ...auditConfig },
+    }),
     "backend_dependency_audit",
     [0, 1],
   );
@@ -5201,40 +5273,15 @@ export function generateBackendDependencyReport({
   ) {
     throw new Error("backend_dependency_audit_invalid_response");
   }
-  const gatedPackages = [
-    ...new Set(
-      Object.values(auditReport.advisories ?? {})
-        .filter((advisory) => ["high", "critical"].includes(advisory.severity))
-        .map((advisory) => advisory.module_name),
-    ),
-  ].sort();
   const backendWorkspaces = services.flatMap((service) =>
     parseCommandJson(
       execute(dependencyInventoryArgs([service]), commandOptions),
       `backend_dependency_inventory_${service.name}`,
     ),
   );
-  const webWorkspaces = gatedPackages.flatMap((packageName) =>
-    parseCommandJson(
-      execute(
-        [
-          "--filter=./apps/web",
-          "list",
-          packageName,
-          "--prod",
-          "--depth",
-          "Infinity",
-          "--json",
-        ],
-        commandOptions,
-      ),
-      `web_dependency_inventory_${packageName}`,
-    ),
-  );
   const findings = classifyDependencyAdvisories(
     auditReport,
     collectRuntimeDependencyInventory(backendWorkspaces),
-    collectRuntimeDependencyInventory(webWorkspaces),
   );
   const blockers = findings.filter(
     (finding) =>
@@ -5281,6 +5328,88 @@ export function generateBackendDependencyReport({
   }
   logger.log("[backend] dependency gate passed");
   return report;
+}
+
+export async function scanBackendDependencies({ outputDirectory } = {}) {
+  const { prepareGraph, selectedGraph } =
+    await import("./docker/backend-build-graph.mjs");
+  const { readPnpmLock } =
+    await import("./check-backend-dependency-policy.mjs");
+  const temporary = mkdtempSync(
+    path.join(realpathSync(tmpdir()), "nebula-backend-audit-"),
+  );
+  let failure;
+  try {
+    const graph = selectedGraph(repositoryRoot, "all");
+    const input = path.join(temporary, "workspace");
+    const metadata = [
+      ".npmrc",
+      "package.json",
+      "pnpm-lock.yaml",
+      "pnpm-workspace.yaml",
+      "turbo.json",
+      ...graph.workspaces.map(({ directory }) =>
+        path.join(directory, "package.json"),
+      ),
+      ...graph.services
+        .filter(({ database }) => database !== null)
+        .map(({ directory }) =>
+          path.join(directory, "prisma", "schema.prisma"),
+        ),
+    ];
+    for (const file of metadata) {
+      const target = path.join(input, file);
+      mkdirSync(path.dirname(target), { recursive: true });
+      copyFileSync(path.join(repositoryRoot, file), target);
+    }
+    const output = path.join(temporary, "pruned");
+    prepareGraph(input, "all", output, (command, args, { cwd }) => {
+      const result = runPnpm(["exec", command, `--cwd=${cwd}`, ...args]);
+      if (result.status !== 0)
+        throw new Error(
+          `backend_dependency_prune_failed_exit_${result.status ?? "unknown"}`,
+        );
+    });
+
+    const auditDirectory = path.join(output, "json");
+    const lock = readPnpmLock(auditDirectory);
+    const expectedOwners = new Set([
+      ".",
+      ...graph.workspaces.map(({ directory }) =>
+        directory.split(path.sep).join("/"),
+      ),
+    ]);
+    const owners = Object.keys(lock.importers ?? {});
+    if (
+      owners.length !== expectedOwners.size ||
+      owners.some((owner) => !expectedOwners.has(owner))
+    ) {
+      throw new Error("backend_dependency_audit_importers_mismatch");
+    }
+    for (const { resolution } of Object.values(lock.packages ?? {})) {
+      if (
+        resolution?.type === "directory" &&
+        !expectedOwners.has(resolution.directory)
+      ) {
+        throw new Error("backend_dependency_audit_local_resolution_mismatch");
+      }
+    }
+    generateBackendDependencyReport({ auditDirectory, outputDirectory });
+  } catch (error) {
+    failure = error;
+    throw error;
+  } finally {
+    try {
+      if (realpathSync(temporary) !== temporary)
+        throw new Error("backend_dependency_audit_cleanup_scope_mismatch");
+      rmSync(temporary, { recursive: true, force: true });
+    } catch (cleanupError) {
+      if (!failure) throw cleanupError;
+      console.error(
+        `[backend] dependency audit cleanup: ${cleanupError.message}`,
+      );
+    }
+  }
 }
 
 export function buildTrivySourceArgs(outputPath) {
@@ -5633,6 +5762,38 @@ export function buildBackendImages({
   );
 }
 
+const DIST_CLEAN_OWNERS = new Set([
+  "apps/gateway",
+  "packages/api-client",
+  "packages/clients",
+  "packages/config",
+  "packages/grpc-auth",
+  "packages/protos",
+]);
+
+export function cleanBackendDist({
+  cwd = process.cwd(),
+  root = repositoryRoot,
+} = {}) {
+  const requestedOwner = path.resolve(cwd);
+  const relative = path.relative(root, requestedOwner);
+  if (!DIST_CLEAN_OWNERS.has(relative.split(path.sep).join("/")))
+    throw new Error("backend_clean_dist_owner_outside_scope");
+
+  const owner = realpathSync(requestedOwner);
+  const expectedOwner = path.join(realpathSync(root), relative);
+  if (path.relative(expectedOwner, owner) !== "")
+    throw new Error("backend_clean_dist_owner_outside_scope");
+
+  const dist = path.join(owner, "dist");
+  const entry = lstatSync(dist, { throwIfNoEntry: false });
+  if (!entry) return;
+  if (!entry.isDirectory() || path.relative(dist, realpathSync(dist)) !== "")
+    throw new Error("backend_clean_dist_unsafe_output");
+
+  rmSync(dist, { recursive: true, force: true });
+}
+
 function usage() {
   return [
     "Usage:",
@@ -5641,6 +5802,9 @@ function usage() {
     "  node scripts/backend.mjs provision  # compatibility alias",
     "  node scripts/backend.mjs health",
     "  node scripts/backend.mjs down",
+    "  pnpm install:backend",
+    "  pnpm test:e2e",
+    "  node ../../scripts/backend.mjs clean-dist  # from a supported package directory",
     "  node scripts/backend.mjs quality <lint|check-types|build>",
     "  node scripts/backend.mjs security <dependencies|source|images>",
     "  node scripts/backend.mjs evidence <compose|failure>",
@@ -5693,12 +5857,25 @@ export async function main(args = process.argv.slice(2)) {
     downBackend();
     return;
   }
+  if (command === "install" && !operation) {
+    runBackendInstall();
+    return;
+  }
+  if (command === "e2e") {
+    runBackendE2e({ testArgs: args.slice(1) });
+    return;
+  }
+  if (command === "clean-dist") {
+    if (args.length !== 1) throw new Error("backend_clean_dist_takes_no_path");
+    cleanBackendDist();
+    return;
+  }
   if (command === "quality" && operation && !extra) {
     runBackendQualityTask(operation);
     return;
   }
   if (command === "security" && operation === "dependencies" && !extra) {
-    generateBackendDependencyReport();
+    await scanBackendDependencies();
     return;
   }
   if (command === "security" && operation === "source" && !extra) {
