@@ -93,6 +93,7 @@ import {
   verifyProductInventoryContract,
   verifyTenantAuthorityDefaultSeed,
   verifyTenantAuthorityRegistrationRecords,
+  verifyVendorRuntimeUsers,
   waitForExpectedDatabases,
 } from "./backend.mjs";
 
@@ -1488,6 +1489,7 @@ test("CI retains only allowlisted backend evidence for fourteen days", () => {
     ".security-reports/nebulanv-vendor-postgres-*.json",
     ".ci-evidence/backend-tested-images.json",
     ".ci-evidence/seaweed-vendor.json",
+    ".ci-evidence/backend-vendor-users.json",
     ".ci-evidence/compose-state.jsonl",
     ".ci-evidence/compose-logs.txt",
   ]);
@@ -1653,6 +1655,29 @@ test("CI caches preserve quality gates, bounded writers and isolated image scope
   assert.ok(
     indexOf(live, "Validate selected fresh storage topology") <
       indexOf(live, "Provision live integration services"),
+  );
+  const sourceScan = quality.steps.find(
+    (step) =>
+      step.name === "Scan backend source for secrets and configuration defects",
+  );
+  assert.equal(
+    sourceScan.run,
+    "pnpm scan:source:backend --verify-vendor-runtime-users",
+  );
+  const vendorUserCheck = indexOf(
+    live,
+    "Verify storage and database daemon users",
+  );
+  assert.ok(
+    vendorUserCheck > indexOf(live, "Provision live integration services"),
+  );
+  assert.ok(
+    vendorUserCheck < indexOf(live, "Run live integration and e2e tests"),
+  );
+  assert.equal(live.steps[vendorUserCheck].if, undefined);
+  assert.equal(
+    live.steps[vendorUserCheck].run,
+    "node scripts/backend.mjs security vendor-runtime-users",
   );
   const storageRuntime = source(".github/seaweed-runtime.yml");
   assert.match(storageRuntime, /minio: !reset null/);
@@ -2474,6 +2499,169 @@ test("Trivy source scope excludes web, env, generated, and vendor inputs", () =>
   } finally {
     rmSync(temporary, { recursive: true, force: true });
   }
+});
+
+test("hosted source scan retains the exact vendor startup findings for live verification", (t) => {
+  const temporary = mkdtempSync(path.join(tmpdir(), "nebula-vendor-source-"));
+  t.after(() => rmSync(temporary, { recursive: true, force: true }));
+  const result = (Target) => ({
+    Target,
+    Class: "config",
+    Type: "dockerfile",
+    Misconfigurations: [{ ID: "DS-0002", Severity: "HIGH", Status: "FAIL" }],
+  });
+  const approved = [
+    result("docker/postgres/security.Dockerfile"),
+    result("docker/seaweedfs/security.Dockerfile"),
+  ];
+  const scan = (Results, status, verifyVendorUsersInLiveJob = true) =>
+    runBackendSourceScan({
+      outputDirectory: temporary,
+      verifyVendorUsersInLiveJob,
+      logger: { log() {} },
+      execute(command, args) {
+        assert.equal(command, "trivy");
+        assert.equal(
+          args[args.indexOf("--exit-code") + 1],
+          verifyVendorUsersInLiveJob ? "2" : "1",
+        );
+        writeFileSync(
+          args[args.indexOf("--output") + 1],
+          JSON.stringify({ SchemaVersion: 2, Results }),
+        );
+        return { status };
+      },
+    });
+  const readEvidence = () =>
+    JSON.parse(
+      readFileSync(path.join(temporary, "backend-source.json"), "utf8"),
+    );
+
+  scan(approved, 2);
+  assert.deepEqual(readEvidence().pendingVendorRuntimeUsers, [
+    { recipe: approved[0].Target, service: "postgres", uid: 999, gid: 999 },
+    { recipe: approved[1].Target, service: "seaweed", uid: 1000, gid: 1000 },
+  ]);
+  assert.deepEqual(
+    readEvidence().results.map(
+      ({ misconfigurations }) => misconfigurations[0].ID,
+    ),
+    ["DS-0002", "DS-0002"],
+  );
+
+  assert.throws(
+    () => scan(approved, 1, false),
+    /backend_source_scan_failed_exit_1/,
+  );
+  assert.throws(() => scan(approved, 1), /backend_source_scan_failed_exit_1/);
+  for (const rejected of [
+    [approved[0], result("docker/backend.Dockerfile")],
+    [approved[0], { ...approved[1], Class: "other" }],
+    [
+      ...approved,
+      { Target: "config.yml", Secrets: [{ RuleID: "test-secret" }] },
+    ],
+    [...approved, result("docker/backend.Dockerfile")],
+  ]) {
+    assert.throws(() => scan(rejected, 2), /backend_source_scan_failed_exit_2/);
+    assert.equal(readEvidence().pendingVendorRuntimeUsers, undefined);
+  }
+});
+
+test("vendor daemon proof binds PID 1 and entrypoints to the healthy running images", (t) => {
+  const temporary = mkdtempSync(path.join(tmpdir(), "nebula-vendor-users-"));
+  t.after(() => rmSync(temporary, { recursive: true, force: true }));
+  const postgresId = "a".repeat(64);
+  const seaweedId = "b".repeat(64);
+  const postgresImageId = `sha256:${"c".repeat(64)}`;
+  const seaweedImageId =
+    "sha256:f8f5f36e5a431ba22a2bdc53fb80700982ca0292430bf11cf091cf639d209cc8";
+  const postgresEntrypoint =
+    "9c440299ae04a0a79d55b8bf03307036d890a40979d2fb698073c9050d4b20a5";
+  const seaweedEntrypoint =
+    "426b7be2ef4bbab486ee4964678f5d69cb0ffe92bbfce09af0935886254b9729";
+  const probe = (overrides = {}) => {
+    const responses = new Map([
+      ["compose ps -q postgres", postgresId],
+      ["compose ps -q seaweed", seaweedId],
+      [`image inspect --format {{.Id}} ${postgresImage}`, postgresImageId],
+      [
+        "image inspect --format {{.Id}} nebulanv-vendor-seaweedfs:4.51-gojose4.1.7",
+        overrides.seaweedImage ?? seaweedImageId,
+      ],
+      [
+        `exec --user 999:999 ${postgresId} cat /proc/1/status`,
+        `Name:\tpostgres\nUid:\t999\t${overrides.effectiveUid ?? 999}\t999\t999\nGid:\t999\t999\t999\t999\n`,
+      ],
+      [
+        `exec --user 1000:1000 ${seaweedId} cat /proc/1/status`,
+        "Name:\tweed\nUid:\t1000\t1000\t1000\t1000\nGid:\t1000\t1000\t1000\t1000\n",
+      ],
+      [
+        `exec --user 999:999 ${postgresId} sha256sum /usr/local/bin/docker-entrypoint.sh`,
+        `${postgresEntrypoint}  /usr/local/bin/docker-entrypoint.sh`,
+      ],
+      [
+        `exec --user 1000:1000 ${seaweedId} sha256sum /entrypoint.sh`,
+        `${overrides.seaweedEntrypoint ?? seaweedEntrypoint}  /entrypoint.sh`,
+      ],
+      [
+        `inspect --type container --format {{.Id}}|{{.Image}}|{{.State.Running}}|{{.State.Health.Status}} ${postgresId}`,
+        `${postgresId}|${overrides.runningImage ?? postgresImageId}|true|healthy`,
+      ],
+      [
+        `inspect --type container --format {{.Id}}|{{.Image}}|{{.State.Running}}|{{.State.Health.Status}} ${seaweedId}`,
+        `${seaweedId}|${seaweedImageId}|true|${overrides.seaweedHealth ?? "healthy"}`,
+      ],
+    ]);
+    return verifyVendorRuntimeUsers({
+      outputDirectory: temporary,
+      platform: "linux",
+      logger: { log() {} },
+      execute(command, args, options) {
+        const key = args.join(" ");
+        assert.equal(command, "docker");
+        assert.equal(options.emitCaptured, false);
+        assert(responses.has(key), key);
+        return { status: 0, stdout: responses.get(key) };
+      },
+    });
+  };
+
+  const evidence = probe();
+  assert.deepEqual(
+    evidence.services.map(({ pid1 }) => pid1),
+    [
+      { name: "postgres", uid: 999, gid: 999 },
+      { name: "weed", uid: 1000, gid: 1000 },
+    ],
+  );
+  assert.deepEqual(
+    JSON.parse(
+      readFileSync(path.join(temporary, "backend-vendor-users.json"), "utf8"),
+    ),
+    evidence,
+  );
+  assert.throws(
+    () => probe({ effectiveUid: 0 }),
+    /vendor_postgres_process_identity_invalid/,
+  );
+  assert.throws(
+    () => probe({ runningImage: seaweedImageId }),
+    /vendor_postgres_running_image_invalid/,
+  );
+  assert.throws(
+    () => probe({ seaweedImage: postgresImageId }),
+    /vendor_seaweed_image_invalid/,
+  );
+  assert.throws(
+    () => probe({ seaweedEntrypoint: postgresEntrypoint }),
+    /vendor_seaweed_entrypoint_changed/,
+  );
+  assert.throws(
+    () => probe({ seaweedHealth: "starting" }),
+    /vendor_seaweed_running_image_invalid/,
+  );
 });
 
 test("retained Trivy evidence strips raw secret and image metadata", () => {

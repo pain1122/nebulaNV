@@ -73,7 +73,7 @@ jobs:
       - name: Validate and capture local and release Compose configurations
         run: pnpm evidence:compose:backend
       - name: Scan backend source for secrets and configuration defects
-        run: pnpm scan:source:backend
+        run: pnpm scan:source:backend --verify-vendor-runtime-users
       - name: Verify checks leave tracked files unchanged
         run: git diff --exit-code
       - name: Check host Turbo cache upload budget
@@ -218,6 +218,8 @@ jobs:
           NODE
       - name: Provision live integration services
         run: pnpm backend:boot
+      - name: Verify storage and database daemon users
+        run: node scripts/backend.mjs security vendor-runtime-users
       - name: Verify historical Product metadata upgrade with current migration tails
         run: pnpm db:verify:product:metadata:upgrade
       - name: Prove live F3 gateway client profiles
@@ -256,6 +258,7 @@ jobs:
             .security-reports/nebulanv-vendor-postgres-*.json
             .ci-evidence/backend-tested-images.json
             .ci-evidence/seaweed-vendor.json
+            .ci-evidence/backend-vendor-users.json
             .ci-evidence/compose-state.jsonl
             .ci-evidence/compose-logs.txt
           if-no-files-found: warn

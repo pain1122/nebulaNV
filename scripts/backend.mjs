@@ -16,7 +16,7 @@ import {
 } from "node:fs";
 import { spawn, spawnSync } from "node:child_process";
 import console from "node:console";
-import { randomBytes, randomUUID } from "node:crypto";
+import { createHash, randomBytes, randomUUID } from "node:crypto";
 import path from "node:path";
 import process from "node:process";
 import { tmpdir } from "node:os";
@@ -5412,7 +5412,7 @@ export async function scanBackendDependencies({ outputDirectory } = {}) {
   }
 }
 
-export function buildTrivySourceArgs(outputPath) {
+export function buildTrivySourceArgs(outputPath, findingsExitCode = 1) {
   return [
     "fs",
     "--scanners",
@@ -5420,7 +5420,7 @@ export function buildTrivySourceArgs(outputPath) {
     "--severity",
     "HIGH,CRITICAL",
     "--exit-code",
-    "1",
+    String(findingsExitCode),
     "--format",
     "json",
     "--output",
@@ -5562,6 +5562,175 @@ function countTrivyFindings(report, field) {
   );
 }
 
+const VENDOR_STARTUP_USERS = [
+  {
+    service: "postgres",
+    recipe: "docker/postgres/security.Dockerfile",
+    recipeSha256:
+      "3c5690c018fde2f7fa356a51976257b390e2d20c29bb3b2a0843c1f6a8aa407e",
+    image: "nebulanv-vendor-postgres:18.6-gosu1.20-go1.26.10",
+    entrypoint: "/usr/local/bin/docker-entrypoint.sh",
+    entrypointSha256:
+      "9c440299ae04a0a79d55b8bf03307036d890a40979d2fb698073c9050d4b20a5",
+    processName: "postgres",
+    uid: 999,
+    gid: 999,
+  },
+  {
+    service: "seaweed",
+    recipe: "docker/seaweedfs/security.Dockerfile",
+    recipeSha256:
+      "1acc056be1f1f01bfb6ab916b0ee16b6f9660f224bd3c849c9235f76b0e63690",
+    image: "nebulanv-vendor-seaweedfs:4.51-gojose4.1.7",
+    imageId:
+      "sha256:f8f5f36e5a431ba22a2bdc53fb80700982ca0292430bf11cf091cf639d209cc8",
+    entrypoint: "/entrypoint.sh",
+    entrypointSha256:
+      "426b7be2ef4bbab486ee4964678f5d69cb0ffe92bbfce09af0935886254b9729",
+    processName: "weed",
+    uid: 1000,
+    gid: 1000,
+  },
+];
+
+function matchesVendorStartupFindings(report) {
+  return (
+    report.schemaVersion === 2 &&
+    countTrivyFindings(report, "secrets") === 0 &&
+    countTrivyFindings(report, "vulnerabilities") === 0 &&
+    countTrivyFindings(report, "misconfigurations") ===
+      VENDOR_STARTUP_USERS.length &&
+    VENDOR_STARTUP_USERS.every(({ recipe, recipeSha256 }) => {
+      const finding = report.results.find(
+        ({ Target, Class, Type, misconfigurations }) =>
+          typeof Target === "string" &&
+          Target.replaceAll("\\", "/") === recipe &&
+          Class === "config" &&
+          Type === "dockerfile" &&
+          misconfigurations.length === 1,
+      )?.misconfigurations[0];
+      return (
+        finding?.ID === "DS-0002" &&
+        finding.Severity === "HIGH" &&
+        finding.Status === "FAIL" &&
+        createHash("sha256")
+          .update(readFileSync(path.join(repositoryRoot, recipe)))
+          .digest("hex") === recipeSha256
+      );
+    })
+  );
+}
+
+export function verifyVendorRuntimeUsers({
+  env = process.env,
+  execute = run,
+  logger = console,
+  outputDirectory = CI_EVIDENCE_DIRECTORY,
+  platform = process.platform,
+} = {}) {
+  const options = { env, capture: true, emitCaptured: false };
+  const docker = dockerExecutable(platform);
+  const services = VENDOR_STARTUP_USERS.map((vendor) => {
+    const read = (args, operation) => {
+      const result = execute(docker, args, options);
+      if (result.status !== 0) {
+        throw new Error(`vendor_${vendor.service}_${operation}_failed`);
+      }
+      return String(result.stdout ?? "").trim();
+    };
+    const selected = read(["compose", "ps", "-q", vendor.service], "selection");
+    if (!/^[a-f0-9]{12,64}$/.test(selected)) {
+      throw new Error(`vendor_${vendor.service}_container_invalid`);
+    }
+    const imageId = read(
+      ["image", "inspect", "--format", "{{.Id}}", vendor.image],
+      "image",
+    );
+    if (
+      !/^sha256:[a-f0-9]{64}$/.test(imageId) ||
+      (vendor.imageId && imageId !== vendor.imageId)
+    ) {
+      throw new Error(`vendor_${vendor.service}_image_invalid`);
+    }
+
+    const execArgs = [
+      "exec",
+      "--user",
+      `${vendor.uid}:${vendor.gid}`,
+      selected,
+    ];
+    const status = read([...execArgs, "cat", "/proc/1/status"], "process");
+    const processName = status.match(/^Name:[ \t]+(\S+)\r?$/m)?.[1];
+    const ids = (field) =>
+      status
+        .match(new RegExp(`^${field}:[ \\t]+([\\d \\t]+)\\r?$`, "m"))?.[1]
+        .trim()
+        .split(/[ \t]+/);
+    const uids = ids("Uid");
+    const gids = ids("Gid");
+    if (
+      processName !== vendor.processName ||
+      uids?.length !== 4 ||
+      gids?.length !== 4 ||
+      !uids.every((id) => id === String(vendor.uid)) ||
+      !gids.every((id) => id === String(vendor.gid))
+    ) {
+      throw new Error(`vendor_${vendor.service}_process_identity_invalid`);
+    }
+    const entrypoint = read(
+      [...execArgs, "sha256sum", vendor.entrypoint],
+      "entrypoint",
+    );
+    if (entrypoint.split(/\s+/)[0] !== vendor.entrypointSha256) {
+      throw new Error(`vendor_${vendor.service}_entrypoint_changed`);
+    }
+
+    const container = read(
+      [
+        "inspect",
+        "--type",
+        "container",
+        "--format",
+        "{{.Id}}|{{.Image}}|{{.State.Running}}|{{.State.Health.Status}}",
+        selected,
+      ],
+      "container",
+    );
+    const [containerId, activeImage, running, health, extra] =
+      container.split("|");
+    if (
+      !/^[a-f0-9]{64}$/.test(containerId) ||
+      !containerId.startsWith(selected) ||
+      activeImage !== imageId ||
+      running !== "true" ||
+      health !== "healthy" ||
+      extra !== undefined
+    ) {
+      throw new Error(`vendor_${vendor.service}_running_image_invalid`);
+    }
+    return {
+      service: vendor.service,
+      image: vendor.image,
+      imageId,
+      containerId,
+      health,
+      pid1: { name: processName, uid: vendor.uid, gid: vendor.gid },
+      entrypointSha256: vendor.entrypointSha256,
+    };
+  });
+  const evidence = { verifiedAt: new Date().toISOString(), services };
+  const directory = ensureCiEvidenceDirectory(outputDirectory);
+  writeFileSync(
+    path.join(directory, "backend-vendor-users.json"),
+    `${JSON.stringify(evidence, null, 2)}\n`,
+    "utf8",
+  );
+  logger.log(
+    `[backend] vendor PID 1 verified ${services.map(({ service, pid1 }) => `${service}=${pid1.uid}:${pid1.gid}`).join(", ")}`,
+  );
+  return evidence;
+}
+
 function printTrivyReport(outputPath, { env, execute }) {
   const result = execute(
     "trivy",
@@ -5578,15 +5747,38 @@ export function runBackendSourceScan({
   execute = run,
   logger = console,
   outputDirectory = SECURITY_REPORT_DIRECTORY,
+  verifyVendorUsersInLiveJob = false,
 } = {}) {
   const directory = ensureSecurityReportDirectory(outputDirectory);
   const outputPath = path.join(directory, "backend-source.json");
   const rawPath = path.join(directory, "backend-source.trivy-raw");
-  const result = execute("trivy", buildTrivySourceArgs(rawPath), { env });
+  // Distinguish report findings from Trivy execution errors in hosted CI.
+  const findingsExitCode = verifyVendorUsersInLiveJob ? 2 : 1;
+  const result = execute(
+    "trivy",
+    buildTrivySourceArgs(rawPath, findingsExitCode),
+    {
+      env,
+    },
+  );
   const report = writeTrivyEvidenceReport(rawPath, outputPath);
   logger.log(
     `[backend] source report: secrets=${countTrivyFindings(report, "secrets")}, misconfigurations=${countTrivyFindings(report, "misconfigurations")}`,
   );
+  if (
+    verifyVendorUsersInLiveJob &&
+    result.status === findingsExitCode &&
+    matchesVendorStartupFindings(report)
+  ) {
+    report.pendingVendorRuntimeUsers = VENDOR_STARTUP_USERS.map(
+      ({ recipe, service, uid, gid }) => ({ recipe, service, uid, gid }),
+    );
+    writeFileSync(outputPath, `${JSON.stringify(report, null, 2)}\n`, "utf8");
+    logger.log(
+      "[backend] two vendor startup findings require live UID evidence",
+    );
+    return;
+  }
   if (result.status !== 0) {
     throw new Error(
       `backend_source_scan_failed_exit_${result.status ?? "unknown"}`,
@@ -5806,7 +5998,7 @@ function usage() {
     "  pnpm test:e2e",
     "  node ../../scripts/backend.mjs clean-dist  # from a supported package directory",
     "  node scripts/backend.mjs quality <lint|check-types|build>",
-    "  node scripts/backend.mjs security <dependencies|source|images>",
+    "  node scripts/backend.mjs security <dependencies|source|images|vendor-runtime-users>",
     "  node scripts/backend.mjs evidence <compose|failure>",
     "  node scripts/backend.mjs build-images [service ...] [--pull|--clean] [--plan]",
     "  node scripts/backend.mjs prisma <generate|migrate-dev|migrate-deploy|migrate-status|push|seed>",
@@ -5878,8 +6070,21 @@ export async function main(args = process.argv.slice(2)) {
     await scanBackendDependencies();
     return;
   }
-  if (command === "security" && operation === "source" && !extra) {
-    runBackendSourceScan();
+  if (
+    command === "security" &&
+    operation === "source" &&
+    (args.length === 2 ||
+      (args.length === 3 && extra === "--verify-vendor-runtime-users"))
+  ) {
+    runBackendSourceScan({ verifyVendorUsersInLiveJob: args.length === 3 });
+    return;
+  }
+  if (
+    command === "security" &&
+    operation === "vendor-runtime-users" &&
+    !extra
+  ) {
+    verifyVendorRuntimeUsers();
     return;
   }
   if (command === "security" && operation === "images" && !extra) {
