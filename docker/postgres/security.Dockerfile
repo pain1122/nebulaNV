@@ -1,5 +1,5 @@
 # syntax=docker/dockerfile:1.7
-# Keep PostgreSQL's official runtime; update only its privilege-drop helper.
+# Pin PostgreSQL's official runtime and refresh the helper and affected Debian packages.
 FROM --platform=$BUILDPLATFORM golang:1.26.10-alpine3.24@sha256:a2012b4a1d1f9f7e9f44e0d39b805a901e856b1dd80b4e6ee4338db547050308 AS helper-tests
 
 ENV GOTOOLCHAIN=local CGO_ENABLED=0 GOMAXPROCS=2 GOSUMDB=sum.golang.org
@@ -64,6 +64,12 @@ LABEL io.nebulanv.vendor.gosu="1.20" \
       io.nebulanv.vendor.gosu.commit="29b939aa5bd4dc588af765b8248f6e39150d2565" \
       io.nebulanv.vendor.go="1.26.10" \
       org.opencontainers.image.version="18.6-nebula-gosu1.20-go1.26.10"
+RUN apt-get -o Acquire::Retries=0 update --error-on=any && \
+    DEBIAN_FRONTEND=noninteractive apt-get -o Acquire::Retries=0 install -y --no-install-recommends --only-upgrade \
+      apt libapt-pkg7.0 libc-bin libc-l10n libc6 locales \
+      libgssapi-krb5-2 libk5crypto3 libkrb5-3 libkrb5support0 \
+      libssl3t64 openssl openssl-provider-legacy libzstd1 zlib1g zstd && \
+    rm -rf /var/lib/apt/lists/*
 COPY --from=helper-build --chmod=0755 /out/gosu /usr/local/bin/gosu
 COPY --from=helper-build /out/provenance /usr/share/nebula-vendor/gosu
 COPY --from=helper-build /src/LICENSE /usr/share/licenses/gosu/LICENSE

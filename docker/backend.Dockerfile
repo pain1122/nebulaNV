@@ -273,7 +273,8 @@ RUN apt-get -o Acquire::Retries=0 update --error-on=any && \
     DEBIAN_FRONTEND=noninteractive apt-get -o Acquire::Retries=0 install -y --no-install-recommends \
       ca-certificates openssl libpcre2-8-0 perl-base \
       apt libapt-pkg6.0 libpam-modules libpam-modules-bin \
-      libpam-runtime libpam0g libzstd1 && \
+      libpam-runtime libpam0g libzstd1 \
+      libc-bin libc6 zlib1g && \
     rm -rf /var/lib/apt/lists/* && \
     rm -rf /usr/local/lib/node_modules/npm \
       /usr/local/lib/node_modules/corepack \

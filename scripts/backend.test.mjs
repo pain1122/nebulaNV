@@ -883,6 +883,38 @@ test("runtime ports, healthchecks, dependencies, and database initialization mat
   assert.match(postgresRecipe, /sha256sum -c \/tmp\/source-modules\.sha256/);
   assert.match(postgresRecipe, /COPY --from=helper-build --chmod=0755/);
   assert.doesNotMatch(postgresRecipe, /^\s*(ENTRYPOINT|CMD|VOLUME)\s/m);
+  assert.match(
+    postgresRecipe,
+    /apt-get -o Acquire::Retries=0 update --error-on=any/,
+  );
+  const postgresOsPackages = postgresRecipe.match(
+    /apt-get -o Acquire::Retries=0 install -y --no-install-recommends --only-upgrade ([\s\S]*?)&&/,
+  )?.[1];
+  assert(postgresOsPackages);
+  assert.deepEqual(
+    postgresOsPackages
+      .replace(/\\\r?\n/g, " ")
+      .trim()
+      .split(/\s+/),
+    [
+      "apt",
+      "libapt-pkg7.0",
+      "libc-bin",
+      "libc-l10n",
+      "libc6",
+      "locales",
+      "libgssapi-krb5-2",
+      "libk5crypto3",
+      "libkrb5-3",
+      "libkrb5support0",
+      "libssl3t64",
+      "openssl",
+      "openssl-provider-legacy",
+      "libzstd1",
+      "zlib1g",
+      "zstd",
+    ],
+  );
   assert.match(redisImage, /^redis:7\.4\.12-bookworm@sha256:[a-f0-9]{64}$/);
   for (const compose of [localCompose, releaseCompose]) {
     for (const name of [
@@ -935,7 +967,7 @@ test("runtime ports, healthchecks, dependencies, and database initialization mat
   );
   assert.match(
     runtimeBase,
-    /apt libapt-pkg6\.0 libpam-modules libpam-modules-bin \\\r?\n\s+libpam-runtime libpam0g libzstd1 &&/,
+    /apt libapt-pkg6\.0 libpam-modules libpam-modules-bin \\\r?\n\s+libpam-runtime libpam0g libzstd1 \\\r?\n\s+libc-bin libc6 zlib1g &&/,
   );
   assert.doesNotMatch(
     dockerfile,

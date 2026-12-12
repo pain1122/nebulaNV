@@ -5567,7 +5567,7 @@ const VENDOR_STARTUP_USERS = [
     service: "postgres",
     recipe: "docker/postgres/security.Dockerfile",
     recipeSha256:
-      "3c5690c018fde2f7fa356a51976257b390e2d20c29bb3b2a0843c1f6a8aa407e",
+      "bd24d89fef6d68e493458039a67c6b1a3746973f79f06ba64fd6a28b926a74b2",
     image: "nebulanv-vendor-postgres:18.6-gosu1.20-go1.26.10",
     entrypoint: "/usr/local/bin/docker-entrypoint.sh",
     entrypointSha256:
