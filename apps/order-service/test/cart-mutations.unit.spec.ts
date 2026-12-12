@@ -78,10 +78,13 @@ function harness(initialProduct = product()) {
         where: { id: string };
         data: Omit<ItemData, "cartId">;
       }) =>
-        Object.assign(stored!.items.find((item) => item.id === where.id)!, {
-          ...data,
-          unitPrice: data.unitPrice.toString(),
-        }),
+        Object.assign(
+          stored!.items.find((item) => item.id === where.id)!,
+          {
+            ...data,
+            unitPrice: data.unitPrice.toString(),
+          },
+        ),
     ),
     delete: jest.fn(({ where }: { where: { id: string } }) => {
       stored!.items = stored!.items.filter((item) => item.id !== where.id);

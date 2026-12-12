@@ -13,7 +13,7 @@ export async function httpJson<T>(
     body: body ? JSON.stringify(body) : undefined,
   });
 
-  let json: any = null;
+  let json: any;
   try {
     json = await res.json();
   } catch {

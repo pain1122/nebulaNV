@@ -4,17 +4,19 @@ import {
   createReadStream,
   createWriteStream,
   existsSync,
+  lstatSync,
   mkdtempSync,
   mkdirSync,
   readFileSync,
   readdirSync,
+  realpathSync,
   rmSync,
   statSync,
   writeFileSync,
 } from "node:fs";
 import { spawn, spawnSync } from "node:child_process";
 import console from "node:console";
-import { randomBytes, randomUUID } from "node:crypto";
+import { createHash, randomBytes, randomUUID } from "node:crypto";
 import path from "node:path";
 import process from "node:process";
 import { tmpdir } from "node:os";
@@ -4601,6 +4603,53 @@ export function runBackendQualityTask(
   logger.log(`[backend] ${task} complete for ${services.length} services`);
 }
 
+export function runBackendInstall({
+  env = process.env,
+  execute = runPnpm,
+  services = backendServices,
+} = {}) {
+  const result = execute(
+    [
+      "--filter=./",
+      ...services.map((service) => `--filter=${service.packageName}`),
+      "--filter=./packages/*",
+      "--fail-if-no-match",
+      "install",
+      "--frozen-lockfile",
+    ],
+    { env },
+  );
+  if (result.status !== 0) {
+    throw new Error(
+      `backend_install_failed_exit_${result.status ?? "unknown"}`,
+    );
+  }
+}
+
+export function runBackendE2e({
+  env = process.env,
+  execute = runPnpm,
+  services = backendServices,
+  testArgs = [],
+} = {}) {
+  const result = execute(
+    [
+      "-r",
+      "--workspace-concurrency=1",
+      ...services.map((service) => `--filter=${service.packageName}`),
+      "--fail-if-no-match",
+      "--if-present",
+      "run",
+      "test:e2e",
+      ...testArgs,
+    ],
+    { env },
+  );
+  if (result.status !== 0) {
+    throw new Error(`backend_e2e_failed_exit_${result.status ?? "unknown"}`);
+  }
+}
+
 function ensureCiEvidenceDirectory(directory = CI_EVIDENCE_DIRECTORY) {
   mkdirSync(directory, { recursive: true });
   return directory;
@@ -5115,6 +5164,11 @@ export function classifyDependencyAdvisories(
           advisory.module_name,
           finding?.version,
         );
+        if (backend) scopes.add("backend-runtime");
+        if (!webInventory) {
+          if (!backend) scopes.add("unresolved");
+          continue;
+        }
         const web = dependencyVersionMatches(
           webInventory,
           advisory.module_name,
@@ -5125,7 +5179,6 @@ export function classifyDependencyAdvisories(
         // match is not evidence that this lockfile dependency is backend tooling.
         const isWebPath = (value) =>
           typeof value === "string" && value.startsWith("apps__web>");
-        if (backend) scopes.add("backend-runtime");
         if (web || paths.some(isWebPath)) scopes.add("deferred-web");
         if (
           !backend &&
@@ -5161,7 +5214,9 @@ export function classifyDependencyAdvisories(
           advisory.module_name,
           versions,
         ),
-        webPaths: dependencyPaths(webInventory, advisory.module_name, versions),
+        webPaths: webInventory
+          ? dependencyPaths(webInventory, advisory.module_name, versions)
+          : [],
       };
     })
     .sort((left, right) =>
@@ -5177,19 +5232,36 @@ function ensureSecurityReportDirectory(directory = SECURITY_REPORT_DIRECTORY) {
 }
 
 export function generateBackendDependencyReport({
+  auditDirectory,
   env = process.env,
   execute = runPnpm,
   logger = console,
   outputDirectory = SECURITY_REPORT_DIRECTORY,
   services = backendServices,
 } = {}) {
+  if (!path.isAbsolute(auditDirectory ?? ""))
+    throw new Error("backend_dependency_audit_scope_required");
+
   const commandOptions = {
     capture: true,
     emitCaptured: false,
     env,
   };
+  const auditConfig = {
+    npm_config_lockfile_dir: auditDirectory,
+    npm_config_fetch_retries: "0",
+  };
+  const auditEnv = Object.fromEntries(
+    Object.entries(env).filter(
+      ([key]) => !Object.hasOwn(auditConfig, key.toLowerCase()),
+    ),
+  );
   const auditReport = parseCommandJson(
-    execute(["audit", "--prod", "--json"], commandOptions),
+    execute(["audit", "--prod", "--json"], {
+      ...commandOptions,
+      cwd: auditDirectory,
+      env: { ...auditEnv, ...auditConfig },
+    }),
     "backend_dependency_audit",
     [0, 1],
   );
@@ -5201,40 +5273,15 @@ export function generateBackendDependencyReport({
   ) {
     throw new Error("backend_dependency_audit_invalid_response");
   }
-  const gatedPackages = [
-    ...new Set(
-      Object.values(auditReport.advisories ?? {})
-        .filter((advisory) => ["high", "critical"].includes(advisory.severity))
-        .map((advisory) => advisory.module_name),
-    ),
-  ].sort();
   const backendWorkspaces = services.flatMap((service) =>
     parseCommandJson(
       execute(dependencyInventoryArgs([service]), commandOptions),
       `backend_dependency_inventory_${service.name}`,
     ),
   );
-  const webWorkspaces = gatedPackages.flatMap((packageName) =>
-    parseCommandJson(
-      execute(
-        [
-          "--filter=./apps/web",
-          "list",
-          packageName,
-          "--prod",
-          "--depth",
-          "Infinity",
-          "--json",
-        ],
-        commandOptions,
-      ),
-      `web_dependency_inventory_${packageName}`,
-    ),
-  );
   const findings = classifyDependencyAdvisories(
     auditReport,
     collectRuntimeDependencyInventory(backendWorkspaces),
-    collectRuntimeDependencyInventory(webWorkspaces),
   );
   const blockers = findings.filter(
     (finding) =>
@@ -5283,7 +5330,89 @@ export function generateBackendDependencyReport({
   return report;
 }
 
-export function buildTrivySourceArgs(outputPath) {
+export async function scanBackendDependencies({ outputDirectory } = {}) {
+  const { prepareGraph, selectedGraph } =
+    await import("./docker/backend-build-graph.mjs");
+  const { readPnpmLock } =
+    await import("./check-backend-dependency-policy.mjs");
+  const temporary = mkdtempSync(
+    path.join(realpathSync(tmpdir()), "nebula-backend-audit-"),
+  );
+  let failure;
+  try {
+    const graph = selectedGraph(repositoryRoot, "all");
+    const input = path.join(temporary, "workspace");
+    const metadata = [
+      ".npmrc",
+      "package.json",
+      "pnpm-lock.yaml",
+      "pnpm-workspace.yaml",
+      "turbo.json",
+      ...graph.workspaces.map(({ directory }) =>
+        path.join(directory, "package.json"),
+      ),
+      ...graph.services
+        .filter(({ database }) => database !== null)
+        .map(({ directory }) =>
+          path.join(directory, "prisma", "schema.prisma"),
+        ),
+    ];
+    for (const file of metadata) {
+      const target = path.join(input, file);
+      mkdirSync(path.dirname(target), { recursive: true });
+      copyFileSync(path.join(repositoryRoot, file), target);
+    }
+    const output = path.join(temporary, "pruned");
+    prepareGraph(input, "all", output, (command, args, { cwd }) => {
+      const result = runPnpm(["exec", command, `--cwd=${cwd}`, ...args]);
+      if (result.status !== 0)
+        throw new Error(
+          `backend_dependency_prune_failed_exit_${result.status ?? "unknown"}`,
+        );
+    });
+
+    const auditDirectory = path.join(output, "json");
+    const lock = readPnpmLock(auditDirectory);
+    const expectedOwners = new Set([
+      ".",
+      ...graph.workspaces.map(({ directory }) =>
+        directory.split(path.sep).join("/"),
+      ),
+    ]);
+    const owners = Object.keys(lock.importers ?? {});
+    if (
+      owners.length !== expectedOwners.size ||
+      owners.some((owner) => !expectedOwners.has(owner))
+    ) {
+      throw new Error("backend_dependency_audit_importers_mismatch");
+    }
+    for (const { resolution } of Object.values(lock.packages ?? {})) {
+      if (
+        resolution?.type === "directory" &&
+        !expectedOwners.has(resolution.directory)
+      ) {
+        throw new Error("backend_dependency_audit_local_resolution_mismatch");
+      }
+    }
+    generateBackendDependencyReport({ auditDirectory, outputDirectory });
+  } catch (error) {
+    failure = error;
+    throw error;
+  } finally {
+    try {
+      if (realpathSync(temporary) !== temporary)
+        throw new Error("backend_dependency_audit_cleanup_scope_mismatch");
+      rmSync(temporary, { recursive: true, force: true });
+    } catch (cleanupError) {
+      if (!failure) throw cleanupError;
+      console.error(
+        `[backend] dependency audit cleanup: ${cleanupError.message}`,
+      );
+    }
+  }
+}
+
+export function buildTrivySourceArgs(outputPath, findingsExitCode = 1) {
   return [
     "fs",
     "--scanners",
@@ -5291,7 +5420,7 @@ export function buildTrivySourceArgs(outputPath) {
     "--severity",
     "HIGH,CRITICAL",
     "--exit-code",
-    "1",
+    String(findingsExitCode),
     "--format",
     "json",
     "--output",
@@ -5433,6 +5562,202 @@ function countTrivyFindings(report, field) {
   );
 }
 
+const VENDOR_STARTUP_USERS = [
+  {
+    service: "postgres",
+    recipe: "docker/postgres/security.Dockerfile",
+    recipeSha256:
+      "bd24d89fef6d68e493458039a67c6b1a3746973f79f06ba64fd6a28b926a74b2",
+    image: "nebulanv-vendor-postgres:18.6-gosu1.20-go1.26.10",
+    entrypoint: "/usr/local/bin/docker-entrypoint.sh",
+    entrypointSha256:
+      "9c440299ae04a0a79d55b8bf03307036d890a40979d2fb698073c9050d4b20a5",
+    processName: "postgres",
+    uid: 999,
+    gid: 999,
+  },
+  {
+    service: "seaweed",
+    recipe: "docker/seaweedfs/security.Dockerfile",
+    recipeSha256:
+      "1acc056be1f1f01bfb6ab916b0ee16b6f9660f224bd3c849c9235f76b0e63690",
+    image: "nebulanv-vendor-seaweedfs:4.51-gojose4.1.7",
+    supplyManifest: "docker/seaweedfs/vendor-image.json",
+    entrypoint: "/entrypoint.sh",
+    entrypointSha256:
+      "426b7be2ef4bbab486ee4964678f5d69cb0ffe92bbfce09af0935886254b9729",
+    processName: "weed",
+    uid: 1000,
+    gid: 1000,
+  },
+];
+
+function matchesVendorStartupFindings(report) {
+  return (
+    report.schemaVersion === 2 &&
+    countTrivyFindings(report, "secrets") === 0 &&
+    countTrivyFindings(report, "vulnerabilities") === 0 &&
+    countTrivyFindings(report, "misconfigurations") ===
+      VENDOR_STARTUP_USERS.length &&
+    VENDOR_STARTUP_USERS.every(({ recipe, recipeSha256 }) => {
+      const finding = report.results.find(
+        ({ Target, Class, Type, misconfigurations }) =>
+          typeof Target === "string" &&
+          Target.replaceAll("\\", "/") === recipe &&
+          Class === "config" &&
+          Type === "dockerfile" &&
+          misconfigurations.length === 1,
+      )?.misconfigurations[0];
+      return (
+        finding?.ID === "DS-0002" &&
+        finding.Severity === "HIGH" &&
+        finding.Status === "FAIL" &&
+        createHash("sha256")
+          .update(readFileSync(path.join(repositoryRoot, recipe)))
+          .digest("hex") === recipeSha256
+      );
+    })
+  );
+}
+
+function verifiedVendorStoreId(vendor, evidenceDirectory) {
+  const manifest = JSON.parse(
+    readFileSync(path.join(repositoryRoot, vendor.supplyManifest), "utf8"),
+  );
+  const receipt = JSON.parse(
+    readFileSync(path.join(evidenceDirectory, "seaweed-vendor.json"), "utf8"),
+  );
+  if (
+    receipt.schemaVersion !== 1 ||
+    receipt.imageTag !== vendor.image ||
+    receipt.imageTag !== manifest.imageTag ||
+    receipt.canonicalConfigId !== manifest.imageConfigId ||
+    receipt.archiveSha256 !== manifest.archiveSha256 ||
+    receipt.platform !== manifest.platform ||
+    receipt.vendorRevision !== manifest.vendorRevision ||
+    receipt.workflowCommit !== manifest.workflowCommit ||
+    receipt.workflowRun !== manifest.workflowRun ||
+    !Array.isArray(receipt.diffIds) ||
+    receipt.diffIds.length !== manifest.diffIds.length ||
+    receipt.diffIds.some((id, index) => id !== manifest.diffIds[index]) ||
+    !/^sha256:[a-f0-9]{64}$/.test(receipt.loadedStoreId)
+  ) {
+    throw new Error(`vendor_${vendor.service}_supply_receipt_invalid`);
+  }
+  return receipt.loadedStoreId;
+}
+
+export function verifyVendorRuntimeUsers({
+  env = process.env,
+  execute = run,
+  logger = console,
+  outputDirectory = CI_EVIDENCE_DIRECTORY,
+  platform = process.platform,
+} = {}) {
+  const options = { env, capture: true, emitCaptured: false };
+  const docker = dockerExecutable(platform);
+  const services = VENDOR_STARTUP_USERS.map((vendor) => {
+    const read = (args, operation) => {
+      const result = execute(docker, args, options);
+      if (result.status !== 0) {
+        throw new Error(`vendor_${vendor.service}_${operation}_failed`);
+      }
+      return String(result.stdout ?? "").trim();
+    };
+    const selected = read(["compose", "ps", "-q", vendor.service], "selection");
+    if (!/^[a-f0-9]{12,64}$/.test(selected)) {
+      throw new Error(`vendor_${vendor.service}_container_invalid`);
+    }
+    const imageId = read(
+      ["image", "inspect", "--format", "{{.Id}}", vendor.image],
+      "image",
+    );
+    if (
+      !/^sha256:[a-f0-9]{64}$/.test(imageId) ||
+      (vendor.supplyManifest &&
+        imageId !== verifiedVendorStoreId(vendor, outputDirectory))
+    ) {
+      throw new Error(`vendor_${vendor.service}_image_invalid`);
+    }
+
+    const execArgs = [
+      "exec",
+      "--user",
+      `${vendor.uid}:${vendor.gid}`,
+      selected,
+    ];
+    const status = read([...execArgs, "cat", "/proc/1/status"], "process");
+    const processName = status.match(/^Name:[ \t]+(\S+)\r?$/m)?.[1];
+    const ids = (field) =>
+      status
+        .match(new RegExp(`^${field}:[ \\t]+([\\d \\t]+)\\r?$`, "m"))?.[1]
+        .trim()
+        .split(/[ \t]+/);
+    const uids = ids("Uid");
+    const gids = ids("Gid");
+    if (
+      processName !== vendor.processName ||
+      uids?.length !== 4 ||
+      gids?.length !== 4 ||
+      !uids.every((id) => id === String(vendor.uid)) ||
+      !gids.every((id) => id === String(vendor.gid))
+    ) {
+      throw new Error(`vendor_${vendor.service}_process_identity_invalid`);
+    }
+    const entrypoint = read(
+      [...execArgs, "sha256sum", vendor.entrypoint],
+      "entrypoint",
+    );
+    if (entrypoint.split(/\s+/)[0] !== vendor.entrypointSha256) {
+      throw new Error(`vendor_${vendor.service}_entrypoint_changed`);
+    }
+
+    const container = read(
+      [
+        "inspect",
+        "--type",
+        "container",
+        "--format",
+        "{{.Id}}|{{.Image}}|{{.State.Running}}|{{.State.Health.Status}}",
+        selected,
+      ],
+      "container",
+    );
+    const [containerId, activeImage, running, health, extra] =
+      container.split("|");
+    if (
+      !/^[a-f0-9]{64}$/.test(containerId) ||
+      !containerId.startsWith(selected) ||
+      activeImage !== imageId ||
+      running !== "true" ||
+      health !== "healthy" ||
+      extra !== undefined
+    ) {
+      throw new Error(`vendor_${vendor.service}_running_image_invalid`);
+    }
+    logger.log(
+      `[backend] ${vendor.service} PID 1 verified ${vendor.uid}:${vendor.gid}`,
+    );
+    return {
+      service: vendor.service,
+      image: vendor.image,
+      imageId,
+      containerId,
+      health,
+      pid1: { name: processName, uid: vendor.uid, gid: vendor.gid },
+      entrypointSha256: vendor.entrypointSha256,
+    };
+  });
+  const evidence = { verifiedAt: new Date().toISOString(), services };
+  const directory = ensureCiEvidenceDirectory(outputDirectory);
+  writeFileSync(
+    path.join(directory, "backend-vendor-users.json"),
+    `${JSON.stringify(evidence, null, 2)}\n`,
+    "utf8",
+  );
+  return evidence;
+}
+
 function printTrivyReport(outputPath, { env, execute }) {
   const result = execute(
     "trivy",
@@ -5449,15 +5774,38 @@ export function runBackendSourceScan({
   execute = run,
   logger = console,
   outputDirectory = SECURITY_REPORT_DIRECTORY,
+  verifyVendorUsersInLiveJob = false,
 } = {}) {
   const directory = ensureSecurityReportDirectory(outputDirectory);
   const outputPath = path.join(directory, "backend-source.json");
   const rawPath = path.join(directory, "backend-source.trivy-raw");
-  const result = execute("trivy", buildTrivySourceArgs(rawPath), { env });
+  // Distinguish report findings from Trivy execution errors in hosted CI.
+  const findingsExitCode = verifyVendorUsersInLiveJob ? 2 : 1;
+  const result = execute(
+    "trivy",
+    buildTrivySourceArgs(rawPath, findingsExitCode),
+    {
+      env,
+    },
+  );
   const report = writeTrivyEvidenceReport(rawPath, outputPath);
   logger.log(
     `[backend] source report: secrets=${countTrivyFindings(report, "secrets")}, misconfigurations=${countTrivyFindings(report, "misconfigurations")}`,
   );
+  if (
+    verifyVendorUsersInLiveJob &&
+    result.status === findingsExitCode &&
+    matchesVendorStartupFindings(report)
+  ) {
+    report.pendingVendorRuntimeUsers = VENDOR_STARTUP_USERS.map(
+      ({ recipe, service, uid, gid }) => ({ recipe, service, uid, gid }),
+    );
+    writeFileSync(outputPath, `${JSON.stringify(report, null, 2)}\n`, "utf8");
+    logger.log(
+      "[backend] two vendor startup findings require live UID evidence",
+    );
+    return;
+  }
   if (result.status !== 0) {
     throw new Error(
       `backend_source_scan_failed_exit_${result.status ?? "unknown"}`,
@@ -5633,6 +5981,38 @@ export function buildBackendImages({
   );
 }
 
+const DIST_CLEAN_OWNERS = new Set([
+  "apps/gateway",
+  "packages/api-client",
+  "packages/clients",
+  "packages/config",
+  "packages/grpc-auth",
+  "packages/protos",
+]);
+
+export function cleanBackendDist({
+  cwd = process.cwd(),
+  root = repositoryRoot,
+} = {}) {
+  const requestedOwner = path.resolve(cwd);
+  const relative = path.relative(root, requestedOwner);
+  if (!DIST_CLEAN_OWNERS.has(relative.split(path.sep).join("/")))
+    throw new Error("backend_clean_dist_owner_outside_scope");
+
+  const owner = realpathSync(requestedOwner);
+  const expectedOwner = path.join(realpathSync(root), relative);
+  if (path.relative(expectedOwner, owner) !== "")
+    throw new Error("backend_clean_dist_owner_outside_scope");
+
+  const dist = path.join(owner, "dist");
+  const entry = lstatSync(dist, { throwIfNoEntry: false });
+  if (!entry) return;
+  if (!entry.isDirectory() || path.relative(dist, realpathSync(dist)) !== "")
+    throw new Error("backend_clean_dist_unsafe_output");
+
+  rmSync(dist, { recursive: true, force: true });
+}
+
 function usage() {
   return [
     "Usage:",
@@ -5641,8 +6021,11 @@ function usage() {
     "  node scripts/backend.mjs provision  # compatibility alias",
     "  node scripts/backend.mjs health",
     "  node scripts/backend.mjs down",
+    "  pnpm install:backend",
+    "  pnpm test:e2e",
+    "  node ../../scripts/backend.mjs clean-dist  # from a supported package directory",
     "  node scripts/backend.mjs quality <lint|check-types|build>",
-    "  node scripts/backend.mjs security <dependencies|source|images>",
+    "  node scripts/backend.mjs security <dependencies|source|images|vendor-runtime-users>",
     "  node scripts/backend.mjs evidence <compose|failure>",
     "  node scripts/backend.mjs build-images [service ...] [--pull|--clean] [--plan]",
     "  node scripts/backend.mjs prisma <generate|migrate-dev|migrate-deploy|migrate-status|push|seed>",
@@ -5693,16 +6076,42 @@ export async function main(args = process.argv.slice(2)) {
     downBackend();
     return;
   }
+  if (command === "install" && !operation) {
+    runBackendInstall();
+    return;
+  }
+  if (command === "e2e") {
+    runBackendE2e({ testArgs: args.slice(1) });
+    return;
+  }
+  if (command === "clean-dist") {
+    if (args.length !== 1) throw new Error("backend_clean_dist_takes_no_path");
+    cleanBackendDist();
+    return;
+  }
   if (command === "quality" && operation && !extra) {
     runBackendQualityTask(operation);
     return;
   }
   if (command === "security" && operation === "dependencies" && !extra) {
-    generateBackendDependencyReport();
+    await scanBackendDependencies();
     return;
   }
-  if (command === "security" && operation === "source" && !extra) {
-    runBackendSourceScan();
+  if (
+    command === "security" &&
+    operation === "source" &&
+    (args.length === 2 ||
+      (args.length === 3 && extra === "--verify-vendor-runtime-users"))
+  ) {
+    runBackendSourceScan({ verifyVendorUsersInLiveJob: args.length === 3 });
+    return;
+  }
+  if (
+    command === "security" &&
+    operation === "vendor-runtime-users" &&
+    !extra
+  ) {
+    verifyVendorRuntimeUsers();
     return;
   }
   if (command === "security" && operation === "images" && !extra) {

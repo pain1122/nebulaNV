@@ -147,11 +147,7 @@ export type S2SMembershipAuthorityV3 = Readonly<{
   membershipEpochRef: string;
   roleGrantId: string;
   effectiveRole:
-    | "TENANT_ADMIN"
-    | "PARENT_MANAGER"
-    | "SITE_ADMIN"
-    | "EDITOR"
-    | "USER";
+    "TENANT_ADMIN" | "PARENT_MANAGER" | "SITE_ADMIN" | "EDITOR" | "USER";
   parentRelationshipId: string | null;
 }>;
 

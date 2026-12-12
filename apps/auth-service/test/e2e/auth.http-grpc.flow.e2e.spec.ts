@@ -116,7 +116,7 @@ describe('Auth HTTP + gRPC end-to-end', () => {
       haveRealAdmin = true;
     } catch {
       // Keep haveRealAdmin=false and proceed; admin-oriented tests will soft-skip.
-      adminTokens = { accessToken: '', refreshToken: '' } as any;
+      adminTokens = { accessToken: '', refreshToken: '' };
     }
     adminId = haveRealAdmin ? subFromJwt(adminTokens.accessToken) : '';
 

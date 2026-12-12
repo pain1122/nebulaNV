@@ -1,6 +1,6 @@
 ﻿# Testing And Health
 
-Last reviewed: 2026-08-24
+Backend verification scope reviewed 2026-11-28.
 
 Purpose: define how NebulaNV proves each service is alive, connected, authorized correctly, and still honoring its HTTP/gRPC contract.
 
@@ -33,9 +33,8 @@ pnpm build:backend
 ```
 
 These commands derive the eleven backend workspace filters and their package
-dependencies from the root inventory. They deliberately exclude the postponed
-`apps/web` prototype. The unqualified root commands remain available for work
-that intentionally includes every workspace.
+dependencies from the root inventory. Use them for the current backend
+scope.
 
 Build one service:
 
@@ -85,28 +84,34 @@ Explicit shared and gateway unit/contract lanes:
 ```powershell
 pnpm test:shared:backend
 pnpm test:gateway:backend
+pnpm test:realm-auth:backend
 pnpm test:tenant-authority:backend
 pnpm test:external-client
-pnpm test:web:current
 ```
 
-The shared lane covers config, grpc-auth, and internal gRPC clients. The
-gateway lane covers its unit/HTTP/contract suites and the non-mutating OpenAPI
-stale check. The authority lane covers its closed domain catalogs, dedicated
-database configuration, and repository readiness seam. CI calls these names
-directly rather than assuming the wildcard e2e lane discovers them.
+The shared lane covers Config, migration artifacts, gRPC Auth and internal
+gRPC clients. The Gateway lane covers its unit, HTTP and contract suites plus
+the OpenAPI stale check. Realm Auth and Tenant Authority have explicit lanes.
+The Authority lane covers its domain catalogs, database configuration and
+repository readiness seam.
 
-The external-client lane runs the OpenAPI/client non-mutating stale checks,
-client lint/type/build/runtime tests, and browser/no-DOM React Native compile
-targets. The current-web lane runs the focused same-origin BFF compatibility
-harness; it does not turn the broader F7 frontend redesign into an F3 gate.
+The external-client lane runs the OpenAPI and client stale checks, client
+lint, type checks and runtime tests. The dated D5 proof separately records
+the build, browser and React Native checks.
 
-Provision and run the separate live integration/e2e lane:
+Run the focused preflight for affected Gateway, RPC, protobuf, OpenAPI and
+generated-client contracts:
+
+```powershell
+pnpm test:preflight
+```
+
+For a prepared operator-owned integration environment, the complete
+provisioner and public-client smoke entrypoint are:
 
 ```powershell
 pnpm backend:boot
 pnpm test:f3:live
-pnpm test:e2e
 ```
 
 `pnpm test:e2e:provision` remains a compatibility alias for `backend:boot`.
@@ -124,22 +129,22 @@ gateway and proves anonymous storefront, authenticated storefront user,
 authorized admin, registered mobile, and disabled partner execution. It
 refuses production and emits only bounded result labels.
 
-`pnpm test:e2e` first runs the existing inventory-backed `build:backend`
-command so a clean host workspace has the internal-package `dist` entry points
-required by Jest. It then runs the service e2e scripts sequentially. Do not add
-separate Jest aliases or maintain another shared-package list for this step.
+`pnpm test:e2e` builds backend source first. It selects the eleven inventory
+apps for serial pnpm dispatch and runs the eight existing suite scripts.
+Use the [B0 checklist](../current-focus.md#b---reconcile-backend-ecommerce-release-b0)
+for the prepared live proof.
 
-CI uses the same backend-only lint, type, source-build, proto, focused security,
-Compose-validation, `backend:boot`, `test:f3:live`, and `test:e2e` entry points. The quality job
-fails if generation or verification changes tracked files. The live job runs
-its tracked-diff check with `if: always()` after boot, e2e, and image scanning,
-so a failed earlier step cannot silently skip the cleanliness proof.
+Both CI jobs use `pnpm install:backend` for the frozen workspace selection.
+D10 prepared the scoped dependency audit. B5 retains the fresh hosted proof.
+
+The quality job checks for tracked generation and verification drift. The live
+job runs its tracked-diff check with `if: always()` after boot, e2e and image scanning.
 
 ## Backend Security Gates
 
-F2 keeps the postponed `apps/web` prototype outside the backend gates. The
-existing root backend inventory is also the source for dependency selection and
-the backend image tags; do not maintain a second service or image list.
+The root backend inventory supplies the image scan targets. D8 verified a
+separate backend-only dependency inventory from the wanted lock and the
+saved prune. [Scoped production audit](../reports/2026-10-31-dependency-maintenance-execution.md#november28-d8-backend-production-dependency-audit)
 
 ```powershell
 pnpm scan:dependencies:backend
@@ -147,21 +152,14 @@ pnpm scan:source:backend
 pnpm scan:images:backend
 ```
 
-- `scan:dependencies:backend` runs the pnpm production audit and fails for any
-  high/critical backend-runtime or unresolved finding. Installed runtime inventory
-  establishes backend reachability; explicit `apps__web>` audit importer paths
-  also establish deferred Web ownership when installed Web inventory misses a
-  package. Shared backend/Web packages still block, and mixed Web/unknown paths
-  remain unresolved. Missing inventory matches never default to tooling. The
-  report retains the legacy `backendTooling` counter for compatibility; it does
-  not grant an exemption to unknown findings. Optional Prisma CLI peers are
-  excluded from application-runtime traversal, but audit findings lacking other
-  ownership evidence remain unresolved and blocking. The image scan remains
-  filesystem-based: if pnpm retains those
-  package bytes in its shared virtual store, their findings are still visible
-  and blocking until the bytes are patched or removed.
-  Deferred Web findings remain visible and require remediation under F7/D3
-  before the legacy Web app is reused or shipped; backend B0 does not ship Web.
+- `scan:dependencies:backend` uses the installed backend toolchain to prune a
+  temporary copy of the selected metadata. It checks the resulting owner set
+  and sends the production graph to the configured npm registry in one attempt.
+  Installed backend paths attribute HIGH and CRITICAL findings. Both attributed
+  and unresolved findings block, including findings without an installed match
+  for an optional CLI peer. `backend-dependencies.json` retains its historical
+  fields. The image scan separately checks the packaged filesystem.
+  [D10 audit preparation](../reports/2026-10-31-dependency-maintenance-execution.md#november30-d10-scoped-dependency-audit-handoff)
 - `scan:source:backend` uses pinned Trivy to detect high/critical secrets and
   configuration defects. It excludes `apps/web`, materialized local env files,
   dependencies, generated/build output, coverage, and vendored frontend assets;
@@ -203,7 +201,7 @@ pnpm evidence:failure:backend
 - `backend-quality-evidence` contains the classified dependency report, safe
   source-scan report, and non-interpolated sanitized local/release Compose
   configurations.
-- `backend-live-evidence` contains safe reports for the ten current inventory
+- `backend-live-evidence` contains safe reports for the eleven current inventory
   image tags.
   On failure it also contains `docker compose ps -a` state and no more than the
   last 200 timestamped, color-free log lines per container.
@@ -245,7 +243,7 @@ isolated volumes after the job.
 
 Auth's normal `test` config excludes live `*.e2e.spec.ts` files; its `test:e2e` config selects the two live auth/user flows explicitly. User-service likewise uses a dedicated e2e config for its HTTP and gRPC live tests. Their focused unit/security commands therefore do not silently select live service tests.
 
-Docker smoke:
+After the reviewed startup, inspect the selected Compose state and readiness:
 
 ```powershell
 docker compose config
@@ -253,16 +251,10 @@ pnpm backend:health
 docker compose ps -a
 ```
 
-Targeted Docker rebuild/recreate:
-
-```powershell
-docker compose build <service>
-docker compose up -d --force-recreate --no-deps <service>
-docker compose ps <service>
-docker compose logs --tail=100 <service>
-```
-
-If using `--no-deps`, verify required dependencies are already running.
+When inputs change, use the inventory-backed `pnpm docker:build:backend`
+and review the affected targets before a new build. B1/B4 own configuration
+selection, backing-service readiness and rollback for recreating the accepted
+D8 images.
 
 ## Test Layers
 

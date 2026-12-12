@@ -25,9 +25,8 @@ export type MetadataWithS2SServerContext = Metadata & {
 export function getS2SServerContext(
   metadata: Metadata | undefined,
 ): S2SServerContext | undefined {
-  return (metadata as MetadataWithS2SServerContext | undefined)?.[
-    S2S_SERVER_CONTEXT
-  ];
+  const contextualMetadata: MetadataWithS2SServerContext | undefined = metadata;
+  return contextualMetadata?.[S2S_SERVER_CONTEXT];
 }
 
 /**
@@ -52,7 +51,7 @@ export function createS2SServerInterceptor(
       start: (next) => {
         const listener = new ServerListenerBuilder()
           .withOnReceiveMetadata((received, nextMetadata) => {
-            metadata = received as MetadataWithS2SServerContext;
+            metadata = received;
             Object.defineProperty(metadata, S2S_SERVER_CONTEXT, {
               configurable: false,
               enumerable: false,

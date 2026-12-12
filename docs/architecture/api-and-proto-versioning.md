@@ -74,23 +74,37 @@ deprecation window recorded for that release has ended.
 
 ## Verification
 
+Host OpenAPI tooling uses `scripts/register-tsconfig-paths.cjs` through the
+Gateway's existing `openapi:generate`/`openapi:check` commands. The same preload
+serves the8 existing service `test:debug` commands. It preserves tsconfig-paths'
+documented runtime matcher/cleanup API while TypeScript supplies the declaring
+origin for inherited paths, including configs without baseUrl. This avoids
+anchoring root aliases to the app directory. It does not alter contracts or
+production dist startup; selected Nest builds do not execute it.
+
+Use the repository checkout and installed root dev tools. Explicit -P/--project
+selection precedes TS_NODE_PROJECT; project files/directories and TS_NODE_BASEURL
+remain supported. Config errors stop before the entrypoint. No-input diagnostic
+18003 is irrelevant to this JS-capable registration step, not suppressed for any
+actual compile/type gate. The installed6.0.3 parser's pathsBasePath metadata is
+guarded because it is not a public TS typing; a compiler upgrade must pass
+`node --test scripts/register-tsconfig-paths.test.mjs` again before rollout.
+Do not remove baseUrl or change moduleResolution based on compiler checks alone.
+
 For proto changes run:
 
 ```powershell
 pnpm proto:gen
 pnpm proto:check
-pnpm --filter @nebula/gateway openapi:check
-pnpm --filter @nebula/api-client generate:check
-pnpm check-types
+pnpm test:preflight
+pnpm check-types:backend
 pnpm test:security
 ```
 
-Then run the affected service tests and the provisioned live lane when wire behavior changed:
-
-```powershell
-pnpm test:e2e:provision
-pnpm test:e2e
-```
+The preflight checks the Gateway OpenAPI and generated client plus the four
+Gateway contract suites. Follow it with the affected service tests and the
+[prepared backend live proof](testing-and-health.md#standard-commands) when
+wire behavior changes.
 
 Generated files are ignored build artifacts and are never edited by hand.
 `proto:check` performs isolated, non-mutating generation and verifies the

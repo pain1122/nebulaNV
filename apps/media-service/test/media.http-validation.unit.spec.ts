@@ -188,9 +188,40 @@ const baseMediaEnvironment = {
   MEDIA_S3_ACCESS_KEY: "access-key",
   MEDIA_S3_SECRET_KEY: "secret-key",
   MEDIA_DELETE_CONFIRM_SECRET: "d".repeat(32),
+  CLAMAV_UPDATE_MODE: "automatic",
 };
 
 describe("media environment validation", () => {
+  it("requires explicit production mode and defaults only an omitted development mode", () => {
+    const withoutMode: Partial<typeof baseMediaEnvironment> = {
+      ...baseMediaEnvironment,
+    };
+    delete withoutMode.CLAMAV_UPDATE_MODE;
+    expect(
+      envSchema.validate({ ...withoutMode, NODE_ENV: "development" }).value,
+    ).toMatchObject({ CLAMAV_UPDATE_MODE: "automatic" });
+    expect(
+      envSchema.validate({
+        ...withoutMode,
+        NODE_ENV: "production",
+        MEDIA_S3_PUBLIC_ENDPOINT: "https://media.example.test",
+      }).error,
+    ).toBeDefined();
+    for (const mode of ["", "OFFLINE", " automatic ", "vpn", null, false]) {
+      expect(
+        envSchema.validate({
+          ...baseMediaEnvironment,
+          CLAMAV_UPDATE_MODE: mode,
+        }).error,
+      ).toBeDefined();
+    }
+    expect(
+      envSchema.validate({
+        ...baseMediaEnvironment,
+        CLAMAV_UPDATE_MODE: "offline",
+      }).error,
+    ).toBeUndefined();
+  });
   it("requires an externally usable S3 endpoint in production", () => {
     expect(
       envSchema.validate({

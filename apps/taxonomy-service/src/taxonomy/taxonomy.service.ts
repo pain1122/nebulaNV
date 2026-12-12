@@ -28,9 +28,7 @@ const normalizeOptionalId = (v: string | null | undefined): string | null => {
 };
 
 type TaxonomyMetaInput =
-  | Prisma.InputJsonValue
-  | Prisma.NullableJsonNullValueInput
-  | null;
+  Prisma.InputJsonValue | Prisma.NullableJsonNullValueInput | null;
 
 type CreateTaxonomyInput = CreateTaxonomyDto & {
   meta?: TaxonomyMetaInput;
@@ -424,8 +422,8 @@ export class TaxonomyService {
         ? patch.isTree
         : (current.isTree ?? !!parentId);
 
-    let depth = current.depth ?? 0;
-    let path = current.path ?? current.slug;
+    let depth: number;
+    let path: string;
 
     if (parentId) {
       if (parentId === id) {

@@ -3,12 +3,16 @@ import { Buffer } from "node:buffer";
 import { spawn, spawnSync } from "node:child_process";
 import { once } from "node:events";
 import { createRequire } from "node:module";
+import fs from "node:fs";
 import {
   existsSync,
+  mkdirSync,
   mkdtempSync,
   readFileSync,
   readdirSync,
+  realpathSync,
   rmSync,
+  symlinkSync,
   writeFileSync,
 } from "node:fs";
 import { tmpdir } from "node:os";
@@ -17,8 +21,14 @@ import process from "node:process";
 import { setTimeout } from "node:timers";
 import { URL } from "node:url";
 import test from "node:test";
+import "./register-tsconfig-paths.test.mjs";
+import "./security/clamav-maintenance.test.mjs";
 import { collectImageIdentities } from "./docker/record-image-identities.mjs";
 import { releaseArchiveImages } from "./docker/release-image-inventory.mjs";
+import {
+  inspectBackendDependencyPolicy,
+  inspectBackendLockPolicy,
+} from "./check-backend-dependency-policy.mjs";
 import {
   BACKUP_MANIFEST,
   DEMO_BLOG_POST,
@@ -38,6 +48,7 @@ import {
   captureComposeFailureEvidence,
   checkBackendHealth,
   classifyDependencyAdvisories,
+  cleanBackendDist,
   composeServices,
   collectRuntimeDependencyVersions,
   createTrivyEvidenceReport,
@@ -55,7 +66,9 @@ import {
   configuredMediaStorage,
   releaseImages,
   repositoryRoot,
+  runBackendE2e,
   runBackendImageScans,
+  runBackendInstall,
   runBackendQualityTask,
   runBackendSourceScan,
   runPrismaOperation,
@@ -80,6 +93,7 @@ import {
   verifyProductInventoryContract,
   verifyTenantAuthorityDefaultSeed,
   verifyTenantAuthorityRegistrationRecords,
+  verifyVendorRuntimeUsers,
   waitForExpectedDatabases,
 } from "./backend.mjs";
 
@@ -415,6 +429,392 @@ test("runtime Joi schema owners use one exact version", () => {
   );
 });
 
+// These are parser/runtime-identity fixtures, not pnpm install or lock proofs.
+function backendPolicyFixture(t) {
+  const root = mkdtempSync(path.join(tmpdir(), "nebula-backend-policy-"));
+  t.after(() => {
+    const actual = realpathSync(root);
+    assert.equal(path.dirname(actual), realpathSync(tmpdir()));
+    assert.ok(path.basename(actual).startsWith("nebula-backend-policy-"));
+    rmSync(actual, { recursive: true, force: true });
+  });
+  function write(file, value) {
+    const target = path.join(root, file);
+    mkdirSync(path.dirname(target), { recursive: true });
+    writeFileSync(
+      target,
+      typeof value === "string" ? value : JSON.stringify(value),
+    );
+  }
+  const peers = {
+    "@nestjs/common": "11.2.12",
+    "@nestjs/core": "11.2.12",
+    "@nestjs/microservices": "11.2.12",
+    "@nestjs/platform-express": "11.2.12",
+    "@grpc/grpc-js": "^1.14.6",
+    rxjs: "^7.8.2",
+  };
+  const resolvedVersion = (name, specifier) =>
+    name === "@grpc/grpc-js" ? "1.14.7" : specifier.replace(/^\^/, "");
+  const rootManifest = {
+    name: "policy-fixture",
+    nebula: { backendServices: [backendServices[0]] },
+  };
+  const app = {
+    name: backendServices[0].packageName,
+    dependencies: { "@nebula/grpc-auth": "workspace:*", ...peers },
+    devDependencies: { typescript: "6.0.3", "ts-jest": "29.4.15" },
+  };
+  const library = {
+    name: "@nebula/grpc-auth",
+    main: "dist/index.js", // Deliberately absent: CI checks peers before builds.
+    peerDependencies: { ...peers },
+    dependencies: { ioredis: "^5.9.2" },
+  };
+  const clients = { name: "@nebula/clients", peerDependencies: { ...peers } };
+  const lock = {
+    lockfileVersion: "9.0",
+    settings: { injectWorkspacePackages: true },
+    importers: {},
+  };
+  for (const [directory, manifest] of [
+    [".", rootManifest],
+    [backendServices[0].directory, app],
+    ["packages/grpc-auth", library],
+    ["packages/clients", clients],
+  ]) {
+    write(`${directory}/package.json`, manifest);
+    const importer = { dependencies: {}, devDependencies: {} };
+    for (const section of [
+      "dependencies",
+      "devDependencies",
+      "peerDependencies",
+    ]) {
+      for (const [name, specifier] of Object.entries(manifest[section] ?? {})) {
+        if (specifier.startsWith("workspace:")) continue;
+        importer[section === "peerDependencies" ? "dependencies" : section][
+          name
+        ] = {
+          specifier,
+          version:
+            name === "ioredis"
+              ? "5.11.1"
+              : name === "@nestjs/microservices"
+                ? "11.2.12(ioredis@5.11.1)"
+                : resolvedVersion(name, specifier),
+        };
+      }
+    }
+    lock.importers[directory] = importer;
+  }
+  write("pnpm-lock.yaml", lock); // JSON is valid YAML; not a generated native lock.
+  write("node_modules/ioredis/package.json", {
+    name: "ioredis",
+    version: "5.11.1",
+    main: "index.js",
+  });
+  write("node_modules/ioredis/index.js", "module.exports = class Redis {};\n");
+  for (const [name, specifier] of Object.entries(peers)) {
+    write(`node_modules/${name}/package.json`, {
+      name,
+      version: resolvedVersion(name, specifier),
+      main: "index.js",
+    });
+    write(
+      `node_modules/${name}/index.js`,
+      "exports.RpcException = class RpcException {};\n",
+    );
+  }
+  mkdirSync(path.join(root, "node_modules/@nebula"), { recursive: true });
+  symlinkSync(
+    path.join(root, "packages/grpc-auth"),
+    path.join(root, "node_modules/@nebula/grpc-auth"),
+    "junction",
+  );
+  write("apps/web/package.json", "invalid excluded fixture manifest");
+  write(
+    "apps/excluded-application/package.json",
+    "invalid excluded fixture manifest",
+  );
+  return { root, rootManifest, app, library, lock, write };
+}
+
+test("backend dependency policy accepts aligned peers before shared builds", (t) => {
+  const { root } = backendPolicyFixture(t);
+  const result = inspectBackendDependencyPolicy(root);
+  assert.deepEqual(result.issues, []);
+  assert.equal(result.ok, true);
+  assert.equal(result.projects, 4);
+  assert.deepEqual(result.consumers, [backendServices[0].directory]);
+  assert.equal(result.runtime.length, 6);
+  assert.ok(result.runtime.every((row) => row.sameModule));
+  assert.equal(
+    result.runtime.find((row) => row.dependency === "@nestjs/microservices")
+      .sameRpcException,
+    true,
+  );
+});
+
+test("backend dependency policy accepts matching framework peer and development declarations", (t) => {
+  const fixture = backendPolicyFixture(t);
+  fixture.library.devDependencies = { "@nestjs/microservices": "11.2.12" };
+  fixture.write("packages/grpc-auth/package.json", fixture.library);
+  const importer = fixture.lock.importers["packages/grpc-auth"];
+  importer.devDependencies["@nestjs/microservices"] =
+    importer.dependencies["@nestjs/microservices"];
+  delete importer.dependencies["@nestjs/microservices"];
+  fixture.write("pnpm-lock.yaml", fixture.lock);
+  assert.deepEqual(inspectBackendDependencyPolicy(fixture.root).issues, []);
+  fixture.library.devDependencies["@nestjs/microservices"] = "11.2.6";
+  fixture.write("packages/grpc-auth/package.json", fixture.library);
+  assert.equal(inspectBackendLockPolicy(fixture.root, fixture.lock).ok, false);
+});
+
+test("backend dependency policy candidate gate rejects an old authoring peer before installation", (t) => {
+  const fixture = backendPolicyFixture(t);
+  fixture.library.devDependencies = { "@nestjs/microservices": "11.2.12" };
+  fixture.write("packages/grpc-auth/package.json", fixture.library);
+  const importer = fixture.lock.importers["packages/grpc-auth"];
+  importer.devDependencies["@nestjs/microservices"] = {
+    specifier: "11.2.12",
+    version: "11.2.12(ioredis@5.9.2)",
+  };
+  delete importer.dependencies["@nestjs/microservices"];
+  assert.ok(
+    inspectBackendLockPolicy(fixture.root, fixture.lock).issues.some(
+      (issue) => issue.code === "microservices_redis_peer",
+    ),
+  );
+  importer.devDependencies["@nestjs/microservices"].version =
+    "11.2.12(ioredis@5.11.1)";
+  assert.deepEqual(
+    inspectBackendLockPolicy(fixture.root, fixture.lock).issues,
+    [],
+  );
+  fixture.write("node_modules/@nestjs/core/package.json", {
+    name: "@nestjs/core",
+    version: "11.2.12",
+    exports: "./missing.js",
+  });
+  fixture.write("pnpm-lock.yaml", fixture.lock);
+  assert.equal(inspectBackendLockPolicy(fixture.root, fixture.lock).ok, true);
+  assert.ok(
+    inspectBackendDependencyPolicy(fixture.root).issues.some(
+      (issue) => issue.code === "runtime_resolution",
+    ),
+  );
+});
+
+test("backend dependency policy rejects declaration, lock and tooling drift", (t) => {
+  const fixture = backendPolicyFixture(t);
+  fixture.app.devDependencies.typescript = "6.0.4";
+  fixture.write(`${backendServices[0].directory}/package.json`, fixture.app);
+  fixture.lock.importers["packages/grpc-auth"].dependencies.ioredis.version =
+    "5.9.2";
+  fixture.lock.importers[backendServices[0].directory].dependencies[
+    "@nestjs/microservices"
+  ].version = "11.2.12(ioredis@5.9.2)";
+  fixture.write("pnpm-lock.yaml", fixture.lock);
+  const result = inspectBackendDependencyPolicy(fixture.root);
+  assert.equal(result.ok, false);
+  for (const code of [
+    "declaration",
+    "lock_specifier",
+    "lock_version",
+    "microservices_redis_peer",
+  ])
+    assert.ok(
+      result.issues.some((issue) => issue.code === code),
+      code,
+    );
+});
+
+test("backend dependency policy rejects a stale gRPC patch within the declared range", (t) => {
+  const fixture = backendPolicyFixture(t);
+  const owner = backendServices[0].directory;
+  const dependency = "@grpc/grpc-js";
+  const locked = fixture.lock.importers[owner].dependencies[dependency];
+  assert.equal(locked.specifier, "^1.14.6");
+  locked.version = "1.14.6";
+  fixture.write("pnpm-lock.yaml", fixture.lock);
+  fixture.write(`node_modules/${dependency}/package.json`, {
+    name: dependency,
+    version: "1.14.6",
+    main: "index.js",
+  });
+  assert.deepEqual(inspectBackendDependencyPolicy(fixture.root).issues, [
+    {
+      code: "lock_version",
+      owner,
+      dependency,
+      expected: "1.14.7",
+      actual: "1.14.6",
+    },
+    {
+      code: "runtime_version",
+      owner,
+      dependency,
+      expected: "1.14.7",
+      actual: "1.14.6/1.14.6",
+    },
+  ]);
+});
+
+test("backend dependency policy rejects missing lock importers and framework peers", (t) => {
+  const fixture = backendPolicyFixture(t);
+  delete fixture.lock.importers["packages/clients"];
+  delete fixture.library.peerDependencies["@nestjs/core"];
+  fixture.write("pnpm-lock.yaml", fixture.lock);
+  fixture.write("packages/grpc-auth/package.json", fixture.library);
+  const result = inspectBackendDependencyPolicy(fixture.root);
+  assert.equal(result.ok, false);
+  for (const code of [
+    "lock_importer_missing",
+    "framework_peer_ownership",
+    "consumer_peer_declaration",
+  ])
+    assert.ok(
+      result.issues.some((issue) => issue.code === code),
+      code,
+    );
+});
+
+test("backend dependency policy rejects equal-version duplicate RpcException constructors", (t) => {
+  const fixture = backendPolicyFixture(t);
+  fixture.write(
+    "packages/grpc-auth/node_modules/@nestjs/microservices/package.json",
+    { name: "@nestjs/microservices", version: "11.2.12", main: "index.js" },
+  );
+  fixture.write(
+    "packages/grpc-auth/node_modules/@nestjs/microservices/index.js",
+    "exports.RpcException = class RpcException {};\n",
+  );
+  const result = inspectBackendDependencyPolicy(fixture.root);
+  assert.equal(result.ok, false);
+  assert.deepEqual(result.issues.map((issue) => issue.code).sort(), [
+    "rpc_exception_identity",
+    "runtime_module_identity",
+  ]);
+  assert.equal(
+    result.runtime.find((row) => row.dependency === "@nestjs/microservices")
+      .sameRpcException,
+    false,
+  );
+});
+
+test("backend dependency policy rejects stale installed Redis and unavailable runtime modules", (t) => {
+  const fixture = backendPolicyFixture(t);
+  fixture.write("node_modules/ioredis/package.json", {
+    name: "ioredis",
+    version: "5.9.2",
+    main: "index.js",
+  });
+  fixture.write("node_modules/@nestjs/core/package.json", {
+    name: "@nestjs/core",
+    version: "11.2.12",
+    exports: "./missing.js",
+  });
+  const result = inspectBackendDependencyPolicy(fixture.root);
+  assert.equal(result.ok, false);
+  for (const code of ["installed_redis_version", "runtime_resolution"])
+    assert.ok(
+      result.issues.some((issue) => issue.code === code),
+      code,
+    );
+});
+
+test("backend dependency policy keeps the independent Realm Redis exception bounded", (t) => {
+  const fixture = backendPolicyFixture(t);
+  const realm = backendServices.find(
+    (service) => service.name === "realm-auth-service",
+  );
+  fixture.rootManifest.nebula.backendServices.push(realm);
+  fixture.write("package.json", fixture.rootManifest);
+  fixture.write(`${realm.directory}/package.json`, {
+    name: realm.packageName,
+    dependencies: { ioredis: "^5.9.2" },
+  });
+  fixture.lock.importers[realm.directory] = {
+    dependencies: { ioredis: { specifier: "^5.9.2", version: "5.9.2" } },
+  };
+  fixture.write("pnpm-lock.yaml", fixture.lock);
+  fixture.write(`${realm.directory}/node_modules/ioredis/package.json`, {
+    name: "ioredis",
+    version: "5.9.2",
+    main: "index.js",
+  });
+  fixture.write(
+    `${realm.directory}/node_modules/ioredis/index.js`,
+    "module.exports = class Redis {};\n",
+  );
+  const result = inspectBackendDependencyPolicy(fixture.root);
+  assert.deepEqual(result.issues, []);
+  assert.equal(
+    result.redis.find((row) => row.owner === realm.directory).version,
+    "5.9.2",
+  );
+  assert.deepEqual(result.consumers, [backendServices[0].directory]);
+});
+
+test("backend dependency policy never accesses excluded applications", (t) => {
+  const { root } = backendPolicyFixture(t);
+  const audited = [];
+  try {
+    for (const name of [
+      "readFileSync",
+      "readdirSync",
+      "lstatSync",
+      "statSync",
+      "realpathSync",
+      "existsSync",
+    ]) {
+      const original = fs[name];
+      t.mock.method(fs, name, (file, ...args) => {
+        const absolute = path.resolve(String(file));
+        const relative = path.relative(root, absolute).replaceAll("\\", "/");
+        if (relative.startsWith("apps/")) {
+          audited.push(relative);
+          assert.ok(
+            relative === backendServices[0].directory ||
+              relative.startsWith(`${backendServices[0].directory}/`),
+            `${name}:${relative}`,
+          );
+        }
+        if (name === "readdirSync") assert.notEqual(relative, "apps");
+        return original(file, ...args);
+      });
+    }
+    assert.equal(inspectBackendDependencyPolicy(root).ok, true);
+    assert.ok(audited.includes(`${backendServices[0].directory}/package.json`));
+  } finally {
+    t.mock.restoreAll();
+  }
+});
+
+test("backend dependency policy rejects excluded inventory entries before access", (t) => {
+  const fixture = backendPolicyFixture(t);
+  fixture.rootManifest.nebula.backendServices[0] = {
+    ...backendServices[0],
+    directory: "apps/web",
+  };
+  fixture.write("package.json", fixture.rootManifest);
+  assert.throws(
+    () => inspectBackendDependencyPolicy(fixture.root),
+    /backend_policy_directory_forbidden:apps\/web/,
+  );
+});
+
+test("installed backend dependency policy satisfies the reviewed runtime cohort", () => {
+  const result = inspectBackendDependencyPolicy();
+  assert.equal(
+    result.consumers.length,
+    10,
+    "review all direct grpc-auth consumers",
+  );
+  assert.deepEqual(result.issues, [], JSON.stringify(result.issues, null, 2));
+  assert.equal(result.ok, true);
+});
+
 test("runtime ports, healthchecks, dependencies, and database initialization match the inventory", () => {
   const localCompose = source("docker-compose.yml");
   const releaseCompose = source("docker-compose.release.yml");
@@ -483,6 +883,38 @@ test("runtime ports, healthchecks, dependencies, and database initialization mat
   assert.match(postgresRecipe, /sha256sum -c \/tmp\/source-modules\.sha256/);
   assert.match(postgresRecipe, /COPY --from=helper-build --chmod=0755/);
   assert.doesNotMatch(postgresRecipe, /^\s*(ENTRYPOINT|CMD|VOLUME)\s/m);
+  assert.match(
+    postgresRecipe,
+    /apt-get -o Acquire::Retries=0 update --error-on=any/,
+  );
+  const postgresOsPackages = postgresRecipe.match(
+    /apt-get -o Acquire::Retries=0 install -y --no-install-recommends --only-upgrade ([\s\S]*?)&&/,
+  )?.[1];
+  assert(postgresOsPackages);
+  assert.deepEqual(
+    postgresOsPackages
+      .replace(/\\\r?\n/g, " ")
+      .trim()
+      .split(/\s+/),
+    [
+      "apt",
+      "libapt-pkg7.0",
+      "libc-bin",
+      "libc-l10n",
+      "libc6",
+      "locales",
+      "libgssapi-krb5-2",
+      "libk5crypto3",
+      "libkrb5-3",
+      "libkrb5support0",
+      "libssl3t64",
+      "openssl",
+      "openssl-provider-legacy",
+      "libzstd1",
+      "zlib1g",
+      "zstd",
+    ],
+  );
   assert.match(redisImage, /^redis:7\.4\.12-bookworm@sha256:[a-f0-9]{64}$/);
   for (const compose of [localCompose, releaseCompose]) {
     for (const name of [
@@ -531,7 +963,11 @@ test("runtime ports, healthchecks, dependencies, and database initialization mat
     "";
   assert.match(
     runtimeBase,
-    /apt-get update[\s\S]*?apt-get install[^\n]*\\\r?\n\s+ca-certificates openssl libpcre2-8-0 perl-base/,
+    /apt-get -o Acquire::Retries=0 update --error-on=any[\s\S]*?apt-get -o Acquire::Retries=0 install -y --no-install-recommends \\\r?\n\s+ca-certificates openssl libpcre2-8-0 perl-base/,
+  );
+  assert.match(
+    runtimeBase,
+    /apt libapt-pkg6\.0 libpam-modules libpam-modules-bin \\\r?\n\s+libpam-runtime libpam0g libzstd1 \\\r?\n\s+libc-bin libc6 zlib1g \\\r?\n\s+bsdutils libblkid1 libmount1 libsmartcols1 libuuid1 \\\r?\n\s+mount util-linux util-linux-extra &&/,
   );
   assert.doesNotMatch(
     dockerfile,
@@ -950,6 +1386,7 @@ test("root command names point at the consolidated backend tool", () => {
       provision: manifest.scripts["test:e2e:provision"],
       dockerBuild: manifest.scripts["docker:build:backend"],
       dockerClean: manifest.scripts["docker:build:backend:clean"],
+      install: manifest.scripts["install:backend"],
       sourceBuild: manifest.scripts["build:backend"],
       sourceLint: manifest.scripts["lint:backend"],
       sourceTypes: manifest.scripts["check-types:backend"],
@@ -991,6 +1428,7 @@ test("root command names point at the consolidated backend tool", () => {
       provision: "node ./scripts/backend.mjs boot",
       dockerBuild: "node ./scripts/backend.mjs build-images",
       dockerClean: "node ./scripts/backend.mjs build-images --clean",
+      install: "node ./scripts/backend.mjs install",
       sourceBuild: "node ./scripts/backend.mjs quality build",
       sourceLint: "node ./scripts/backend.mjs quality lint",
       sourceTypes: "node ./scripts/backend.mjs quality check-types",
@@ -1009,7 +1447,7 @@ test("root command names point at the consolidated backend tool", () => {
         "pnpm --filter @nebula/gateway openapi:check && pnpm --filter @nebula/api-client generate:check && pnpm --filter @nebula/api-client lint && pnpm --filter @nebula/api-client check-types && pnpm --filter @nebula/api-client test",
       currentWebTests: "pnpm --filter web test",
       f3LiveTests: "pnpm --filter @nebula/api-client test:live",
-      e2e: "pnpm build:backend && pnpm -r --workspace-concurrency=1 --filter=./apps/* --if-present run test:e2e",
+      e2e: "pnpm build:backend && node ./scripts/backend.mjs e2e",
     },
   );
   assert.equal(
@@ -1018,8 +1456,8 @@ test("root command names point at the consolidated backend tool", () => {
   );
   assert.equal(manifest.dependencies.concurrently, undefined);
   assert.equal(manifest.dependencies["wait-on"], undefined);
-  assert.equal(manifest.devDependencies.concurrently, "^9.2.1");
-  assert.equal(manifest.devDependencies["wait-on"], "^9.0.3");
+  assert.equal(manifest.devDependencies.concurrently, "10.0.7");
+  assert.equal(manifest.devDependencies["wait-on"], "^9.5.1");
 });
 
 test("R3 Realm Auth commands stay on the consolidated backend tool", () => {
@@ -1049,7 +1487,10 @@ test("CI retains only allowlisted backend evidence for fourteen days", () => {
   assert.match(workflow, /run: pnpm test:gateway:backend/);
   assert.match(workflow, /run: pnpm test:tenant-authority:backend/);
   assert.match(workflow, /run: pnpm test:external-client/);
-  assert.match(workflow, /run: pnpm test:web:current/);
+  assert.doesNotMatch(workflow, /run:\s*pnpm test:web:current/);
+  assert.equal(workflow.split("run: pnpm install:backend").length - 1, 2);
+  assert.doesNotMatch(workflow, /run:\s*pnpm (?:install|i) --frozen-lockfile/);
+  assert.match(workflow, /run: pnpm test:e2e(?:\r?\n|$)/);
   assert.match(workflow, /run: pnpm test:f3:live/);
   const uploadAction =
     "actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a";
@@ -1080,6 +1521,7 @@ test("CI retains only allowlisted backend evidence for fourteen days", () => {
     ".security-reports/nebulanv-vendor-postgres-*.json",
     ".ci-evidence/backend-tested-images.json",
     ".ci-evidence/seaweed-vendor.json",
+    ".ci-evidence/backend-vendor-users.json",
     ".ci-evidence/compose-state.jsonl",
     ".ci-evidence/compose-logs.txt",
   ]);
@@ -1114,6 +1556,17 @@ test("CI caches preserve quality gates, bounded writers and isolated image scope
   );
   const cacheSha = "55cc8345863c7cc4c66a329aec7e433d2d1c52a9";
   for (const job of [quality, live]) {
+    const checkouts = job.steps.filter((step) =>
+      step.uses?.startsWith("actions/checkout@"),
+    );
+    assert.equal(checkouts.length, 1);
+    const checkout = checkouts[0];
+    assert.equal(checkout.with?.["sparse-checkout-cone-mode"], false);
+    assert.equal(checkout.with?.["sparse-checkout"], "/*\n!/apps/web/\n");
+    assert.ok(
+      job.steps.indexOf(checkout) <
+        job.steps.findIndex((step) => step.run === "pnpm install:backend"),
+    );
     const restore = job.steps.find((step) => step.id === "host-turbo");
     assert.equal(restore.uses, `actions/cache/restore@${cacheSha}`);
     assert.equal(restore.with.path, ".turbo/cache");
@@ -1234,6 +1687,29 @@ test("CI caches preserve quality gates, bounded writers and isolated image scope
   assert.ok(
     indexOf(live, "Validate selected fresh storage topology") <
       indexOf(live, "Provision live integration services"),
+  );
+  const sourceScan = quality.steps.find(
+    (step) =>
+      step.name === "Scan backend source for secrets and configuration defects",
+  );
+  assert.equal(
+    sourceScan.run,
+    "pnpm scan:source:backend --verify-vendor-runtime-users",
+  );
+  const vendorUserCheck = indexOf(
+    live,
+    "Verify storage and database daemon users",
+  );
+  assert.ok(
+    vendorUserCheck > indexOf(live, "Provision live integration services"),
+  );
+  assert.ok(
+    vendorUserCheck < indexOf(live, "Run live integration and e2e tests"),
+  );
+  assert.equal(live.steps[vendorUserCheck].if, undefined);
+  assert.equal(
+    live.steps[vendorUserCheck].run,
+    "node scripts/backend.mjs security vendor-runtime-users",
   );
   const storageRuntime = source(".github/seaweed-runtime.yml");
   assert.match(storageRuntime, /minio: !reset null/);
@@ -1493,6 +1969,124 @@ test("backend quality tasks derive filters from the inventory and exclude web", 
   );
 });
 
+test("backend install and e2e dispatch use the approved workspace scope", () => {
+  const calls = [];
+  const execute = (args) => {
+    calls.push(args);
+    return { status: 0 };
+  };
+  const filters = backendServices.map(
+    (service) => `--filter=${service.packageName}`,
+  );
+  runBackendInstall({ execute });
+  runBackendE2e({ execute, testArgs: ["--runInBand"] });
+  assert.deepEqual(calls, [
+    [
+      "--filter=./",
+      ...filters,
+      "--filter=./packages/*",
+      "--fail-if-no-match",
+      "install",
+      "--frozen-lockfile",
+    ],
+    [
+      "-r",
+      "--workspace-concurrency=1",
+      ...filters,
+      "--fail-if-no-match",
+      "--if-present",
+      "run",
+      "test:e2e",
+      "--runInBand",
+    ],
+  ]);
+
+  const failed = () => ({ status: 7 });
+  assert.throws(
+    () => runBackendInstall({ execute: failed }),
+    /backend_install_failed_exit_7/,
+  );
+  assert.throws(
+    () => runBackendE2e({ execute: failed }),
+    /backend_e2e_failed_exit_7/,
+  );
+});
+
+test("backend dist cleanup confines each registered command to its owner", async (t) => {
+  const root = mkdtempSync(path.join(tmpdir(), "nebula-backend-clean-"));
+  t.after(() => {
+    const actual = realpathSync(root);
+    assert.equal(path.dirname(actual), realpathSync(tmpdir()));
+    assert.ok(path.basename(actual).startsWith("nebula-backend-clean-"));
+    rmSync(actual, { recursive: true, force: true });
+  });
+
+  const owners = [
+    "apps/gateway",
+    "packages/api-client",
+    "packages/clients",
+    "packages/config",
+    "packages/grpc-auth",
+    "packages/protos",
+  ];
+  const outside = path.join(root, "other", "dist");
+  mkdirSync(outside, { recursive: true });
+  const protectedFile = path.join(outside, "keep");
+  writeFileSync(protectedFile, "protected");
+
+  for (const directory of owners) {
+    const manifest = JSON.parse(source(`${directory}/package.json`));
+    assert.equal(
+      manifest.scripts.clean,
+      "node ../../scripts/backend.mjs clean-dist",
+    );
+    const cwd = path.join(root, directory);
+    const dist = path.join(cwd, "dist");
+    mkdirSync(dist, { recursive: true });
+    writeFileSync(path.join(dist, "compiled.js"), "output");
+    const authored = path.join(cwd, "source.ts");
+    writeFileSync(authored, "source");
+
+    cleanBackendDist({ cwd, root });
+    assert.equal(existsSync(dist), false);
+    assert.equal(readFileSync(authored, "utf8"), "source");
+    cleanBackendDist({ cwd, root });
+  }
+
+  assert.throws(
+    () => cleanBackendDist({ cwd: path.dirname(outside), root }),
+    /backend_clean_dist_owner_outside_scope/,
+  );
+  await assert.rejects(
+    main(["clean-dist", "../../other/dist"]),
+    /backend_clean_dist_takes_no_path/,
+  );
+
+  const cwd = path.join(root, "packages", "protos");
+  const dist = path.join(cwd, "dist");
+  writeFileSync(dist, "unexpected file");
+  assert.throws(
+    () => cleanBackendDist({ cwd, root }),
+    /backend_clean_dist_unsafe_output/,
+  );
+  assert.equal(readFileSync(dist, "utf8"), "unexpected file");
+  fs.unlinkSync(dist);
+  const linkType = process.platform === "win32" ? "junction" : "dir";
+  symlinkSync(outside, dist, linkType);
+  assert.throws(
+    () => cleanBackendDist({ cwd, root }),
+    /backend_clean_dist_unsafe_output/,
+  );
+  assert.equal(readFileSync(protectedFile, "utf8"), "protected");
+  fs.unlinkSync(dist);
+
+  mkdirSync(dist);
+  symlinkSync(outside, path.join(dist, "nested-link"), linkType);
+  cleanBackendDist({ cwd, root });
+  assert.equal(existsSync(dist), false);
+  assert.equal(readFileSync(protectedFile, "utf8"), "protected");
+});
+
 test("runtime dependency inventory excludes optional CLI peers", () => {
   const workspaces = [
     {
@@ -1652,7 +2246,7 @@ test("dependency attribution retains observed Web paths and fails closed for mix
   }
 });
 
-test("dependency report blocks unresolved attribution and permits evidenced unshipped Web only", () => {
+test("dependency report blocks unresolved attribution in the scoped audit", () => {
   const temporary = mkdtempSync(path.join(tmpdir(), "nebula-audit-scope-"));
   try {
     for (const paths of [
@@ -1676,26 +2270,35 @@ test("dependency report blocks unresolved attribution and permits evidenced unsh
       const logs = [];
       const run = () =>
         generateBackendDependencyReport({
-          execute: (args) => ({
-            status: args[0] === "audit" ? 1 : 0,
-            stdout: JSON.stringify(args[0] === "audit" ? audit : []),
-          }),
+          auditDirectory: temporary,
+          env: {
+            NPM_CONFIG_LOCKFILE_DIR: repositoryRoot,
+            NPM_CONFIG_FETCH_RETRIES: "2",
+          },
+          execute(args, { cwd, env }) {
+            assert.deepEqual(args, ["audit", "--prod", "--json"]);
+            assert.equal(cwd, temporary);
+            assert.deepEqual(env, {
+              npm_config_lockfile_dir: temporary,
+              npm_config_fetch_retries: "0",
+            });
+            return { status: 1, stdout: JSON.stringify(audit) };
+          },
           services: [],
           outputDirectory: temporary,
           logger: { log: (message) => logs.push(message) },
         });
-      const webOnly = paths.length === 1 && paths[0] === "apps__web>unknown";
-      if (webOnly) run();
-      else
-        assert.throws(run, /backend_dependency_gate_failed_1_high_or_critical/);
+      assert.throws(run, /backend_dependency_gate_failed_1_high_or_critical/);
       const report = JSON.parse(
         readFileSync(path.join(temporary, "backend-dependencies.json"), "utf8"),
       );
       assert.equal(report.policy.blockUnresolved, true);
       assert.equal(report.summary.backendRuntime, 0);
       assert.equal(report.summary.backendTooling, 0);
-      assert.equal(report.summary.unresolved, webOnly ? 0 : 1);
-      assert.equal(logs.includes("[backend] dependency gate passed"), webOnly);
+      assert.equal(report.summary.deferredWeb, 0);
+      assert.equal(report.summary.unresolved, 1);
+      assert.deepEqual(report.findings[0].auditPaths, [...paths].sort());
+      assert.equal(logs.includes("[backend] dependency gate passed"), false);
     }
     const [missingEvidence] = classifyDependencyAdvisories(
       {
@@ -1729,9 +2332,9 @@ test("dependency report writes classifications and blocks runtime findings", () 
         id: 2,
         module_name: "next",
         severity: "high",
-        title: "web finding",
+        title: "unexpected importer finding",
         patched_versions: ">=16.1.0",
-        findings: [{ version: "16.0.7" }],
+        findings: [{ version: "16.0.7", paths: ["apps__web>next"] }],
       },
     },
   };
@@ -1743,31 +2346,32 @@ test("dependency report writes classifications and blocks runtime findings", () 
       },
     },
   ];
-  const webList = [
-    {
-      path: "web",
-      dependencies: { next: { path: "next", version: "16.0.7" } },
-    },
-  ];
-
   try {
     assert.throws(
       () =>
         generateBackendDependencyReport({
-          execute(args) {
+          auditDirectory: temporary,
+          execute(args, { cwd }) {
             if (args[0] === "audit") {
+              assert.equal(cwd, temporary);
               return { status: 1, stdout: JSON.stringify(audit) };
             }
-            if (args[0] === "--filter=./apps/web") {
-              return { status: 0, stdout: JSON.stringify(webList) };
-            }
+            assert.equal(cwd, undefined);
+            assert.deepEqual(args, [
+              `--filter=${backendServices[0].packageName}...`,
+              "list",
+              "--prod",
+              "--depth",
+              "Infinity",
+              "--json",
+            ]);
             return { status: 0, stdout: JSON.stringify(backendList) };
           },
           logger: { log() {} },
           outputDirectory: temporary,
           services: backendServices.slice(0, 1),
         }),
-      /backend_dependency_gate_failed_1_high_or_critical/,
+      /backend_dependency_gate_failed_2_high_or_critical/,
     );
     const report = JSON.parse(
       readFileSync(path.join(temporary, "backend-dependencies.json"), "utf8"),
@@ -1776,8 +2380,8 @@ test("dependency report writes classifications and blocks runtime findings", () 
       highCritical: 2,
       backendRuntime: 1,
       backendTooling: 0,
-      deferredWeb: 1,
-      unresolved: 0,
+      deferredWeb: 0,
+      unresolved: 1,
     });
     assert.deepEqual(report.policy.approvedAdvisories, []);
     assert.deepEqual(
@@ -1785,6 +2389,11 @@ test("dependency report writes classifications and blocks runtime findings", () 
         .backendPaths,
       ["service > protobufjs@7.5.4"],
     );
+    const unexpected = report.findings.find(
+      (finding) => finding.package === "next",
+    );
+    assert.deepEqual(unexpected.auditPaths, ["apps__web>next"]);
+    assert.deepEqual(unexpected.classifications, ["unresolved"]);
   } finally {
     rmSync(temporary, { recursive: true, force: true });
   }
@@ -1793,6 +2402,10 @@ test("dependency report writes classifications and blocks runtime findings", () 
 test("dependency report rejects failed or malformed audits before reporting success", () => {
   const temporary = mkdtempSync(path.join(tmpdir(), "nebula-audit-failure-"));
   try {
+    assert.throws(
+      () => generateBackendDependencyReport({ execute: assert.fail }),
+      /backend_dependency_audit_scope_required/,
+    );
     for (const audit of [
       { error: { code: "ECONNRESET" } },
       {},
@@ -1808,6 +2421,7 @@ test("dependency report rejects failed or malformed audits before reporting succ
       assert.throws(
         () =>
           generateBackendDependencyReport({
+            auditDirectory: temporary,
             execute(args) {
               assert.equal(
                 args[0],
@@ -1831,6 +2445,7 @@ test("dependency report rejects failed or malformed audits before reporting succ
       );
     }
     const report = generateBackendDependencyReport({
+      auditDirectory: temporary,
       execute: () => ({
         status: 0,
         stdout: JSON.stringify({
@@ -1916,6 +2531,198 @@ test("Trivy source scope excludes web, env, generated, and vendor inputs", () =>
   } finally {
     rmSync(temporary, { recursive: true, force: true });
   }
+});
+
+test("hosted source scan retains the exact vendor startup findings for live verification", (t) => {
+  const temporary = mkdtempSync(path.join(tmpdir(), "nebula-vendor-source-"));
+  t.after(() => rmSync(temporary, { recursive: true, force: true }));
+  const result = (Target) => ({
+    Target,
+    Class: "config",
+    Type: "dockerfile",
+    Misconfigurations: [{ ID: "DS-0002", Severity: "HIGH", Status: "FAIL" }],
+  });
+  const approved = [
+    result("docker/postgres/security.Dockerfile"),
+    result("docker/seaweedfs/security.Dockerfile"),
+  ];
+  const scan = (Results, status, verifyVendorUsersInLiveJob = true) =>
+    runBackendSourceScan({
+      outputDirectory: temporary,
+      verifyVendorUsersInLiveJob,
+      logger: { log() {} },
+      execute(command, args) {
+        assert.equal(command, "trivy");
+        assert.equal(
+          args[args.indexOf("--exit-code") + 1],
+          verifyVendorUsersInLiveJob ? "2" : "1",
+        );
+        writeFileSync(
+          args[args.indexOf("--output") + 1],
+          JSON.stringify({ SchemaVersion: 2, Results }),
+        );
+        return { status };
+      },
+    });
+  const readEvidence = () =>
+    JSON.parse(
+      readFileSync(path.join(temporary, "backend-source.json"), "utf8"),
+    );
+
+  scan(approved, 2);
+  assert.deepEqual(readEvidence().pendingVendorRuntimeUsers, [
+    { recipe: approved[0].Target, service: "postgres", uid: 999, gid: 999 },
+    { recipe: approved[1].Target, service: "seaweed", uid: 1000, gid: 1000 },
+  ]);
+  assert.deepEqual(
+    readEvidence().results.map(
+      ({ misconfigurations }) => misconfigurations[0].ID,
+    ),
+    ["DS-0002", "DS-0002"],
+  );
+
+  assert.throws(
+    () => scan(approved, 1, false),
+    /backend_source_scan_failed_exit_1/,
+  );
+  assert.throws(() => scan(approved, 1), /backend_source_scan_failed_exit_1/);
+  for (const rejected of [
+    [approved[0], result("docker/backend.Dockerfile")],
+    [approved[0], { ...approved[1], Class: "other" }],
+    [
+      ...approved,
+      { Target: "config.yml", Secrets: [{ RuleID: "test-secret" }] },
+    ],
+    [...approved, result("docker/backend.Dockerfile")],
+  ]) {
+    assert.throws(() => scan(rejected, 2), /backend_source_scan_failed_exit_2/);
+    assert.equal(readEvidence().pendingVendorRuntimeUsers, undefined);
+  }
+});
+
+test("vendor daemon proof binds PID 1 and entrypoints to the healthy running images", (t) => {
+  const temporary = mkdtempSync(path.join(tmpdir(), "nebula-vendor-users-"));
+  t.after(() => rmSync(temporary, { recursive: true, force: true }));
+  const postgresId = "a".repeat(64);
+  const seaweedId = "b".repeat(64);
+  const postgresImageId = `sha256:${"c".repeat(64)}`;
+  const seaweedStoreId =
+    "sha256:0f27a2ec053a9dc1b25342d1f754799e3d12d736f0a6c6daa847ba3dcc35a75c";
+  const seaweedManifest = JSON.parse(
+    source("docker/seaweedfs/vendor-image.json"),
+  );
+  assert.notEqual(seaweedManifest.imageConfigId, seaweedStoreId);
+  const verifiedReceipt = {
+    schemaVersion: 1,
+    imageTag: seaweedManifest.imageTag,
+    canonicalConfigId: seaweedManifest.imageConfigId,
+    archiveSha256: seaweedManifest.archiveSha256,
+    diffIds: seaweedManifest.diffIds,
+    platform: seaweedManifest.platform,
+    vendorRevision: seaweedManifest.vendorRevision,
+    workflowCommit: seaweedManifest.workflowCommit,
+    workflowRun: seaweedManifest.workflowRun,
+    loadedStoreId: seaweedStoreId,
+  };
+  const postgresEntrypoint =
+    "9c440299ae04a0a79d55b8bf03307036d890a40979d2fb698073c9050d4b20a5";
+  const seaweedEntrypoint =
+    "426b7be2ef4bbab486ee4964678f5d69cb0ffe92bbfce09af0935886254b9729";
+  const probe = (overrides = {}) => {
+    writeFileSync(
+      path.join(temporary, "seaweed-vendor.json"),
+      JSON.stringify({ ...verifiedReceipt, ...overrides.receipt }),
+    );
+    const responses = new Map([
+      ["compose ps -q postgres", postgresId],
+      ["compose ps -q seaweed", seaweedId],
+      [`image inspect --format {{.Id}} ${postgresImage}`, postgresImageId],
+      [
+        "image inspect --format {{.Id}} nebulanv-vendor-seaweedfs:4.51-gojose4.1.7",
+        overrides.seaweedImage ?? seaweedStoreId,
+      ],
+      [
+        `exec --user 999:999 ${postgresId} cat /proc/1/status`,
+        `Name:\tpostgres\nUid:\t999\t${overrides.effectiveUid ?? 999}\t999\t999\nGid:\t999\t999\t999\t999\n`,
+      ],
+      [
+        `exec --user 1000:1000 ${seaweedId} cat /proc/1/status`,
+        "Name:\tweed\nUid:\t1000\t1000\t1000\t1000\nGid:\t1000\t1000\t1000\t1000\n",
+      ],
+      [
+        `exec --user 999:999 ${postgresId} sha256sum /usr/local/bin/docker-entrypoint.sh`,
+        `${postgresEntrypoint}  /usr/local/bin/docker-entrypoint.sh`,
+      ],
+      [
+        `exec --user 1000:1000 ${seaweedId} sha256sum /entrypoint.sh`,
+        `${overrides.seaweedEntrypoint ?? seaweedEntrypoint}  /entrypoint.sh`,
+      ],
+      [
+        `inspect --type container --format {{.Id}}|{{.Image}}|{{.State.Running}}|{{.State.Health.Status}} ${postgresId}`,
+        `${postgresId}|${overrides.runningImage ?? postgresImageId}|true|healthy`,
+      ],
+      [
+        `inspect --type container --format {{.Id}}|{{.Image}}|{{.State.Running}}|{{.State.Health.Status}} ${seaweedId}`,
+        `${seaweedId}|${seaweedStoreId}|true|${overrides.seaweedHealth ?? "healthy"}`,
+      ],
+    ]);
+    return verifyVendorRuntimeUsers({
+      outputDirectory: temporary,
+      platform: "linux",
+      logger: { log() {} },
+      execute(command, args, options) {
+        const key = args.join(" ");
+        assert.equal(command, "docker");
+        assert.equal(options.emitCaptured, false);
+        assert(responses.has(key), key);
+        return { status: 0, stdout: responses.get(key) };
+      },
+    });
+  };
+
+  const evidence = probe();
+  assert.deepEqual(
+    evidence.services.map(({ pid1 }) => pid1),
+    [
+      { name: "postgres", uid: 999, gid: 999 },
+      { name: "weed", uid: 1000, gid: 1000 },
+    ],
+  );
+  assert.equal(evidence.services[1].imageId, seaweedStoreId);
+  assert.deepEqual(
+    JSON.parse(
+      readFileSync(path.join(temporary, "backend-vendor-users.json"), "utf8"),
+    ),
+    evidence,
+  );
+  assert.throws(
+    () => probe({ effectiveUid: 0 }),
+    /vendor_postgres_process_identity_invalid/,
+  );
+  assert.throws(
+    () => probe({ runningImage: seaweedStoreId }),
+    /vendor_postgres_running_image_invalid/,
+  );
+  assert.throws(
+    () => probe({ seaweedImage: seaweedManifest.imageConfigId }),
+    /vendor_seaweed_image_invalid/,
+  );
+  assert.throws(
+    () => probe({ receipt: { canonicalConfigId: postgresImageId } }),
+    /vendor_seaweed_supply_receipt_invalid/,
+  );
+  assert.throws(
+    () => probe({ receipt: { diffIds: [] } }),
+    /vendor_seaweed_supply_receipt_invalid/,
+  );
+  assert.throws(
+    () => probe({ seaweedEntrypoint: postgresEntrypoint }),
+    /vendor_seaweed_entrypoint_changed/,
+  );
+  assert.throws(
+    () => probe({ seaweedHealth: "starting" }),
+    /vendor_seaweed_running_image_invalid/,
+  );
 });
 
 test("retained Trivy evidence strips raw secret and image metadata", () => {

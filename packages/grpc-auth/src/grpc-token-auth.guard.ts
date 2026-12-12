@@ -49,7 +49,7 @@ import {
   OnModuleInit,
 } from "@nestjs/common";
 import { Reflector } from "@nestjs/core";
-import { ClientGrpc, RpcException } from "@nestjs/microservices";
+import { type ClientGrpc, RpcException } from "@nestjs/microservices";
 import { firstValueFrom, Observable } from "rxjs";
 import type { Metadata } from "@grpc/grpc-js";
 import { status } from "@grpc/grpc-js";
@@ -293,19 +293,19 @@ export class GrpcTokenAuthGuard implements CanActivate, OnModuleInit {
       const contextCarrier = ctx as ExecutionContext & ContextCarrier;
       return Boolean(
         meta?.requestContext ??
-          meta?.resolutionContext ??
-          call?.requestContext ??
-          call?.resolutionContext ??
-          contextCarrier.resolutionContext ??
-          contextCarrier.requestContext,
+        meta?.resolutionContext ??
+        call?.requestContext ??
+        call?.resolutionContext ??
+        contextCarrier.resolutionContext ??
+        contextCarrier.requestContext,
       );
     }
 
     return Boolean(
       ctx.switchToHttp().getRequest<HttpRequestWithContext | undefined>()
         ?.requestContext ??
-        ctx.switchToHttp().getRequest<HttpRequestWithContext | undefined>()
-          ?.resolutionContext,
+      ctx.switchToHttp().getRequest<HttpRequestWithContext | undefined>()
+        ?.resolutionContext,
     );
   }
 

@@ -2,32 +2,62 @@ import Redis from 'ioredis';
 import { AuthRedisService } from '../../src/auth/redis/auth-redis.service';
 
 describe('AuthRedisService', () => {
-  let redis: Redis;
+  let redis: Redis | undefined;
   let service: AuthRedisService;
+  let ready = false;
 
   const userId = `auth-redis-test-user-${Date.now()}`;
 
   beforeAll(async () => {
     const testRedisPassword = process.env.AUTH_REDIS_TEST_PASSWORD;
+    const expectedRunId = process.env.AUTH_REDIS_TEST_RUN_ID;
+    if (expectedRunId !== undefined && !/^[0-9a-f]{40}$/.test(expectedRunId)) {
+      throw new Error('Invalid owned Redis run ID');
+    }
 
     redis = new Redis({
       host: process.env.REDIS_HOST ?? '127.0.0.1',
       port: Number(process.env.REDIS_PORT ?? 6379),
       db: Number(process.env.AUTH_REDIS_TEST_DB ?? 15),
       ...(testRedisPassword ? { password: testRedisPassword } : {}),
+      ...(expectedRunId !== undefined
+        ? {
+            lazyConnect: true,
+            enableOfflineQueue: false,
+            maxRetriesPerRequest: 0,
+            retryStrategy: () => null,
+          }
+        : {}),
     });
 
+    if (expectedRunId !== undefined) {
+      await redis.connect();
+      const info = await redis.info('server');
+      const runId = /^run_id:([0-9a-f]{40})\r?$/m.exec(info)?.[1];
+      if (runId !== expectedRunId) {
+        throw new Error('Auth Redis test connection reached the wrong server');
+      }
+    }
     await redis.ping();
-
     service = new AuthRedisService(redis);
+    ready = true;
   });
 
   afterAll(async () => {
-    await redis.flushdb();
-    await redis.quit();
+    try {
+      if (redis && ready) {
+        await redis.flushdb();
+        await redis.quit();
+      }
+    } finally {
+      redis?.disconnect();
+    }
   });
 
   beforeEach(async () => {
+    if (!redis || !ready) {
+      throw new Error('Auth Redis test setup did not complete');
+    }
     await redis.flushdb();
   });
 
@@ -36,7 +66,7 @@ describe('AuthRedisService', () => {
 
     expect(version).toBe(1);
 
-    const stored = await redis.get(`auth:user:tokenVersion:${userId}`);
+    const stored = await redis?.get(`auth:user:tokenVersion:${userId}`);
     expect(stored).toBe('1');
   });
 

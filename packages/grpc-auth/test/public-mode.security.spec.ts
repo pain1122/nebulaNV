@@ -1,9 +1,14 @@
 import "reflect-metadata";
 import { UnauthorizedException, type ExecutionContext } from "@nestjs/common";
+import {
+  PARAMTYPES_METADATA,
+  SELF_DECLARED_DEPS_METADATA,
+} from "@nestjs/common/constants";
 import { Reflector } from "@nestjs/core";
 import { RpcException, type ClientGrpc } from "@nestjs/microservices";
 import { GrpcTokenAuthGuard } from "../src/grpc-token-auth.guard";
 import { OperationalHealth, Public } from "../src/public.decorator";
+import { AUTH_SERVICE } from "../src/tokens";
 
 type ContextKind = "http" | "rpc";
 type RoutePolicy = "private" | "public" | "health";
@@ -40,6 +45,20 @@ function guard(publicMode: "OPEN" | "GATEWAY_ONLY") {
 }
 
 describe("GrpcTokenAuthGuard fail-closed public mode", () => {
+  it("preserves explicit Auth injection and runtime Reflector metadata", () => {
+    const parameterTypes: unknown[] = Reflect.getMetadata(
+      PARAMTYPES_METADATA,
+      GrpcTokenAuthGuard,
+    ) as unknown[];
+    const injectedTokens: unknown[] = Reflect.getMetadata(
+      SELF_DECLARED_DEPS_METADATA,
+      GrpcTokenAuthGuard,
+    ) as unknown[];
+
+    expect(parameterTypes[1]).toBe(Reflector);
+    expect(injectedTokens).toEqual([{ index: 0, param: AUTH_SERVICE }]);
+  });
+
   it("allows only explicit operational HTTP health in production GATEWAY_ONLY", async () => {
     const instance = guard("GATEWAY_ONLY");
 

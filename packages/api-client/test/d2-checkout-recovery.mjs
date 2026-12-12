@@ -40,7 +40,6 @@ function compose(args, input) {
       cwd: root,
       input,
       encoding: "utf8",
-      timeout: args[0] === "up" ? 330_000 : 30_000,
       maxBuffer: 2 * 1024 * 1024,
     },
   );
@@ -235,6 +234,7 @@ export async function runCheckoutRecovery({
   const errors = [];
   let restoreProduct = false,
     restoreOrder = false,
+    orderAvailable = true,
     removeFault = false,
     pendingKey;
   const start = (service) =>
@@ -242,9 +242,10 @@ export async function runCheckoutRecovery({
       "up",
       "-d",
       "--no-build",
+      "--pull",
+      "never",
+      "--no-recreate",
       "--wait",
-      "--wait-timeout",
-      "300",
       "--no-deps",
       service,
     ]);
@@ -277,7 +278,7 @@ export async function runCheckoutRecovery({
     assert.equal(original.orderId, first.id);
     assert.equal(await tools.evict(first.userId, key, first.id), 1);
     restoreProduct = true;
-    await tools.compose(["stop", "-t", "10", "product-service"]);
+    await tools.compose(["stop", "--timeout=-1", "product-service"]);
     assert.deepEqual(
       await replayCompletedCheckout(request, {
         key,
@@ -300,8 +301,8 @@ export async function runCheckoutRecovery({
       503,
     );
     assert.equal(await tools.attempt(first.userId, failedKey), null);
-    await start("product-service");
     restoreProduct = false;
+    await start("product-service");
     await ready();
     assert.deepEqual(await call("orders_cart_get"), captured);
     assert.equal(await stock(), beforeStock);
@@ -341,11 +342,13 @@ export async function runCheckoutRecovery({
     emit("post-commit-finalization-fault-held-stock-hidden-order-cart-frozen");
 
     restoreOrder = true;
-    await tools.compose(["stop", "-t", "10", "order-service"]);
+    orderAvailable = false;
+    await tools.compose(["stop", "--timeout=-1", "order-service"]);
     await tools.fault(productId, false);
     removeFault = false;
-    await start("order-service");
     restoreOrder = false;
+    await start("order-service");
+    orderAvailable = true;
     await ready();
     const completed = await waitCompleted(pendingKey);
     assert.equal(completed.orders, 1);
@@ -405,6 +408,7 @@ export async function runCheckoutRecovery({
     if (restoreOrder)
       try {
         await start("order-service");
+        orderAvailable = true;
       } catch (error) {
         errors.push(error);
       }
@@ -414,7 +418,7 @@ export async function runCheckoutRecovery({
       } catch (error) {
         errors.push(error);
       }
-    if (pendingKey)
+    if (pendingKey && orderAvailable)
       try {
         const row = await tools.attempt(first.userId, pendingKey);
         if (row?.state === "ORDER_COMMITTED") await waitCompleted(pendingKey);

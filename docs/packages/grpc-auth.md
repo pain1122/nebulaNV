@@ -2,6 +2,11 @@
 
 `@nebula/grpc-auth` owns NebulaNV's shared gRPC service identity, JWT/role guard, verified context, and metadata primitives.
 
+Backend consumers supply the Nest runtime through the package's peers. The
+accepted Nest 11.2.12 cohort matched the `RpcException` constructor across
+ten consumers on the host and in the local images.
+[Dependency evidence](../current-focus.md#maintenance-d8)
+
 The canonical S2S protocol and operating rules are documented in [S2S Security Contract](../architecture/s2s-security-contract.md).
 
 The trusted user/service context rules are documented in [Actor Context Contract](../architecture/actor-context-contract.md).

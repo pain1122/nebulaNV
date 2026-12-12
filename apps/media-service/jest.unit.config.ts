@@ -10,7 +10,7 @@ const config: Config = {
     "^@/(.*)$": "<rootDir>/src/$1",
   },
   transform: {
-    "^.+\\.(t|j)s$": ["ts-jest", { tsconfig: "tsconfig.json" }],
+    "^.+\\.(t|j)s$": ["ts-jest", { tsconfig: "tsconfig.test.json" }],
   },
   setupFiles: ["dotenv/config", "<rootDir>/test/jest.env.ts"],
   clearMocks: true,
