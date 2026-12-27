@@ -58,7 +58,7 @@ export function grpcValidationException(
 }
 
 function asRpcErrorLike(err: unknown): RpcErrorLike {
-  return typeof err === "object" && err !== null ? (err as RpcErrorLike) : {};
+  return typeof err === "object" && err !== null ? err : {};
 }
 
 function isGrpcStatus(code: unknown): code is status {

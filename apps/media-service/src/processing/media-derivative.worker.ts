@@ -121,7 +121,7 @@ export class MediaDerivativeWorker
           ? error
           : new ProcessingError(
               error instanceof ConflictException ||
-              error instanceof NotFoundException
+                error instanceof NotFoundException
                 ? "derivative_source_unavailable"
                 : "derivative_dependency_failed",
               !(

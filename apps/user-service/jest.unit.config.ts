@@ -7,7 +7,7 @@ const config: Config = {
   testMatch: ['**/*.unit.spec.ts'],
   moduleFileExtensions: ['ts', 'js', 'json'],
   transform: {
-    '^.+\\.ts$': ['ts-jest', { tsconfig: 'tsconfig.json' }],
+    '^.+\\.ts$': ['ts-jest', { tsconfig: 'tsconfig.spec.json' }],
   },
   setupFiles: ['dotenv/config', '<rootDir>/test/jest.env.ts'],
   clearMocks: true,

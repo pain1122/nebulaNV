@@ -3,7 +3,8 @@
   "compilerOptions": {
     "declaration": false,
     "emitDeclarationOnly": false,
-    "types": ["jest", "node"]
+    "types": ["node", "jest"],
+    "composite": false
   },
   "include": ["src/**/*.ts", "test/**/*.ts", "index.ts"],
   "exclude": ["dist", "node_modules"]

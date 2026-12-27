@@ -1,4 +1,4 @@
-import type {Config} from "jest"
+import type { Config } from "jest";
 
 const config: Config = {
   preset: "ts-jest",
@@ -11,9 +11,9 @@ const config: Config = {
   },
   collectCoverageFrom: ["src/**/*.ts", "!src/main.ts", "!src/**/*.spec.ts"],
   watchPathIgnorePatterns: ["/dist/", "/node_modules/"],
-  transform: { '^.+\\.ts$': ['ts-jest', { tsconfig: 'tsconfig.json' }] },
-  globalSetup: '<rootDir>/test/setup/wait-for-services.ts',
-  setupFiles: ['dotenv/config', '<rootDir>/test/jest.env.ts'],
+  transform: { "^.+\\.ts$": ["ts-jest", { tsconfig: "tsconfig.test.json" }] },
+  globalSetup: "<rootDir>/test/setup/wait-for-services.ts",
+  setupFiles: ["dotenv/config", "<rootDir>/test/jest.env.ts"],
   clearMocks: true,
-}
-export default config
+};
+export default config;

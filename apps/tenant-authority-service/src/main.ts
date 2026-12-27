@@ -21,9 +21,8 @@ import {
 import { AppModule } from "./app.module";
 
 const SERVICE_NAME = "tenant-authority-service";
-export const TENANT_AUTHORITY_PROTO = require.resolve(
-  "@nebula/protos/tenant_authority.proto",
-);
+export const TENANT_AUTHORITY_PROTO =
+  require.resolve("@nebula/protos/tenant_authority.proto");
 const logger = new Logger(SERVICE_NAME);
 
 export async function bootstrap(): Promise<void> {

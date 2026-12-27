@@ -10,7 +10,7 @@ import {
   Req,
   UnauthorizedException,
 } from "@nestjs/common";
-import { Request } from "express";
+import type { Request } from "express";
 import { Roles } from "@nebula/grpc-auth";
 import { OrderService } from "./order.service";
 import {

@@ -15,8 +15,8 @@ For most backend tasks, read in this order:
 5. The relevant service note under [Service Notes](#service-notes)
 6. The relevant package note under [Package Notes](#package-notes) if touching shared packages
 7. [Testing And Health](architecture/testing-and-health.md) if changing behavior or verification
-8. [Local Dev And Docker Boot](architecture/local-dev-and-docker-boot.md) if running services or Docker
-9. [Docker Configs](docker-configs.md) if changing Compose, images, env, Dockerfiles, or release packaging
+8. [Local Setup](../Setup.md) and [Local Dev And Docker Boot](architecture/local-dev-and-docker-boot.md) for toolchain and runtime entrypoints
+9. [Docker Configs](docker-configs.md) for Compose, images, env, Dockerfiles and release packaging
 
 ## Architecture Notes
 
@@ -24,7 +24,7 @@ For most backend tasks, read in this order:
 - [Contracts And Boundaries](architecture/contracts-and-boundaries.md): DTO/proto/service/Prisma/mapper rules, naming, identity, cross-service clients.
 - [API And Proto Versioning](architecture/api-and-proto-versioning.md): additive-change rules, breaking-change triggers, deprecation, and compatibility verification.
 - [Gateway External API Standards](architecture/gateway-api-standards.md): executable route policies, envelopes/errors, query profiles, pagination, retry/idempotency, and contract-only OpenAPI ownership.
-- [S2S Security Contract](architecture/s2s-security-contract.md): implemented v2 envelope, pairwise keys, replay defense, rotation, and canonical service bootstrap.
+- [S2S Security Contract](architecture/s2s-security-contract.md) covers v2/v3 envelopes, pairwise keys, replay defense, rotation and service bootstrap.
 - [Actor Context Contract](architecture/actor-context-contract.md): implemented service/user identity provenance, forbidden raw-header fallbacks, and actor/target separation.
 - [Tenant, Package, Channel, And Kubernetes Platform](architecture/tenant-package-channel-platform.md): target tenant hierarchy, parent contracts, site/app ownership, modular Kubernetes features, licensing, isolation, and pre-admin prerequisites.
 - [ADR-0001: F4 Authority Owner](architecture/decisions/0001-f4-authority-owner.md): accepted ownership boundary for persistent tenant/site/application/membership authority, alternatives, costs, failure behavior, and rollback boundary.
@@ -57,6 +57,7 @@ For most backend tasks, read in this order:
 ## Service Notes
 
 - [Auth Service](services/auth-service.md)
+- [Realm Auth Service](services/realm-auth-service.md)
 - [Tenant Authority Service](services/tenant-authority-service.md)
 - [Gateway Service](services/gateway.md)
 - [User Service](services/user-service.md)
@@ -66,12 +67,13 @@ For most backend tasks, read in this order:
 - [Product Service](services/product-service.md)
 - [Blog Service](services/blog-service.md)
 - [Order Service](services/order-service.md)
-- [Web App](services/web.md)
 
 ## Reports
 
 - [November 4 continuation and device handoff](current-focus.md#november-4-device-handoff)
-- [Dependency Maintenance Execution](reports/2026-10-31-dependency-maintenance-execution.md): current D4/D7 installed/candidate/image evidence and next Media proofs.
+- [D8 Local Packaging Closeout](reports/2026-10-31-dependency-maintenance-execution.md#november28-d8-local-closeout-and-release-handoff) records the accepted local images, production audit and open B0 proofs.
+- [Dependency Maintenance Execution](reports/2026-10-31-dependency-maintenance-execution.md) retains the dated compatibility, operator and security evidence.
+- [Legacy Web notes](services/web.md) retain historical context for the excluded workspace.
 - [Media and SeaweedFS Transition](reports/2026-10-28-seaweedfs-transition.md): accepted cutover, supply and recovery evidence.
 - [D2 Accepted Exit](reports/2026-10-28-d2-exit-proof.md): completed Cart/Checkout/Order demo scope.
 - [Build Cleanup](ASAP-BUILD-CLEANUP.md): accepted build/watch work and retained boundaries.

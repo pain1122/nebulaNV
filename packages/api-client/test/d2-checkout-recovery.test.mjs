@@ -18,6 +18,7 @@ function harness({
   productRestoreFailure = false,
   partialFault = false,
   partialOrderStop = false,
+  orderRestoreFailure = false,
   wrongReadStatus = false,
   duplicateStock = false,
   completionDelayMs = 0,
@@ -110,6 +111,7 @@ function harness({
           )
             throw new Error("order_partial_stop");
           if (args[0] === "up" && args.at(-1) === "order-service") {
+            if (orderRestoreFailure) throw new Error("order_restore_failed");
             restarted = true;
             completed = completionDelayMs === 0;
           }
@@ -151,12 +153,32 @@ test("recovery orchestration checks cache loss, outage and committed restart wit
   await runCheckoutRecovery(h.input);
   assert.equal(h.logs.length, 4);
   assert.deepEqual(
-    h.calls.filter(Array.isArray).map((a) => [a[0], a.at(-1)]),
+    h.calls.filter(Array.isArray),
     [
-      ["stop", "product-service"],
-      ["up", "product-service"],
-      ["stop", "order-service"],
-      ["up", "order-service"],
+      ["stop", "--timeout=-1", "product-service"],
+      [
+        "up",
+        "-d",
+        "--no-build",
+        "--pull",
+        "never",
+        "--no-recreate",
+        "--wait",
+        "--no-deps",
+        "product-service",
+      ],
+      ["stop", "--timeout=-1", "order-service"],
+      [
+        "up",
+        "-d",
+        "--no-build",
+        "--pull",
+        "never",
+        "--no-recreate",
+        "--wait",
+        "--no-deps",
+        "order-service",
+      ],
     ],
   );
   assert.ok(
@@ -181,6 +203,38 @@ test("a partially failed Product stop still restores Product and retains both fa
       (a) =>
         Array.isArray(a) && a[0] === "up" && a.at(-1) === "product-service",
     ),
+  );
+});
+test("a failed Product restore is attempted once", async () => {
+  const h = harness({ productRestoreFailure: true });
+  await assert.rejects(runCheckoutRecovery(h.input), (error) => {
+    assert.deepEqual(
+      error.errors.map((e) => e.message),
+      ["product_restore_failed"],
+    );
+    return true;
+  });
+  assert.equal(
+    h.calls.filter((call) => Array.isArray(call) && call[0] === "up").length,
+    1,
+  );
+});
+test("a failed Order restore is attempted once and does not wait for its worker", async () => {
+  const h = harness({ orderRestoreFailure: true });
+  h.input.tools.wait = async () => assert.fail("Order is unavailable");
+  await assert.rejects(runCheckoutRecovery(h.input), (error) => {
+    assert.deepEqual(
+      error.errors.map((e) => e.message),
+      ["order_restore_failed"],
+    );
+    return true;
+  });
+  assert.equal(
+    h.calls.filter(
+      (call) =>
+        Array.isArray(call) && call[0] === "up" && call.at(-1) === "order-service",
+    ).length,
+    1,
   );
 });
 test("partial SQL fault installation is cleaned up", async () => {

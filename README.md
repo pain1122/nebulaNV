@@ -10,23 +10,26 @@
 **Experience:** Senior Software Engineer since 19  
 **Education:** Computer Science Diploma
 
-NebulaNV is a **modern polyglot e-commerce monorepo**, designed for modular scalability, cloud-native deployments, and future-ready 3D & AI integrations.  
-It evolves from a basic service-oriented architecture to a **multi-tenant, polyglot, AI-driven ecosystem** — powered by **NestJS, Go, Rust, and Python**.
+NebulaNV is an **e-commerce monorepo** with an eleven-service NestJS backend.
+Its product vision includes multi-tenancy, polyglot services, cloud deployment,
+and 3D and AI integrations. Follow the [adopted roadmap](TODO-ALTERNATIVE.md)
+for the order and acceptance gates of that work.
 
 ---
 
 ## 🚀 Core Highlights
 
-- 🧩 **Microservices Architecture:** Modular apps (user, auth, product, blog, order, settings, media)
-- 🧠 **State-Service:** Centralized cache, session, and sync layer (Go + Redis + NATS)
-- 💾 **Multi-Database:** PostgreSQL, MongoDB, Redis, ClickHouse
-- 🌐 **Web Applications:** Next.js + Tailwind for the public SEO website; Vite React SPA for the admin panel
-- 📱 **Mobile Apps:** React Native / Flutter (shared gRPC APIs)
-- 🎨 **Media System:** Uploads, resizing, watermarking, anti-theft protection
-- 🧠 **AI & Analytics:** Python-based recommendation and insights services
-- 🕶 **VR/3D Support:** React Three Fiber + Rust engine for immersive experiences
-- ☁️ **Cloud Infrastructure:** AWS (EKS, RDS, S3, MSK, ElastiCache), Kubernetes, Helm
-- 🔐 **Security First:** HMAC signing, JWT rotation, token versioning, zero-trust networking
+- 🧩 **Backend services** for identity, catalog, commerce, content, settings
+  and media, with external HTTP access through Gateway.
+- 💾 **Persistence** through PostgreSQL, Redis and an S3-compatible Media
+  storage boundary.
+- 🎨 **Media processing** for validated uploads, derivatives and watermarking.
+- 🔐 **Service and user identity** through signed internal calls, gateway JWT
+  validation and service-owned authorization.
+
+The roadmap retains planned state coordination, storefront and mobile clients,
+AI and analytics, 3D tooling and cloud infrastructure. Replacement admin
+architecture and component reuse await the separate F7/D3 plan.
 
 ---
 
@@ -36,7 +39,8 @@ NebulaNV's media layer is intentionally split between **file storage**, **securi
 
 ### Media-Service Is The Security Boundary
 
-`media-service` is the app-facing authority for media privacy and file access. The admin panel and public web app should talk to `media-service`, not directly to permanent storage credentials.
+`media-service` owns media privacy and file access. External clients use
+Gateway's Media routes and the short-lived URLs those routes return.
 
 `media-service` owns:
 
@@ -50,7 +54,11 @@ NebulaNV's media layer is intentionally split between **file storage**, **securi
 
 ### Object Storage Roles
 
-SeaweedFS now serves local Media through the existing S3-compatible boundary. The 302-object copy, scoped access, browser-style upload CORS, persistence, processing, cropped derivatives, metadata and restart recovery are accepted. MinIO is stopped with retained data for guarded rollback, not ordinary startup.
+The accepted local SeaweedFS transition used the existing S3-compatible
+boundary. It verified a 302-object copy, scoped access, upload CORS,
+persistence, processing, derivatives, metadata and restart recovery. The
+documented setup reserves the earlier MinIO data for guarded rollback. See the
+[transition report](docs/reports/2026-10-28-seaweedfs-transition.md).
 
 The unused Supabase CLI scaffold is retired. Media-service remains the privacy and metadata authority; storage holds bytes behind its existing S3-compatible boundary.
 
@@ -69,7 +77,7 @@ MEDIA_S3_PUBLIC_ENDPOINT=http://127.0.0.1:19000
 - `PROTECTED`: authenticated or owner-scoped assets; served through short-lived signed URLs.
 - `STRICT`: sensitive assets; prefer very short-lived URLs, backend-mediated access, and audit logging.
 
-### Polyglot Responsibilities
+### Planned Polyglot Responsibilities
 
 - **TypeScript/NestJS:** request-path APIs, auth, media policy, service contracts, admin/public app integration.
 - **Go:** state-service, Redis/NATS coordination, search/audit services, and production workers such as media-worker, showroom-asset-worker, and streaming-worker.
@@ -84,14 +92,11 @@ The guiding rule is: **storage holds bytes, media-service enforces access, worke
 
 | Layer                  | Technology                                                                                                                                                                                                      |
 | ---------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Backend**            | Node.js ![Node.js](https://img.shields.io/badge/Node.js-339933?style=flat-square), NestJS, TypeScript, Go, PostgreSQL ![PostgreSQL](https://img.shields.io/badge/PostgreSQL-336791?style=flat-square), gRPC     |
-| **Frontend**           | Next.js ![Next.js](https://img.shields.io/badge/Next.js-000000?style=flat-square), Tailwind CSS ![Tailwind](https://img.shields.io/badge/Tailwind-38B2AC?style=flat-square), React Query, NextAuth              |
-| **Mobile**             | React Native (Expo) / Flutter 3+, gRPC bridge, SQLite Offline Cache                                                                                                                                             |
-| **Infrastructure**     | Docker ![Docker](https://img.shields.io/badge/Docker-2496ED?style=flat-square), Kubernetes ![K8s](https://img.shields.io/badge/Kubernetes-326CE5?style=flat-square), AWS (EKS, S3, MSK, RDS, ElastiCache), Helm |
-| **Messaging & Events** | Kafka, NATS, Redis Streams                                                                                                                                                                                      |
-| **Auth & Security**    | JWT, S2S HMAC, OAuth2 (future), token versioning                                                                                                                                                                |
-| **Monitoring**         | OpenTelemetry, Prometheus, Grafana, AWS CloudWatch                                                                                                                                                              |
-| **Developer Tools**    | TurboRepo, ts-proto, Prisma, Jest, ESLint, Prettier                                                                                                                                                             |
+| **Backend**            | Node.js 24.22.2, NestJS, TypeScript, HTTP Gateway and internal gRPC |
+| **Persistence**        | PostgreSQL, Prisma, Redis and S3-compatible Media storage |
+| **Infrastructure**     | Docker Compose and BuildKit |
+| **Auth & Security**    | JWT, signed service-to-service calls and token versioning |
+| **Developer Tools**    | pnpm 10.17.1, Turbo, ts-proto, Jest, ESLint and Prettier |
 
 ---
 
@@ -104,10 +109,10 @@ The active execution checklist is [`docs/current-focus.md`](docs/current-focus.m
 | ------------------- | --------------- | ------------------------------------------------------------------------ |
 | Complete            | F0-F3           | Preserve media/security/quality foundations and the gateway              |
 | Paused after R5     | F4              | Preserve dormant authority/Realm Auth/V3 work; resume after F9           |
-| 1                   | D1              | Complete and harden the Product/catalog backend                          |
-| 2                   | D2              | Complete cart, idempotent demo checkout, and Order backend               |
+| Accepted            | D1              | Product and catalog scope recorded in the D1 exit proof                  |
+| Accepted            | D2              | Cart, idempotent demo checkout and Order scope recorded in the D2 proof   |
 | B0                  | Backend release | Prove ecommerce through gateway APIs without a frontend                  |
-| 3                   | F7, D3          | When supplied, integrate the Vite admin and prove operator workflows     |
+| 3                   | F7, D3          | Plan replacement admin integration and prove operator workflows          |
 | Non-gating after B0 | D4              | Build a storefront only from concrete client requirements                |
 | 5                   | M2              | Add CMS, composition, and content                                        |
 | 6                   | F5              | Add bounded media processing and delivery; file-manager work starts here |
@@ -128,25 +133,15 @@ cloud. General M6 infrastructure and commercial SaaS expansion remain deferred.
 
 The native toolchain target is Node `24.22.2` from `.node-version` with pnpm
 `10.17.1`; [Setup.md](Setup.md) shows the session-local Windows selection.
-D3 Windows runtime/native/tooling verification passes; the grouped D8 Linux image
-rollout remains pending. The source target does not update running containers.
+D8 accepted the eleven local Linux images and the backend production audit.
+B0 retains startup on those image IDs, clean-machine setup, recovery and
+current hosted CI. [Current focus](docs/current-focus.md#maintenance-d8)
 
-The accepted setup is the prepared local workspace; current-snapshot hosted CI
-and clean-machine B0 setup remain pending. Existing provisioned workspaces use
-images already loaded and the persistent local Seaweed selection:
-
-```powershell
-docker compose up -d --no-build
-pnpm backend:health
-```
-
-Follow [the boot guide](docs/architecture/local-dev-and-docker-boot.md) and
-[storage procedure](docker/seaweedfs/README.md) for actual prerequisites and
-recovery. A fresh clone does not contain private storage settings or the ignored
-Compose selection. B3 must verify that bootstrap before it becomes a release
-recipe; the bare base Compose file remains explicit MinIO rollback. Do not pair
-container startup with a native process on the same port. The adopted
-[current focus](docs/current-focus.md) supplies the scoped test/build sequence.
+Use the [boot guide](docs/architecture/local-dev-and-docker-boot.md) for the
+prepared local topology. A fresh clone needs the private Compose selection
+and scoped storage credentials. B3 verified Seaweed bootstrap in an isolated
+project with the accepted Seaweed and Media images.
+[Seaweed setup](docker/seaweedfs/README.md)
 
 ---
 
@@ -155,19 +150,24 @@ container startup with a native process on the same port. The adopted
 ```
 /apps
   ├── auth-service        # JWT, refresh, token versioning
+  ├── realm-auth-service  # Realm-scoped identity and readiness
+  ├── tenant-authority-service # Authority records and internal contracts
   ├── user-service        # Profiles, roles, CRUD
   ├── product-service     # Product, category, specs
   ├── order-service       # Cart, checkout, invoices
   ├── blog-service        # Posts, SEO, metadata
   ├── settings-service    # KV store, app config
   ├── taxonomy-service    # Manage grouping and labeling post types
-  ├── media-service       # Upload, watermark, CDN
-  └── web                 # Next.js (admin + public)
+  ├── media-service       # Upload, derivatives and scoped media access
+  ├── gateway             # External HTTP API and contract
+  └── web                 # Legacy workspace excluded from backend work
 
 /packages
   ├── protos              # .proto files + ts-proto outputs
   ├── config              # Env & schema validation
   ├── clients             # gRPC clients per service
+  ├── api-client          # External client generated from the Gateway contract
+  ├── migration-artifacts # Shared migration evidence helpers
   └── grpc-auth           # Cross service auth handling
 ```
 

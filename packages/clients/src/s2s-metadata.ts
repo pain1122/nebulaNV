@@ -17,9 +17,9 @@ export type GrpcRequestInput<T> = T extends Uint8Array
     ? GrpcRequestInput<TItem>[]
     : T extends object
       ? {
-          [TKey in keyof T as TKey extends "$type"
-            ? never
-            : TKey]: GrpcRequestInput<T[TKey]>;
+          [
+            TKey in keyof T as TKey extends "$type" ? never : TKey
+          ]: GrpcRequestInput<T[TKey]>;
         }
       : T;
 

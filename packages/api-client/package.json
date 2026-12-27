@@ -23,7 +23,7 @@
     "test:media-metadata-live": "pnpm run build && node ./test/media-processing-live.mjs --metadata",
     "test:media-derivatives-live": "pnpm run build && node ./test/media-processing-live.mjs --derivatives",
     "test:media-recovery-live": "pnpm run build && node ./test/media-processing-live.mjs --recovery",
-    "clean": "rimraf dist",
+    "clean": "node ../../scripts/backend.mjs clean-dist",
     "test:d2-cart-live": "pnpm run build && node ./test/d2-cart-live.mjs",
     "test:d2-checkout-live": "pnpm run build && node ./test/d2-checkout-live.mjs",
     "test:d2-checkout-recovery-live": "pnpm run build && node ./test/d2-checkout-live.mjs --recovery",
@@ -32,6 +32,6 @@
     "test:d2-cancellation-live": "pnpm run build && node ./test/d2-checkout-live.mjs --cancellation"
   },
   "devDependencies": {
-    "typescript": "5.9.2"
+    "typescript": "6.0.3"
   }
 }

@@ -21,6 +21,8 @@
 /deploy
 /.buildx-cache
 
+/apps/web
+
 # Documentation and tests are not backend image build inputs.
 /docs
 /my reports

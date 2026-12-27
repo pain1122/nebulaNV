@@ -407,7 +407,7 @@ export async function seedIdentityControlPlane(
             lifecycle: row.lifecycle,
             revision: row.revision.toString(),
             admitting: false,
-          } as Prisma.InputJsonValue,
+          },
         })),
       });
       await appendAuthorityAuditEvent(tx, signer, {

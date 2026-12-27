@@ -22,7 +22,7 @@ Each service owns its own data and business boundary. Other services must use HT
 | blog-service             | Blog posts, local blog-category relations, editorial content, and the blog taxonomy facade                                                                                                                                                                                                                     | Media bytes or global taxonomy source records                                                                                                                               |
 | order-service            | Cart, checkout, orders, immutable order-item snapshots, and order status flow                                                                                                                                                                                                                                  | Product catalog authority or auth/user records                                                                                                                              |
 | media-service            | Media metadata, access classes, signed URLs, object-key policy, and upload/read authorization                                                                                                                                                                                                                  | Product/blog ownership or storage-provider privacy decisions                                                                                                                |
-| web                      | UI/admin/storefront consumption through the gateway and approved issued media/storage URLs                                                                                                                                                                                                                     | Backend policy enforcement, internal service URLs, Prisma, or S2S credentials                                                                                               |
+| legacy Web | Excluded workspace. The replacement admin and later storefront use Gateway and approved issued media URLs. | Backend policy enforcement, internal service URLs, Prisma or S2S credentials. |
 
 ## Runtime Infrastructure
 
@@ -31,7 +31,7 @@ Each service owns its own data and business boundary. Other services must use HT
 | Postgres      | Service and future realm databases                                     | Each service uses its own DB target. F4 development may prove several isolated logical realm databases on one local process; production physical realm placement/HA belongs to a consulted F9 amendment.                                                        |
 | Redis         | Current Auth/session state, S2S replay claims, and gateway idempotency | Auth, `grpc-auth`, and gateway remain the logical owners. Customer session keys become realm/application scoped; Redis remains rotation/replay acceleration, not the sole durable realm credential/session generation, legacy bridge, or active-session ledger. |
 | MinIO         | Stopped legacy S3-compatible rollback storage                          | Retained data; excluded from selected image supply and ordinary startup.                                                                                                                                                                                        |
-| SeaweedFS     | Active local S3-compatible object storage                              | Scoped setup/recreation, 302-object cutover and native Media feature/recovery proofs pass.                                                                                                                                                                      |
+| SeaweedFS | Selected local S3-compatible storage | The recorded transition passed scoped setup, recreation, a 302-object cutover and native Media feature and recovery proofs. |
 | Cloud storage | Future deployment decision                                             | Provider selection belongs to F9; preserve the Media S3-compatible boundary.                                                                                                                                                                                    |
 
 ## Valid Communication Paths
@@ -82,7 +82,8 @@ Each service owns its own data and business boundary. Other services must use HT
 
 - Public admin filemanager assets use human-readable keys under `MEDIA_PUBLIC_FOLDER`.
 - Protected/strict assets use feature-owned flows and opaque storage keys.
-- Object storage holds bytes only; SeaweedFS is active; Media remains policy authority and retained MinIO stays stopped for guarded rollback.
+- Storage holds bytes. Media owns access policy. The prepared local profile
+  selects SeaweedFS and retains the earlier MinIO data for guarded rollback.
 - Media-service owns metadata, signed URLs, and access checks.
 
 ## Authority Foundation And Future Boundaries

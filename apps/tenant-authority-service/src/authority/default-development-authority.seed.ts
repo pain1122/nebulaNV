@@ -479,7 +479,7 @@ export async function seedDefaultDevelopmentAuthority(
             aggregateKind: row.aggregateKind,
             aggregateId: row.aggregateId,
             revision: row.revision.toString(),
-          } as Prisma.InputJsonValue,
+          },
         })),
       });
       await appendAuthorityAuditEvent(tx, signer, {

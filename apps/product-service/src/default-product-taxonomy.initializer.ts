@@ -7,7 +7,7 @@ import {
   OnModuleDestroy,
   OnModuleInit,
 } from "@nestjs/common";
-import { ClientGrpc } from "@nestjs/microservices";
+import type { ClientGrpc } from "@nestjs/microservices";
 import { firstValueFrom } from "rxjs";
 import { safeErrorName } from "@packages/config";
 import { TAXONOMY_SERVICE } from "./taxonomy-client.module";

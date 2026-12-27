@@ -28,6 +28,6 @@ export function toPrismaBlogPostStatus(
   fallback: BlogPostStatus,
 ): BlogPostStatus {
   return typeof value === "string" && BLOG_POST_STATUS_VALUES.has(value)
-    ? (value as BlogPostStatus)
+    ? value
     : fallback;
 }

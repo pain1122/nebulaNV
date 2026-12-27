@@ -50,12 +50,12 @@ describe("gateway application module", () => {
     process.env.GATEWAY_REDIS_URL = "redis://127.0.0.1:6379/0";
     process.env.MEDIA_RENDER_HTTP_URL = TEST_MEDIA_RENDER_HTTP_URL;
     Object.assign(process.env, TEST_GATEWAY_GRPC_TARGETS);
-    ({ AppModule, GATEWAY_HTTP_CONTROLLERS } = await import(
-      "../src/app.module"
-    ));
-    ({ bootstrap, assertGatewayStartupConfiguration } = await import(
-      "../src/main"
-    ));
+    ({ AppModule, GATEWAY_HTTP_CONTROLLERS } =
+      jest.requireActual<typeof import("../src/app.module")>(
+        "../src/app.module",
+      ));
+    ({ bootstrap, assertGatewayStartupConfiguration } =
+      jest.requireActual<typeof import("../src/main")>("../src/main"));
   });
 
   afterEach(async () => {
@@ -114,9 +114,9 @@ describe("gateway application module", () => {
       GatewayMediaRenderController,
       GatewayMediaAdminController,
     ]);
-    const { GATEWAY_GRPC_CLIENT_TARGETS } = await import(
-      "../src/downstream/gateway-grpc-clients.module"
-    );
+    const { GATEWAY_GRPC_CLIENT_TARGETS } = jest.requireActual<
+      typeof import("../src/downstream/gateway-grpc-clients.module")
+    >("../src/downstream/gateway-grpc-clients.module");
     expect(GATEWAY_GRPC_CLIENT_TARGETS).toHaveLength(8);
     expect(GATEWAY_GRPC_CLIENT_TARGETS.map((target) => target.envName)).toEqual(
       Object.keys(TEST_GATEWAY_GRPC_TARGETS),

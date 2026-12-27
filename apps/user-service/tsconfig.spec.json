@@ -1,24 +1,16 @@
 {
-    "extends": "./tsconfig.json",
-    "compilerOptions": {
-        "types": [
-            "jest",
-            "node"
-        ],
-        "module": "commonjs",
-        "moduleResolution": "node",
-        "esModuleInterop": true,
-        "baseUrl": "./",
-        "paths": {
-            "@/*": [
-                "src/*"
-            ]
-        },
-        "skipLibCheck": true
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "types": ["node", "jest"],
+    "module": "NodeNext",
+    "moduleResolution": "NodeNext",
+    "esModuleInterop": true,
+    "paths": {
+      "@/*": ["./src/*"]
     },
-    "include": [
-        "src/**/*.ts",
-        "test/**/*.ts",
-        "test/**/*.d.ts"
-    ]
+    "skipLibCheck": true,
+    "rootDir": "../.."
+  },
+  "include": ["src/**/*.ts", "test/**/*.ts", "test/**/*.d.ts"],
+  "exclude": ["node_modules", "dist"]
 }

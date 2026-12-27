@@ -91,7 +91,7 @@ describe('User ListUsers contract', () => {
     const error = await rpcError(
       controller.listUsers(userv1.ListUsersRequest.create(), new Metadata(), {
         user,
-      } as RpcContextWithContext),
+      }),
     );
     expect(error).toEqual({ code, message });
     expect(getAllUsers).not.toHaveBeenCalled();

@@ -2,6 +2,11 @@
 
 Last reviewed: 2026-10-24 (demo payment owner SQL passed; transports prepared, deployment pending).
 
+This owner's Prisma 7.10.1 host/native work is covered by
+[D7 acceptance](../current-focus.md#maintenance-d7). D8 verified the local
+image's packaged client and adapter. The preparation checkpoint below retains
+the earlier owner evidence. [D8 closeout](../current-focus.md#maintenance-d8)
+
 ## Prisma 7 maintenance preparation (November 4)
 
 Order source selects matching Prisma CLI/client/adapter-pg7.10.1 and pg8.23.1.

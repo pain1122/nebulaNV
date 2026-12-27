@@ -6,6 +6,11 @@
 
 It owns the `.proto` files that define service boundaries between backend services, plus generated TypeScript types used by NestJS gRPC controllers, clients, tests, and shared guards.
 
+The linked D6 cohort resolved protoc 36.2.0, ts-proto 2.23.9 and
+`@bufbuild/protobuf` 2.17.0. The owner build, generated-output comparison
+and wire checks passed. D10 owns the Windows generator launcher review.
+[D6 generator acceptance](../reports/2026-10-31-dependency-maintenance-execution.md#november25-d6-linked-protobuf-host-acceptance)
+
 This package is contract-level only. It should not contain business logic, auth policy, database logic, or service implementation code.
 
 ## Location
@@ -82,6 +87,10 @@ each source contract and `typeRegistry.ts` were produced, then removes the
 temporary output. Unrelated working-tree changes do not affect it. The normal
 package build separately generates the ignored output and compiles it, proving
 that the generated TypeScript remains usable.
+
+On Windows, generation uses the installed `protoc` package's declared Node
+entrypoint and the existing ts-proto plugin shim. The launcher check generated
+the same ten files in a path containing spaces. [D10 Windows launcher proof](../reports/2026-10-31-dependency-maintenance-execution.md#november30-d10-windows-protos-launcher)
 
 ## Public Exports
 

@@ -56,7 +56,7 @@ function createInput(
     actorRole: "admin",
     scope: "panel",
     ...overrides,
-  } as CreateMediaInput;
+  };
 }
 
 function readyS3Row(

@@ -1,15 +1,16 @@
 # SeaweedFS supply and setup
 
-November 4 status: SeaweedFS is active and M1-M7 are accepted. MinIO is stopped
-for retained rollback. Use the current root README/Setup and
-[device handoff](../../docs/current-focus.md#november-4-device-handoff) for startup
-and dependencies; fresh-machine bootstrap acceptance remains B3. The earlier M1-M5
-preparation notes below are historical cutover evidence, not fresh-device steps.
-The published archive and verification route are described later in this file.
+M1–M7 accepted the local Seaweed transition on the recorded inputs. The
+prepared Compose selection uses Seaweed, with earlier MinIO data reserved for
+rollback. The D8 images passed local packaging. B1/B4 own current startup and
+recovery. B3 verified fresh storage selection and bootstrap from templates
+on the accepted images. The earlier M1–M5 notes retain the cutover evidence.
+[Bootstrap proof](../../docs/reports/2026-10-31-b0-release-evidence.md#december-7-b3-clean-seaweed-bootstrap-acceptance)
+[Current focus](../../docs/current-focus.md) [Local setup](../../Setup.md)
 
 ## Historical isolated security candidate
 
-The active application stack still uses MinIO. The accepted S3 pilot uses the
+The application stack used MinIO during this checkpoint. The accepted S3 pilot used the
 official pinned 4.51 image in compose.proof.yml. security.Dockerfile prepares a
 separate linux/amd64 candidate fixing the compiled go-jose dependency to 4.1.7.
 It does not deploy or publish anything.
@@ -26,11 +27,13 @@ download errors. Go's signed checksum database and all version/hash guards remai
 enabled. GOPROXY is a build argument for network-specific routing; do not disable
 GOSUMDB or change module versions to work around access failures.
 
-## Current proof status
+<a id="current-proof-status"></a>
+
+## Isolated candidate proof record
 
 Static preparation passed: shell syntax, selected checksum/source/builder pins,
 module-diff negative controls and candidate-only YAML override. Docker engine
-readiness is restored. Native BuildKit checks pass without warnings, and actual
+readiness was restored. Native BuildKit checks passed without warnings, and actual
 Compose renders preserve the base proof settings except candidate image/pull
 policy. The first source build passed go-jose module tests and graph/checksum
 guards, then failed on blocked Google-proxy downloads of other unchanged modules.
@@ -41,10 +44,12 @@ two utility packages have no test files. The hosted candidate's scan and local
 S3/restart proof now pass; see the Media transition report for exact identities.
 On Nov 2 Salar reports all proof commands passed; agent inspection confirms
 session 0b263ed8a1e64a5246eefaed is complete and the healthy proof container uses
-the verified imported image. M1 is accepted. Active storage cutover remains M2-M6
-work; the application stack still uses MinIO. Preserve caches and proof evidence.
+the verified imported image. M1 was accepted at this checkpoint. The M2–M6
+cutover work followed, while the application stack still used MinIO here.
 
-## Operator sequence after preparation passes
+<a id="operator-sequence-after-preparation-passes"></a>
+
+## Historical operator sequence
 
 ### M2 alongside preparation
 
@@ -111,8 +116,8 @@ checks. It does not deploy the example or publish storage remotely. M2 preparati
 is accepted on Nov 2: run 06d5f1e9e064cf004ee93b8b passes preflights, signed upload,
 scoped access, recreation persistence and owned cleanup. Agent confirms the
 complete journal, healthy recreated container and unchanged accepted image.
-M4/M5 and final M6 Media acceptance remain separate gates; active Media still
-uses MinIO. Preserve the completed proof journal rather than rerunning witness.
+At this checkpoint M4/M5 and final M6 Media acceptance were still pending.
+Media used MinIO then. Preserve the completed proof journal.
 
 ### M3 runtime preparation
 

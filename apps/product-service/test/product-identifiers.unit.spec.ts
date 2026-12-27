@@ -100,6 +100,17 @@ const uniqueConflict = (field: "slug" | "sku") => ({
   meta: { target: [field] },
 });
 
+const adapterUniqueConflict = (
+  constraint: { index: string } | { fields: string[] },
+) => ({
+  code: "P2002",
+  meta: {
+    driverAdapterError: {
+      cause: { kind: "UniqueConstraintViolation", constraint },
+    },
+  },
+});
+
 describe("product identifier conflicts", () => {
   beforeAll(() => {
     process.env.SVC_NAME = "product-service";
@@ -124,75 +135,119 @@ describe("product identifier conflicts", () => {
     else process.env.S2S_OUTBOUND_KEYS = previousOutboundKeys;
   });
 
-  it("retries a generated slug collision with a deterministic suffix", async () => {
-    const create = jest
-      .fn()
-      .mockRejectedValueOnce(uniqueConflict("slug"))
-      .mockResolvedValueOnce(
-        product({ slug: "desk-chair-2", sku: "SKU-DESK-CHAIR-2" }),
-      );
+  it.each([
+    { source: "legacy target", error: uniqueConflict("slug") },
+    {
+      source: "PostgreSQL index",
+      error: adapterUniqueConflict({ index: "Product_slug_key" }),
+    },
+  ])(
+    "retries a generated slug collision with a deterministic suffix ($source)",
+    async ({ error }) => {
+      const create = jest
+        .fn()
+        .mockRejectedValueOnce(error)
+        .mockResolvedValueOnce(
+          product({ slug: "desk-chair-2", sku: "SKU-DESK-CHAIR-2" }),
+        );
 
-    await expect(
-      service(create).create({
+      await expect(
+        service(create).create({
+          title: "Desk Chair",
+          price: 100,
+          categoryId: CATEGORY_ID,
+        }),
+      ).resolves.toMatchObject({
+        data: { slug: "desk-chair-2", sku: "SKU-DESK-CHAIR-2" },
+      });
+
+      expect(create.mock.calls.map(([call]) => call.data)).toEqual([
+        expect.objectContaining({
+          slug: "desk-chair",
+          sku: "SKU-DESK-CHAIR",
+        }),
+        expect.objectContaining({
+          slug: "desk-chair-2",
+          sku: "SKU-DESK-CHAIR-2",
+        }),
+      ]);
+    },
+  );
+
+  it.each([
+    { source: "legacy target", error: uniqueConflict("sku") },
+    {
+      source: "PostgreSQL SKU reservation",
+      error: adapterUniqueConflict({ index: "CatalogSku_pkey" }),
+    },
+  ])(
+    "retries a generated SKU collision without changing the slug ($source)",
+    async ({ error }) => {
+      const create = jest
+        .fn()
+        .mockRejectedValueOnce(error)
+        .mockResolvedValueOnce(product({ sku: "SKU-DESK-CHAIR-2" }));
+
+      await service(create).create({
         title: "Desk Chair",
         price: 100,
         categoryId: CATEGORY_ID,
-      }),
-    ).resolves.toMatchObject({
-      data: { slug: "desk-chair-2", sku: "SKU-DESK-CHAIR-2" },
-    });
+      });
 
-    expect(create.mock.calls.map(([call]) => call.data)).toEqual([
-      expect.objectContaining({
-        slug: "desk-chair",
-        sku: "SKU-DESK-CHAIR",
-      }),
-      expect.objectContaining({
-        slug: "desk-chair-2",
-        sku: "SKU-DESK-CHAIR-2",
-      }),
-    ]);
-  });
-
-  it("retries a generated SKU collision without changing the slug", async () => {
-    const create = jest
-      .fn()
-      .mockRejectedValueOnce(uniqueConflict("sku"))
-      .mockResolvedValueOnce(product({ sku: "SKU-DESK-CHAIR-2" }));
-
-    await service(create).create({
-      title: "Desk Chair",
-      price: 100,
-      categoryId: CATEGORY_ID,
-    });
-
-    expect(create.mock.calls.map(([call]) => call.data)).toEqual([
-      expect.objectContaining({
-        slug: "desk-chair",
-        sku: "SKU-DESK-CHAIR",
-      }),
-      expect.objectContaining({
-        slug: "desk-chair",
-        sku: "SKU-DESK-CHAIR-2",
-      }),
-    ]);
-  });
+      expect(create.mock.calls.map(([call]) => call.data)).toEqual([
+        expect.objectContaining({
+          slug: "desk-chair",
+          sku: "SKU-DESK-CHAIR",
+        }),
+        expect.objectContaining({
+          slug: "desk-chair",
+          sku: "SKU-DESK-CHAIR-2",
+        }),
+      ]);
+    },
+  );
 
   it.each([
     {
-      field: "slug" as const,
+      source: "legacy slug target",
+      error: uniqueConflict("slug"),
       input: { slug: "reserved-slug" },
       message: "product_slug_conflict",
     },
     {
-      field: "sku" as const,
+      source: "legacy SKU target",
+      error: uniqueConflict("sku"),
       input: { sku: "RESERVED-SKU" },
       message: "product_sku_conflict",
     },
+    {
+      source: "PostgreSQL slug index",
+      error: adapterUniqueConflict({ index: "Product_slug_key" }),
+      input: { slug: "reserved-slug" },
+      message: "product_slug_conflict",
+    },
+    {
+      source: "PostgreSQL SKU index",
+      error: adapterUniqueConflict({ index: "Product_sku_key" }),
+      input: { sku: "RESERVED-SKU" },
+      message: "product_sku_conflict",
+    },
+    {
+      source: "PostgreSQL SKU reservation",
+      error: adapterUniqueConflict({ index: "CatalogSku_pkey" }),
+      input: { sku: "RESERVED-SKU" },
+      message: "product_sku_conflict",
+    },
+    {
+      source: "PostgreSQL slug field",
+      error: adapterUniqueConflict({ fields: ["slug"] }),
+      input: { slug: "reserved-slug" },
+      message: "product_slug_conflict",
+    },
   ])(
-    "returns a stable conflict for an explicit duplicate $field",
-    async ({ field, input, message }) => {
-      const create = jest.fn().mockRejectedValue(uniqueConflict(field));
+    "returns a stable conflict for an explicit duplicate ($source)",
+    async ({ error, input, message }) => {
+      const create = jest.fn().mockRejectedValue(error);
 
       await expect(
         service(create).create({
@@ -205,6 +260,23 @@ describe("product identifier conflicts", () => {
       expect(create).toHaveBeenCalledTimes(1);
     },
   );
+
+  it("retains the generic conflict for an unknown PostgreSQL index", async () => {
+    const create = jest
+      .fn()
+      .mockRejectedValue(
+        adapterUniqueConflict({ index: "Unrelated_Product_slug_key" }),
+      );
+
+    await expect(
+      service(create).create({
+        title: "Desk Chair",
+        price: 100,
+        categoryId: CATEGORY_ID,
+      }),
+    ).rejects.toEqual(new ConflictException("product_unique_conflict"));
+    expect(create).toHaveBeenCalledTimes(1);
+  });
 
   it("normalizes patched slugs and trims patched SKUs", async () => {
     const update = jest
@@ -230,15 +302,24 @@ describe("product identifier conflicts", () => {
     );
   });
 
-  it("maps a duplicate identifier on update to the same conflict contract", async () => {
-    const update = jest.fn().mockRejectedValue(uniqueConflict("slug"));
+  it.each([
+    { source: "legacy target", error: uniqueConflict("slug") },
+    {
+      source: "PostgreSQL index",
+      error: adapterUniqueConflict({ index: "Product_slug_key" }),
+    },
+  ])(
+    "maps a duplicate identifier on update to the same conflict contract ($source)",
+    async ({ error }) => {
+      const update = jest.fn().mockRejectedValue(error);
 
-    await expect(
-      service(jest.fn(), update).update(
-        "product-1",
-        { slug: "reserved-slug" },
-        1,
-      ),
-    ).rejects.toEqual(new ConflictException("product_slug_conflict"));
-  });
+      await expect(
+        service(jest.fn(), update).update(
+          "product-1",
+          { slug: "reserved-slug" },
+          1,
+        ),
+      ).rejects.toEqual(new ConflictException("product_slug_conflict"));
+    },
+  );
 });

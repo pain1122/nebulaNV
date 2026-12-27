@@ -6,7 +6,7 @@ import {
   Logger,
   OnModuleInit,
 } from "@nestjs/common";
-import { ClientGrpc } from "@nestjs/microservices";
+import type { ClientGrpc } from "@nestjs/microservices";
 import { firstValueFrom } from "rxjs";
 import { TAXONOMY_SERVICE } from "./taxonomy-client.module";
 import { SETTINGS_SERVICE } from "./settings-client.module";

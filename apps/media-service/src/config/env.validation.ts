@@ -7,6 +7,7 @@ import {
   jwtAccessVerificationEnvSchema,
   runtimeEnvSchema,
   serviceBindEnvSchema,
+  CLAMAV_UPDATE_MODES,
 } from "@packages/config";
 
 const folderRoot = Joi.string()
@@ -149,6 +150,14 @@ export const envSchema = Joi.object({
     .min(100)
     .max(300_000)
     .default(10_000),
+  // Desired maintenance policy only; vendor updater ownership is verified separately.
+  CLAMAV_UPDATE_MODE: Joi.string()
+    .valid(...CLAMAV_UPDATE_MODES)
+    .when("NODE_ENV", {
+      is: "production",
+      then: Joi.string().required(),
+      otherwise: Joi.string().default("automatic"),
+    }),
   MEDIA_SCANNER_HOST: Joi.string().hostname().default("127.0.0.1"),
   MEDIA_SCANNER_PORT: Joi.number().port().default(3310),
   MEDIA_SCANNER_TIMEOUT_MS: Joi.number()

@@ -8,7 +8,7 @@ import {
   HttpException,
 } from "@nestjs/common";
 import { PrismaService } from "../prisma.service";
-import { ClientGrpc } from "@nestjs/microservices";
+import type { ClientGrpc } from "@nestjs/microservices";
 import { firstValueFrom } from "rxjs";
 import {
   Prisma,
@@ -174,26 +174,36 @@ const identifierCandidate = (base: string, attempt: number): string =>
 function uniqueConflictFields(e: unknown): string[] {
   if (!isRecord(e) || e.code !== "P2002") return [];
   const meta = isRecord(e.meta) ? e.meta : undefined;
-  const target = meta?.target;
+  const adapterError = isRecord(meta?.driverAdapterError)
+    ? meta.driverAdapterError
+    : undefined;
+  const cause = isRecord(adapterError?.cause) ? adapterError.cause : undefined;
+  const constraint =
+    cause?.kind === "UniqueConstraintViolation" && isRecord(cause.constraint)
+      ? cause.constraint
+      : undefined;
+  const target = meta?.target ?? constraint?.fields;
   const fields = Array.isArray(target)
-    ? target.filter((item): item is string => typeof item === "string")
+    ? target
+        .filter((item): item is string => typeof item === "string")
+        .map((field) => field.replace(/^"([^"]+)"$/, "$1"))
     : typeof target === "string"
       ? target.split(",").map((field) => field.trim())
       : [];
+  const matchesIndex = (name: string) =>
+    constraint?.index === name || fields.some((field) => field.includes(name));
+
+  if (matchesIndex("Product_slug_key")) {
+    fields.push("slug");
+  }
   if (
-    fields.some((field) =>
-      ["CatalogSku_pkey", "ProductVariant_sku_key", "Product_sku_key"].some(
-        (name) => field.includes(name),
-      ),
+    ["CatalogSku_pkey", "ProductVariant_sku_key", "Product_sku_key"].some(
+      matchesIndex,
     )
   ) {
     fields.push("sku");
   }
-  if (
-    fields.some((field) =>
-      field.includes("ProductVariant_productId_optionKey_key"),
-    )
-  ) {
+  if (matchesIndex("ProductVariant_productId_optionKey_key")) {
     fields.push("optionKey");
   }
   return fields;

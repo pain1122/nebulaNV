@@ -282,8 +282,7 @@ export async function readLegacySubjectEvidence(
     status: 'eligible',
     tokenVersion: positiveSafeInteger(values[1]),
     generationSource: values[2] as
-      | 'CURRENT_TOKEN_VERSION'
-      | 'EMPTY_LEGACY_STATE',
+      'CURRENT_TOKEN_VERSION' | 'EMPTY_LEGACY_STATE',
     disabled: values[3] === '1',
     sourceTimeMs,
     familyQuarantineCounts: {

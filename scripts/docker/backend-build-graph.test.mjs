@@ -3,6 +3,7 @@ import { Buffer } from "node:buffer";
 import { createHash, randomUUID } from "node:crypto";
 import { createRequire } from "node:module";
 import {
+  cpSync,
   existsSync,
   mkdirSync,
   mkdtempSync,
@@ -18,6 +19,7 @@ import path from "node:path";
 import process from "node:process";
 import { spawnSync } from "node:child_process";
 import test from "node:test";
+import { URL } from "node:url";
 import { stripVTControlCharacters } from "node:util";
 import {
   buildSelected,
@@ -41,6 +43,7 @@ import {
 } from "./benchmark-build-graph.mjs";
 
 const require = createRequire(import.meta.url);
+const yaml = createRequire(require.resolve("eslint/package.json"))("js-yaml");
 const turbo = path.join(
   path.dirname(require.resolve("turbo/package.json")),
   "bin",
@@ -127,6 +130,7 @@ function fixture(
     lockOnly = false,
     rootSharedDependencies = false,
     ignoreOutputs = true,
+    dedupeInjectedDeps = true,
   } = {},
 ) {
   const order = backendServices.find((s) => s.name === "order-service");
@@ -149,7 +153,12 @@ function fixture(
     "pnpm-workspace.yaml",
     "packages:\n  - apps/*\n  - packages/*\ninjectWorkspacePackages: true\nsyncInjectedDepsAfterScripts:\n  - build\n",
   );
-  write(root, ".npmrc", "inject-workspace-packages=true\n");
+  write(
+    root,
+    ".npmrc",
+    "inject-workspace-packages=true\n" +
+      (dedupeInjectedDeps ? "" : "dedupe-injected-deps=false\n"),
+  );
   if (ignoreOutputs) {
     write(
       root,
@@ -449,14 +458,28 @@ test("context probe checks every local COPY input without running build commands
   );
   assert.ok(actual.includes("scripts/docker/backend-build-graph.mjs"));
   assert.ok(actual.includes("pnpm-lock.yaml"));
+  assert.ok(
+    actual.every(
+      (input) => input !== "apps/web" && !input.startsWith("apps/web/"),
+    ),
+  );
+  assert.match(
+    readFileSync(path.join(repositoryRoot, ".dockerignore"), "utf8"),
+    /^\/apps\/web\r?$/m,
+  );
 });
 
 test("actual all-owner, batch and full-inventory pruning preserves frozen metadata and special runtime inputs", () =>
   temporary((root) => {
+    const context = path.join(root, "context");
+    prepareSnapshot(repositoryRoot, context);
     // Turbo also retains the root tooling's declared workspace dependencies.
     // Keep an exact source inventory without mistaking those for app build tasks.
     const rootManifest = JSON.parse(
       readFileSync(path.join(repositoryRoot, "package.json")),
+    );
+    const wanted = yaml.load(
+      readFileSync(path.join(repositoryRoot, "pnpm-lock.yaml"), "utf8"),
     );
     const allWorkspaces = new Map(
       selectedGraph(repositoryRoot, "all").workspaces.map((workspace) => [
@@ -487,7 +510,7 @@ test("actual all-owner, batch and full-inventory pruning preserves frozen metada
       "all",
     ].entries()) {
       const output = path.join(root, `prune-${index}`);
-      const graph = prepareGraph(repositoryRoot, selection, output, run);
+      const graph = prepareGraph(context, selection, output, run);
       const names = graph.services.map((service) => service.name);
       assert.deepEqual(
         readdirSync(path.join(output, "full", "apps")).sort(),
@@ -602,6 +625,28 @@ test("actual all-owner, batch and full-inventory pruning preserves frozen metada
       );
       assert.deepEqual(policy.pnpm, original.pnpm);
       assert.equal(policy.scripts, undefined);
+      const lock = readFileSync(path.join(output, "pnpm-lock.yaml"), "utf8");
+      const pruned = yaml.load(lock);
+      for (const partition of ["fetch", "json"]) {
+        assert.equal(
+          readFileSync(path.join(output, partition, "pnpm-lock.yaml"), "utf8"),
+          lock,
+        );
+      }
+      const retained = new Set(
+        Object.keys(pruned.snapshots).map((key) => key.split("(")[0]),
+      );
+      for (const key of retained) {
+        const original = wanted.packages[key];
+        const resolution = original?.resolution;
+        if (resolution?.type !== "directory") continue;
+        assert.deepEqual(pruned.packages[key], original, `${selection} ${key}`);
+        assert.deepEqual(
+          readdirSync(path.join(output, "fetch", resolution.directory)),
+          [],
+          key,
+        );
+      }
       run(
         "pnpm",
         [
@@ -613,7 +658,54 @@ test("actual all-owner, batch and full-inventory pruning preserves frozen metada
         ],
         { cwd: path.join(output, "json") },
       );
+      assert.deepEqual(
+        yaml.load(
+          readFileSync(path.join(output, "json", "pnpm-lock.yaml"), "utf8"),
+        ),
+        pruned,
+        `${selection} frozen metadata`,
+      );
     }
+  }));
+
+test("pinned frozen fetch and offline install share pruned injected workspace metadata", () =>
+  temporary((root) => {
+    const source = path.join(root, "source");
+    fixture(source, {
+      lockOnly: true,
+      rootSharedDependencies: true,
+      dedupeInjectedDeps: false,
+    });
+    const output = path.join(root, "pruned");
+    prepareGraph(source, "order-service", output, run);
+    const fetch = path.join(output, "fetch");
+    const metadata = path.join(output, "json");
+    const protosManifest = "packages/protos/package.json";
+    assert.deepEqual(readdirSync(path.join(fetch, "packages/protos")), []);
+    const options = [
+      "--offline",
+      "--frozen-lockfile",
+      "--ignore-scripts",
+      "--store-dir",
+      path.join(root, "store"),
+    ];
+    run("pnpm", ["fetch", ...options], { cwd: fetch });
+    cpSync(metadata, fetch, { recursive: true });
+    run("pnpm", ["install", ...options, "--child-concurrency=1"], {
+      cwd: fetch,
+    });
+    const installed = realpathSync(
+      path.join(fetch, "node_modules/@nebula/protos/package.json"),
+    );
+    assert.ok(
+      installed.startsWith(
+        path.join(fetch, "node_modules", ".pnpm") + path.sep,
+      ),
+    );
+    assert.deepEqual(
+      readFileSync(installed),
+      readFileSync(path.join(metadata, protosManifest)),
+    );
   }));
 
 test("union builds compile real shared producers once before both injected consumers", () =>
@@ -1009,6 +1101,74 @@ test("actual pinned pnpm/Turbo restores shared cache before a changed injected c
     ]);
   }));
 
+test("graph never accesses excluded application directories or manifests", () =>
+  temporary((root) => {
+    const order = backendServices.find((s) => s.name === "order-service");
+    write(root, "package.json", { nebula: { backendServices: [order] } });
+    write(root, `${order.directory}/package.json`, {
+      name: order.packageName,
+      dependencies: { "@fixture/shared": "workspace:*" },
+    });
+    write(root, "packages/shared/package.json", { name: "@fixture/shared" });
+    for (const name of ["web", "unlisted-application"])
+      write(root, `apps/${name}/package.json`, "not JSON; must never be read");
+    const result = spawnSync(
+      process.execPath,
+      [
+        "--input-type=module",
+        "-e",
+        `
+          import assert from "node:assert/strict";
+          import fs from "node:fs";
+          import { syncBuiltinESMExports } from "node:module";
+          import path from "node:path";
+          const root = process.argv[1];
+          const apps = path.join(root, "apps");
+          const attempts = [];
+          for (const method of ["existsSync", "lstatSync", "readdirSync", "readFileSync"]) {
+            const original = fs[method];
+            fs[method] = (file, ...args) => {
+              const target = typeof file === "string" ? path.resolve(file) : undefined;
+              if (target && (
+                (method === "readdirSync" && target === apps) ||
+                ["web", "unlisted-application"].some((name) =>
+                  target === path.join(apps, name) ||
+                  target.startsWith(path.join(apps, name) + path.sep)
+                )
+              )) {
+                attempts.push([method, path.relative(root, target)]);
+                throw new Error("excluded_application_access");
+              }
+              return original(file, ...args);
+            };
+          }
+          syncBuiltinESMExports();
+          assert.throws(() => fs.existsSync(path.join(apps, "web", "package.json")), /excluded_application_access/);
+          assert.throws(() => fs.readdirSync(path.join(apps, "unlisted-application")), /excluded_application_access/);
+          attempts.length = 0;
+          const { selectedGraph } = await import(${JSON.stringify(new URL("./backend-build-graph.mjs", import.meta.url).href)});
+          for (const selection of ["order-service", "all"]) {
+            const graph = selectedGraph(root, selection);
+            assert.deepEqual(graph.services.map((service) => service.name), ["order-service"]);
+            assert.deepEqual(graph.workspaces.map((workspace) => workspace.manifest.name), ["@fixture/shared", ${JSON.stringify(order.packageName)}]);
+          }
+          const file = path.join(root, ${JSON.stringify(order.directory)}, "package.json");
+          const manifest = JSON.parse(fs.readFileSync(file, "utf8"));
+          for (const name of ["@fixture/web", "@fixture/unlisted-application"]) {
+            manifest.dependencies = { [name]: "workspace:*" };
+            fs.writeFileSync(file, JSON.stringify(manifest));
+            assert.throws(() => selectedGraph(root, "order-service"), /build_graph_missing_workspace/);
+          }
+          assert.deepEqual(attempts, []);
+        `,
+        root,
+      ],
+      { encoding: "utf8", timeout: 10_000 },
+    );
+    assert.ifError(result.error);
+    assert.equal(result.status, 0, result.stdout + result.stderr);
+  }));
+
 test("graph fails closed on sibling implementation imports, cycles, unknown owners and unsafe slots", () =>
   temporary((root) => {
     fixture(root);
@@ -1033,6 +1193,11 @@ test("graph fails closed on sibling implementation imports, cycles, unknown owne
       name: "@nebula/product-service",
       version: "1.0.0",
     });
+    const inventory = JSON.parse(readFileSync(path.join(root, "package.json")));
+    inventory.nebula.backendServices.push(
+      backendServices.find((service) => service.name === "product-service"),
+    );
+    write(root, "package.json", inventory);
     assert.throws(
       () => selectedGraph(root, "order-service"),
       /sibling_application_dependency/,

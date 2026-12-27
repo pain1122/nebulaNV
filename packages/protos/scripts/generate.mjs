@@ -8,8 +8,9 @@ import {
   rmSync,
   statSync,
 } from "node:fs";
+import { createRequire } from "node:module";
 import { tmpdir } from "node:os";
-import { basename, extname, join, relative, resolve } from "node:path";
+import { basename, dirname, extname, join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const isWindows = process.platform === "win32";
@@ -17,8 +18,15 @@ const scriptsDirectory = fileURLToPath(new URL(".", import.meta.url));
 const protoDirectory = resolve(scriptsDirectory, "..");
 const generatedDirectory = join(protoDirectory, "generated");
 const binaryDirectory = join(protoDirectory, "node_modules", ".bin");
+const require = createRequire(import.meta.url);
+// Use the same Node entrypoint that the installed protoc.CMD dispatches.
+const protocManifest = isWindows
+  ? require.resolve("protoc/package.json")
+  : null;
+const protocCommand = protocManifest
+  ? resolve(dirname(protocManifest), require(protocManifest).bin.protoc)
+  : join(binaryDirectory, "protoc");
 const commandExtension = isWindows ? ".CMD" : "";
-const protocCommand = join(binaryDirectory, `protoc${commandExtension}`);
 const tsProtoPlugin = join(
   binaryDirectory,
   `protoc-gen-ts_proto${commandExtension}`,
@@ -69,26 +77,28 @@ function assertGeneratedInventory(outputDirectory, protoFiles) {
     ]
       .filter(Boolean)
       .join(" ");
-    throw new Error(`generated_inventory_mismatch${details ? ` ${details}` : ""}`);
+    throw new Error(
+      `generated_inventory_mismatch${details ? ` ${details}` : ""}`,
+    );
   }
 }
 
 function generate(outputDirectory, protoFiles) {
   mkdirSync(outputDirectory, { recursive: true });
+  const args = [
+    `--plugin=protoc-gen-ts_proto=${tsProtoPlugin}`,
+    `--ts_proto_out=${outputDirectory}`,
+    "--ts_proto_opt=esModuleInterop=true,outputServices=grpc-js,outputTypeRegistry=true,useOptionals=messages,env=node",
+    "-I",
+    protoDirectory,
+    ...protoFiles,
+  ];
   const result = spawnSync(
-    protocCommand,
-    [
-      `--plugin=protoc-gen-ts_proto=${tsProtoPlugin}`,
-      `--ts_proto_out=${outputDirectory}`,
-      "--ts_proto_opt=esModuleInterop=true,outputServices=grpc-js,outputTypeRegistry=true,useOptionals=messages,env=node",
-      "-I",
-      protoDirectory,
-      ...protoFiles,
-    ],
+    isWindows ? process.execPath : protocCommand,
+    isWindows ? [protocCommand, ...args] : args,
     {
       cwd: protoDirectory,
       stdio: "inherit",
-      shell: isWindows,
     },
   );
 

@@ -17,11 +17,11 @@ The deployable package is:
 > [Final receipt](../docs/reports/2026-10-27-build-cleanup-segment3-exit.md).
 > Server delivery/deployment remains manual; rebuild after relevant source changes.
 
-F3's generated-client and current-web compatibility gates are source/contract
-checks. Before promoting a rebuilt release candidate, also run the bounded
-`pnpm test:f3:live` flow against the provisioned development candidate and the
-normal live/e2e lane. The final image scan must examine the same rebuilt images
-that will be archived.
+The [D8 closeout](../docs/current-focus.md#maintenance-d8) verifies the local
+image IDs and production dependency audit dated November 28. B4 verifies the
+archive with the intended release configuration. B5 owns the current hosted
+lane. Run the prepared backend live proofs and scan the exact candidate images
+before archiving them. [B0 evidence checklist](../docs/current-focus.md#b---reconcile-backend-ecommerce-release-b0)
 
 ## 1. Build Images On A Machine With Internet
 
@@ -145,9 +145,9 @@ docker compose --env-file deploy\.env.production -f docker-compose.release.yml p
   exact origins, fixed tenant/site/channel mapping, enabled state, and profile.
   F4 replaces this static adapter with persistent authority rather than making
   client-supplied context trusted.
-- Runtime dependencies are inside the backend images because the shared
-  `prod-deps` stage runs a frozen, filtered `pnpm install --prod --offline`
-  before the compiled first-party artifacts are assembled into each image.
+- The shared `prod-deps` stage installs production dependencies with eleven
+  backend filters, `--ignore-scripts`, and `--frozen-lockfile`. Final
+  images combine that dependency layer with the compiled runtime artifacts.
 - Database data is stored in Docker volumes, not inside app images.
 - `AUTHORITY_DB_RUNTIME_PASSWORD` provisions the dedicated non-superuser
   `nebula_authority_runtime` login on the first Postgres volume initialization.

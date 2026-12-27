@@ -1,5 +1,10 @@
 # Media Service
 
+This owner's Prisma 7.10.1 host/native work is covered by
+[D7 acceptance](../current-focus.md#maintenance-d7). D8 verified the local
+image's packaged client and adapter. The preparation checkpoint below retains
+the earlier owner evidence. [D8 closeout](../current-focus.md#maintenance-d8)
+
 ## Prisma 7 maintenance preparation (November 4)
 
 Media source now selects matching CLI/client/adapter-pg7.10.1 and pg8.23.1.
@@ -24,6 +29,168 @@ Image/storage/scanner acceptance for the new application dependency cohort stays
 D8-owned; retain earlier accepted Media feature evidence for its tested images.
 
 Last reviewed: 2026-11-02 (SeaweedFS active; native feature/recovery and Product/Gateway regressions accepted)
+
+## ClamAV maintenance source checkpoint (November 10)
+
+**Current disposition: DEFERRED.** User permits existing daily28145, built
+October6, for demo purposes only. Stale definitions may miss threats discovered
+since that build; a clean scan is not proof of current malware coverage. This is
+not production approval, scanner freshness acceptance or acceptance of the offline
+proposal. Preserve the implementation/receipts below; candidate/update commands
+are reference material only and are not current execution instructions. Before
+production use, resolve actual freshness, loaded/disk agreement and security
+controls. No warning, deny rule or availability control is relaxed.
+
+Implemented source components below are not deployed scanner acceptance. The
+overall deployment-aware proposal remains unaccepted; D4 freshness stays open.
+Engine1.4.6, existing signature volume, vendor startup and cooldown are unchanged.
+
+`CLAMAV_UPDATE_MODE` accepts exactly `automatic` or `offline`. Development/test
+default to automatic; production Media validation requires an explicit value.
+Root/service/production examples select automatic. No geolocation, VPN inference
+or fallback switching exists. This validates desired policy only: offline writer
+exclusion and startup enforcement are blocked on exact-image/startup evidence.
+Do not set offline in a running deployment and assume FreshClam was disabled.
+
+Media `/health` and `/health/ready` preserve their existing readiness result and
+add `scannerMaintenance`. The existing processing worker's availability probes
+and scans populate an observed VERSION; health reads do not contact the scanner.
+An observation older than60 seconds has unknown availability. Structured
+`media_scanner_maintenance_observation` logs emit on state change or hourly while
+probes run. With processing disabled, observations may remain unknown; deployment
+monitoring must consume status/logs rather than infer availability from silence.
+
+`freshness.status` is current/stale/unknown based on loaded daily's reported UTC
+timestamp (the pinned image records Etc/UTC). At age>=7 days it is stale/degraded.
+Offline `targetAt` is the earlier of daily timestamp+6 days and a supplied valid
+last-maintenance timestamp+6 days; it never renews age on a copy/recheck. Automatic
+has no offline/manual due field. A VERSION timestamp is an observation, not an
+authenticated per-file scan timestamp. Integrity, disk/loaded agreement, updater
+ownership and acceptance remain explicitly unverified in this Media response.
+Actual native comparison/accepted-generation integration remains pending.
+
+Stale valid scans continue. Scanner scan/limit/error denials still prevent new
+approval. Approved delivery and its readiness stay available during staleness
+or scanner outage; real database/storage/schema/replay failures still fail.
+
+A dropped connection during a scan requeues the upload within its existing
+retry budget. The next job claim reads the same bound upload and sends the
+full file to ClamAV. Publication requires a clean verdict on that attempt.
+
+### GitHub Release delivery for an offline candidate
+
+`scripts/security/download-release-asset.mjs` accepts a GitHub Release asset
+API URL, expected byte count, SHA-256 and an existing private evidence root.
+It uses the authenticated GitHub CLI account to read the asset. Use the URL,
+size and digest from the reviewed release records.
+
+```powershell
+fnm exec --using=24.22.2 node scripts/security/download-release-asset.mjs $assetApiUrl $assetBytes $assetSha256 $evidenceRoot
+```
+
+One retry after a network interruption resumes from the staged byte count.
+The transfer has no command-wide deadline. HTTP denials, invalid range
+responses and integrity failures stop with the partial file and receipt.
+The complete `asset.bin` is available after the size and SHA-256 match. Its
+signed definition bundle still goes through the candidate verification below.
+
+### Candidate maintenance CLI (no activation)
+
+Owners: `scripts/security/clamav-maintenance.mjs` (validation),
+`clamav-maintenance-cli.mjs` (operator commands), `clamav-maintenance.test.mjs`
+(focused regression entrypoint, also imported by `scripts/backend.test.mjs`).
+Node24.22.2 is required. Tooling directly imports the pure policy TS file through
+Node's type stripping so pre-build CI needs no generated config package. Its
+typeless-module warning is informational (exit0); do not change the shared
+package's CommonJS runtime identity just to hide it.
+
+All CLI paths in request JSON should be absolute. Run from the repository root;
+use an existing private evidence root outside the active signature directory.
+Each call creates a unique subdirectory, preserves failure snapshots, and writes
+`receipt.json` plus its SHA256. Receipts explicitly say maintenanceAccepted=false
+and activated=false. Local receipt hashes detect corruption, not a malicious
+operator; retain them in the installation's controlled audit store. Private keys
+are neither bundled nor printed. Never transfer FreshClam state/cooldown files.
+
+```powershell
+# Substitute the reviewed action and absolute request/evidence paths.
+fnm exec --using=24.22.2 node scripts/security/clamav-maintenance-cli.mjs verify $requestPath $evidenceRoot
+$maintenanceExit = $LASTEXITCODE
+"maintenance_exit_code=$maintenanceExit"
+if ($maintenanceExit -ne 0) { throw 'STOP: preserve receipt and candidate; do not activate or retry blindly' }
+```
+
+This is a reference interface, not authorization to run native proofs now.
+`export`/`verify` are operator-owned: they invoke native tools. `status` and
+`transition-request` only inspect supplied local state. No command updates,
+downloads, contacts a CDN, reloads a daemon, rewrites accepted state or applies
+definitions. Command exit0 means the named candidate/observation action passed,
+never overall scanner freshness or production acceptance.
+
+| Action | Required request fields (besides `actor`) | Output / prerequisite |
+| --- | --- | --- |
+| `export` | `definitions`, `exporterId`, positive monotonic `sequence`, `acquisitionReceipt`, `privateKey`, `sigtool`, `clamscan` | Creates `bundle/{definitions,manifest.json,manifest.sig}` after snapshot, metadata checks and native controls. Connected workstation must already have completed official FreshClam with its own cooldown honored and updater stopped |
+| `verify` | `bundle`, `trust`, `baseline`, `installationId`, `updateMode`, `sigtool`, `clamscan` | Separately authenticates key/exporter, verifies envelope and replay against accepted installation baseline, copies to owned candidate, then native-validates. Returns VERIFIED_CANDIDATE_ONLY; no baseline advancement |
+| `status` | `baseline`, `installationId`, `updateMode`, `dailyBuiltAt`; optional `lastMaintenanceCompletedAt` | Age-only OBSERVATION_ONLY receipt; requires configured mode equal accepted baseline mode; no scanner/network probe |
+| `transition-request` | `baseline`, `expectedRevision`, `expectedMode`, `requestedMode`, `reason` | Compare-and-set intent plus baseline hash/actor/reason. TRANSITION_REQUEST_ONLY, applied=false; no configuration switch |
+
+Input contracts:
+
+- Definitions directory contains exactly one `main`, `daily`, `bytecode`, each
+  `.cvd` or `.cld`. Extra files, duplicate variants, symlink/junction directories,
+  symlink files and malformed headers are rejected. No archive extraction. Each
+  definition<=1GiB; total<=2GiB; headers inspected as metadata only.
+- Acquisition receipt: `format="nebula-freshclam-acquisition-v1"`,
+  `engine="1.4.6"`, matching `exporterId`, UTC ISO `completedAt`, `exitCode=0`,
+  `officialFreshClam=true`, `cooldownSkipped=false`, `updaterStopped=true`.
+  This is an authenticated exporter's operator attestation, not proof of CDN
+  access. Inspect acquisition logs; FreshClam exit0 alone can mean cooldown skip.
+- Bundle manifest is sorted-key canonical JSON (no trailing newline), signed
+  over those exact bytes using Ed25519; detached `manifest.sig` is64 binary bytes.
+  It binds bundle UUID, exporter/sequence, engine, acquisition receipt SHA256,
+  UTC acquisition/export times and all filenames/versions/signature counts/
+  functionality levels/header UTC epochs/sizes/SHA256. Copy exact bundle bytes;
+  do not reformat the manifest or rename CLD as CVD.
+- Separate trust JSON: `format="nebula-clamav-trust-v1"`, `installationId`,
+  `exporterId`, absolute `publicKey` PEM path, `keySha256` (SHA256 of Ed25519 DER
+  SPKI). Provision key+fingerprint independently through an approved channel.
+  Never learn a trust root from the transferred bundle; trust, public key and
+  baseline must reside outside it. Export receipt's fingerprint is a comparison
+  aid, not an independent trust source. Key rotation requires review, not auto-pin.
+- Protected accepted baseline: `format="nebula-clamav-baseline-v1"`,
+  `installationId`, `mode`, positive `revision`, `exporterId`, `exporterSequence`,
+  `lastExportedAt` (UTC ISO or null for a reviewed initial baseline),
+  `versions={main,daily,bytecode}`, `acceptedBundleIds=[UUID,...]`.
+  Populate from verified existing state; do not reset counters/versions to zero
+  to admit an older bundle. Counter, UUID and time replay, version downgrade,
+  future/unordered time, unknown metadata and daily age>=7 days reject a new
+  candidate. Both producer and consumer check freshness; export time cannot
+  reset header age. UTC timestamps use milliseconds and trailing Z; no clock
+  skew allowance. Invalid clocks/times fail closed.
+
+Candidate verification is allowed in either mode only when explicit `updateMode`
+matches the protected accepted baseline. It does not change that mode or impose
+manual scheduling on automatic deployments. This permits independent candidate
+proofs before offline startup/application has been accepted.
+
+`sigtool`/`clamscan` must be absolute paths to trusted installed1.4.6 tools.
+The operator CLI runs each native check directly with a 1 MiB output cap
+and no added deadline or automatic retry. A launcher error, signal,
+warning, unsupported result or mismatch stops with command evidence.
+For each CVD/CLD require native Verification OK and header metadata agreement;
+then an official-only complete-set clamscan must return benign0/OK and
+EICAR1/FOUND. The EICAR exit1 is expected inside the tool, not a failed CLI.
+Actual native execution with official CVD/CLD and negative sets is pending;
+synthetic header tests/injected native results prove orchestration only.
+See [1.4.6 sigtool verification](https://raw.githubusercontent.com/Cisco-Talos/clamav/clamav-1.4.6/sigtool/sigtool.c)
+and [format-specific CVD/CLD validation](https://raw.githubusercontent.com/Cisco-Talos/clamav/clamav-1.4.6/libclamav/cvd.c).
+
+Audited transitions remain deliberately unapplied. A future applier must compare
+the recorded baseline revision/hash again under an exclusive writer lock, drain
+processing, preserve signature volume/cooldown and monotonic high-water marks,
+prove complete-set crash recovery/rollback, then verify loaded daemon VERSION/
+PING, disk agreement, health and benign/EICAR before updating accepted state.
+Candidate verification or transition intent cannot count as maintenance completion.
 
 ## Purpose
 
@@ -190,7 +357,12 @@ Target direction: use one reusable admin filemanager UI shell, but back it with 
 
 The UI may look consistent across lanes, but each lane has different backend listing, upload, read, and delete rules.
 
-Future UI reference: when the Vite admin panel is uploaded, design the media filemanager relative to that panel instead of starting from a blank UI. Salar likes the built-in Velzon panel filemanager template because it is clean, light, customizable, and practical. Treat Velzon's dashboard shell, folder/sidebar area, main file area, right preview/details panel, clean density, and old-school filemanager behavior as a visual/interaction reference; keep Nebula's own media-service APIs as the backend contract.
+For the future UI, design the media file manager around the approved admin
+architecture and available components. Salar likes the built-in Velzon panel
+file manager template for its clean, light, customizable layout. Its dashboard
+shell, folder sidebar, main file area, details panel and file manager behavior
+are visual and interaction references. Nebula's Media API remains the backend
+contract.
 
 | Lane        | Listing model                                           | Storage key model                            | Main use                                                   |
 | ----------- | ------------------------------------------------------- | -------------------------------------------- | ---------------------------------------------------------- |

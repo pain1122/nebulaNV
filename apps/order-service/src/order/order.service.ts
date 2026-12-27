@@ -19,7 +19,7 @@ import {
   ServiceUnavailableException,
   ConflictException,
 } from "@nestjs/common";
-import { ClientGrpc } from "@nestjs/microservices";
+import type { ClientGrpc } from "@nestjs/microservices";
 import { status as grpcStatus } from "@grpc/grpc-js";
 import { firstValueFrom, timeout, TimeoutError, type Observable } from "rxjs";
 import { randomUUID } from "node:crypto";

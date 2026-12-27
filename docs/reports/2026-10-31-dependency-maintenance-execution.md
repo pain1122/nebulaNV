@@ -1,5 +1,20 @@
 # Dependency maintenance execution
 
+Use [current focus](../current-focus.md) for current status and remaining work.
+This report holds dated decisions and evidence. Earlier execution
+instructions reflect their recorded inputs and scopes. Active backend scope is
+18 projects. Legacy Web is excluded and publication is held.
+[November21 reconciliation](#november21-d5-reconciliation---single-source-of-truth)
+[D5 host acceptance](#november23-d5-host-cohort-closure)
+
+Historical decision, November10: **ClamAV investigation DEFERRED**, not passed or
+accepted. User permits daily28145/October6 for demo use only; production freshness
+remains an explicit unresolved obligation. All prior scanner/update/offline
+handoffs below are historical and superseded, not immediate actions. No further
+CDN/update/import/startup implementation is planned now. Active work returns to
+existing maintenance D5 (compiler/test/lint), then the unchanged D6/D8-D12/B0
+sequence; D7 accepted and F4/cross-tenant functionality deferred.
+
 Started 2026-11-02 after local Media tasks M1-M7 passed. The filename follows the
 adopted current-focus pointer. B0 and current-snapshot hosted CI remain open.
 This report records decisions and execution; the Oct 28 assessment remains dated
@@ -4979,3 +4994,10150 @@ unavailable raw local files must never be treated as newly executed evidence.
 Next operator action remains the inspection-only D4 command above, followed by
 receipt review before any update. Git commit/push identifiers are reported after
 publication; this entry does not pre-claim a successful push.
+
+#### D4 first eligible update handoff - inspection-gGkXox
+
+Latest operator evidence is
+.ci-evidence/dependency-review/d4-scanner-freshness/inspection-gGkXox/inspection.json,
+observed2026-11-07T14:17:40.679Z. All11 recorded Docker read steps exit0.
+Status WAIT_COOLDOWN; updateExecuted=false; freshnessAccepted=false.
+
+| Observed property  | Actual operator result                                                                          |
+| ------------------ | ----------------------------------------------------------------------------------------------- |
+| Container          | 3b38e2a8991803faa985336ce2450a0c4fa1754f7f1f4044f85fbe33c506585c, running/healthy               |
+| Requested image    | clamav/clamav:1.4.6@sha256:8ad6197396974726c35d017e50aaaaf4b91745726a04faec8480c203edd98052     |
+| Signature volume   | nebulanv-main_media-scanner-data, unchanged                                                     |
+| Persisted cooldown | retry_after1794122028; November8 07:13:48UTC / 10:43:48Tehran; not expired at inspection        |
+| Persisted bytes    | SHA256842bf58db3386b730cef200ef6ad41fecf7126bdb8afeb09a3b6677f3c91c4e4, stable before/after     |
+| Existing updater   | One sleeping/live FreshClam process, PID31; PID is historical, not hardcoded for action         |
+| Disk signatures    | main.cvd, daily.cld, bytecode.cvd; sigtool daily28145, built October6 06:26UTC, Verification OK |
+| Loaded daemon      | ClamAV1.4.6/28145/October6; PONG; matches disk                                                  |
+| Freshness          | Not accepted; CDN route/update success not verified                                             |
+
+Supporting local files: processes.log, daily-info.log, scanner.log and
+scanner-log.stderr.log. Healthy scanner and stale signatures coexist; this is
+the confirmed open operational freshness gap, not an engine replacement need.
+This receipt supersedes the earlier historical-only state description. No
+fresh runtime result is inferred beyond its observation timestamp.
+
+Preparation impact/consumer review:
+
+| Owner                                  | Exact consumer/action                                                                                                               | Verification or unchanged reason                                                                                                    |
+| -------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
+| docs/current-focus.md D4 handoff       | This report, inspection-gGkXox/inspection.json                                                                                      | Reconcile real observation, eligibility/stop rules and next operator action                                                         |
+| Ignored d4-scanner-inspect.cjs         | Ignored d4-scanner-update.cjs before/after/final/failure reads                                                                      | Reuse collector unchanged; never turn its healthy/exit0 result into freshness acceptance                                            |
+| Ignored d4-scanner-update.cjs          | Ignored d4-scanner-update.test.cjs, operator commands below                                                                         | Bounded single-wakeup orchestration plus separate loaded/version/control checks; synthetic/mocked checks only                       |
+| docker-compose.yml media-scanner       | docker-compose.release.yml; apps/media-service/src/processing/clamav-scanner.ts; packages/api-client/test/media-processing-live.mjs | Inspected, unchanged: engine pin, volume, limits, private socket and fail-closed scan behavior; EICAR bytes follow existing fixture |
+| Application/contract/lock/DB/CI owners | Existing accepted D7, D8/B0 gates                                                                                                   | No source/config/dependency change; preflight, broad suites, builds and SQL are not applicable to this preparation                  |
+
+Official supported mechanism is the existing FreshClam daemon. The pinned1.4.6
+SIGUSR1 handler wakes that daemon; it does not require a second updater.
+FreshClam's normal update path notifies clamd through NotifyClamd when databases
+change. A notification is not proof that asynchronous reload has completed.
+Sources: [signal/update implementation](https://raw.githubusercontent.com/Cisco-Talos/clamav/clamav-1.4.6/freshclam/freshclam.c),
+[NotifyClamd implementation](https://raw.githubusercontent.com/Cisco-Talos/clamav/clamav-1.4.6/freshclam/notify.c),
+[version/log implementation](https://raw.githubusercontent.com/Cisco-Talos/clamav/clamav-1.4.6/libfreshclam/libfreshclam_internal.c),
+[clamdscan options/exit codes](https://raw.githubusercontent.com/Cisco-Talos/clamav/clamav-1.4.6/docs/man/clamdscan.1.in).
+No CDN endpoint is queried by the agent; upstream source/document reads are not
+signature download attempts or Docker/WSL routing evidence.
+
+Operator prerequisites: repository root, Node24.22.2, existing scanner and Media
+containers running, original signature volume, local collector/update helper
+and retained inspection baseline. Wait until after November8 07:13:48UTC and
+ensure VPN routes Docker/WSL, not only Windows. Do not run a separate curl/CDN
+download or FreshClam process as a preliminary connectivity test. The official
+updater result supplies actual routing evidence. --vpn-routed is an operator
+assertion, not an automated network certification.
+
+The prepared ignored helper first re-inspects persisted cooldown, loaded/disk
+state, current updater count and original container/volume. It reads the actual
+updater cmdline/default config, requires DatabaseMirror database.clamav.net and
+NotifyClamd /etc/clamav/clamd.conf, checks selected runtime environment and
+effective clamd limits/private port, and records only non-secret policy fields.
+It rejects recent update activity, changed signature state requiring automatic-
+update review or a changed cooldown snapshot before signalling. If the daemon
+has already updated successfully on its own, stop/review that evidence instead
+of forcing another cycle.
+
+First eligible attempt, operator only:
+
+```powershell
+fnm exec --using=24.22.2 node .ci-evidence/dependency-review/d4-scanner-update.cjs attempt --vpn-routed
+$d4Exit = $LASTEXITCODE
+"attempt_exit_code=$d4Exit"
+if ($d4Exit -ne 0) { throw 'STOP: preserve D4 receipt; do not repeat the update attempt' }
+```
+
+Immediately before one pkill -USR1 -x freshclam, the helper preserves a local
+exclusive first-eligible-attempt.json marker. It never directly starts FreshClam,
+changes schedules/config, deletes signatures/cooldown, adds mirrors, restarts,
+pulls or rebuilds. Normal incremental/full fallback within that daemon cycle is
+its existing supported behavior; no second wakeup is sent by the helper.
+Signal exit0 proves delivery only; a daemon has no per-cycle child exit to
+capture. The helper instead captures timestamped Docker stdout/stderr since
+the attempt and records each native command's actual exit/timeout.
+
+Observation budget is15 minutes, polling local logs every15s; Docker commands
+are capped20s each, nested read-only inspection180s and each scan45s. These are
+operator observation limits, not modified FreshClam network/security settings.
+No progress completion within the budget leaves outcome unknown; observation
+stops without killing the daemon. Failure capture may add one bounded read-only
+inspection to record new cooldown/current state. Stop on403/429/new cooldown,
+ERROR/update/notification failure, changed identity/controls or timeout. Do not
+repeat the command, clear the marker or retry unknown outcomes; preserve the
+receipt for review. A missing/dead updater is a separate reviewed restoration
+task, not an instruction to spawn another one here.
+
+Expected attempt exit0/status UPDATE_OBSERVED_REVIEW_REQUIRED requires a new
+cycle start and official daily/main/bytecode updated/up-to-date version lines.
+Review complete logs; this status alone does not accept freshness. No future
+daily version is invented or pinned: use the version advertised/confirmed by
+that official cycle. Numeric progress beyond28145 alone is insufficient.
+
+Only after that status, run the separate post-check in the same repository:
+
+```powershell
+$d4Attempt = (Get-Content -Raw .ci-evidence/dependency-review/d4-scanner-freshness/first-eligible-attempt.json | ConvertFrom-Json).directory
+fnm exec --using=24.22.2 node .ci-evidence/dependency-review/d4-scanner-update.cjs post-check $d4Attempt
+$d4PostExit = $LASTEXITCODE
+"post_check_exit_code=$d4PostExit"
+if ($d4PostExit -ne 0) { throw 'STOP: review post-update evidence; do not resignal, reload or restart' }
+```
+
+Post-check acceptance requirements:
+
+- Existing Media-network daemon VERSION is1.4.6/<daily version>/<date>; PING is
+  PONG; original scanner/volume remains healthy with exactly one live updater.
+- Loaded daily equals sigtool disk daily and the final official cycle's daily
+  version, and is not below any advertised remote daily version. Review all
+  three official database outcomes and timestamps. No unresolved denial/new
+  cooldown/error can remain. If the baseline version stays28145 or logs cannot
+  establish current official state, leave freshness unaccepted pending review.
+- Normal NotifyClamd/reload must have completed before loaded/disk agreement.
+  If not yet complete, stop/review; do not force reload or restart in this
+  handoff. Notification success alone cannot certify loaded definitions.
+- Native clamdscan stdin benign control must return exit0/OK. Standard68-byte
+  EICAR control, checked against its known MD5, must return exit1/Eicar FOUND;
+  exit2, timeout or a clean EICAR verdict fails. Controls stream in memory;
+  no host fixture, uploaded Media object or storage object is created.
+- Final read-only inspection again confirms health/PONG, unchanged volume,
+  loaded/disk version and no active cooldown. These focused daemon controls do
+  not claim a new full Media pipeline or broad regression-suite acceptance.
+
+Expected post-check exit0/status POST_CHECKS_PASSED_REVIEW_REQUIRED retains
+freshnessAccepted=false until the operator receipts/logs are reviewed. No
+automatic D4/B0 checkbox change. Evidence is under
+.ci-evidence/dependency-review/d4-scanner-freshness/attempt-\*/:
+attempt.json, before.log, selected config/policy logs, signal.log, update-log.log,
+post-check.json, final-update-log.log, benign.log, eicar.log and linked
+after/final/failure inspection directories. Keep raw local evidence ignored;
+helpers and the first-attempt marker are local-only, absent from fresh clones.
+
+Preparation evidence: .ci-evidence/dependency-review/d4-scanner-preparation.json.
+Node syntax/self-test exits0; seven actual-helper mocked orchestration cases
+pass (eligible single wakeup, active cooldown/no signal, existing marker/no
+repeat, CDN403/stop, changed effective limit/no signal, post-check success,
+false-negative EICAR rejection). No secrets persist in mock evidence. No Docker,
+CDN, signal, scan, updater or native proof ran in these agent checks. D7 accepted,
+F4 deferred, D8 and B0 priorities unchanged; D4 freshness remains open.
+
+#### D4 early operator attempt - protected cooldown refusal
+
+Operator command exits1 at2026-11-07T14:30:31UTC; receipt
+.ci-evidence/dependency-review/d4-scanner-freshness/attempt-215hQB/attempt.json
+reports STOP_REVIEW/inspection_not_eligible. Linked inspection-E6D1tO records
+scanner time14:30:32UTC, WAIT_COOLDOWN, unchanged deadline November8
+07:13:48UTC / 10:43:48Tehran and unchanged persisted SHA256842bf58db3386b730cef200ef6ad41fecf7126bdb8afeb09a3b6677f3c91c4e4.
+Loaded/disk daily28145, engine1.4.6, PONG/healthy and one updater remain observed.
+
+Agent read the existing receipts only. signalRequested is absent/false,
+signalExitCode absent/null, update step list empty, and the first-eligible-attempt
+marker does not exist. No signal/update/CDN outcome is claimed. The exit1 and
+PowerShell throw correctly enforce the preparation guard; colored assertion
+escapes describe WAIT_COOLDOWN versus the required eligible status.
+
+Keep both receipts and wait; no post-check or immediate repeat. After the
+recorded deadline the same guarded attempt command is permitted, subject to
+fresh persisted-state eligibility and existing operator prerequisites. This
+review does not reset/bypass cooldown or authorize an update before expiry.
+D4 stays open; D7 accepted, F4 deferred and D8/B0 priorities unchanged.
+
+#### November 10 post-shutdown health recovery preparation - D4 paused
+
+User pauses D4 updates/freshness work and requests operator-owned recovery.
+Repository inputs inspected: .env COMPOSE_FILE/COMPOSE_PATH_SEPARATOR,
+docker-compose.yml, docker/seaweedfs/compose.storage.yml, compose.bootstrap.yml,
+.github/seaweed-runtime.yml, package.json backend inventory, runtime healthchecks
+in docker/backend.Dockerfile and scripts/backend.mjs readiness behavior.
+Configured/previous project is nebulanv-main; no current running state is claimed.
+Actual labels/identities must be verified by the operator helper before recovery.
+
+Local ignored .ci-evidence/backend-health-recovery.cjs prepares one guarded
+sequence. Dependency order is PostgreSQL, Redis/default-realm Redis and Seaweed;
+then User, Auth, existing Realm/Tenant compatibility services, Settings, Media,
+Taxonomy, Product, Blog, Order and Gateway. It keeps healthy services, starts only
+stopped existing infrastructure and uses one no-deps restart only for stopped or
+unhealthy apps. The original preparation required completed initializer artifacts;
+session-LNWsQ7 below identifies and corrects that unnecessary guard. Initializers
+are never rerun. A healthy scanner is left running; startup can launch
+FreshClam, so a stopped/unhealthy scanner stops this handoff instead of being
+started/restarted. Running scanner startup health may settle within300s.
+
+No new Compose/service configuration, maintained script, package, application,
+contract or database change. Impacts are the current-focus pause/recovery
+checkpoint, this report and the local helper; all production consumers remain
+unchanged. Source/contract preflight, builds, SQL proofs and broad suites are
+not applicable. Do not start MinIO, proof projects or dormant F4 deployments.
+
+Operator command: fnm exec --using=24.22.2 node
+.ci-evidence/backend-health-recovery.cjs recover; immediately preserve
+$LASTEXITCODE and stop on nonzero. Evidence is a unique ignored
+.ci-evidence/backend-health-recovery/session-\*/ directory with recovery.json,
+per-command exits/logs and scoped failure state/logs. No full Config.Env is saved.
+Before/after container/image/mount identities must match. Docker calls20s,
+existing-container start/restart270s (shutdown grace240s), startup health300s,
+HTTP readiness10s and scanner VERSION/PING5s per request are bounded. Unhealthy
+or restarting infrastructure, unavailable scanner, an app still unhealthy after
+one restart, missing runtime containers/prerequisites, changed mounts or timeout stops
+further recovery actions. Stable health/restart counts are sampled15s apart.
+
+Expected exit0/HEALTH_RECOVERY_PASSED requires16 healthy targets, PostgreSQL18.6
+readiness/SELECT1, both Redis PONG,11 owning HTTP ready responses and bounded
+VERSION/PING from Media's configured scanner endpoint. This is connectivity and
+health only: no FreshClam command/signal, CDN request, signature/cooldown read,
+disk-version comparison, EICAR or freshness proof runs. Normal scanner daemon
+scheduling is not changed. D4 stays paused even if recovery passes.
+
+Agent syntax/state guard checks and seven mocked actual-helper orchestration
+cases exit0: all healthy/no mutation, stopped PostgreSQL plus Media/Gateway
+recovery, scanner stopped/no mutation, unhealthy Redis/no mutation, restarting
+User/no mutation, unhealthy Media/single restart, engine unavailable/stop.
+Receipt .ci-evidence/backend-health-recovery/preparation.json explicitly records
+mock scope. No Docker, network, update or actual recovery executed by the agent.
+D7 accepted, F4 deferred and D8/B0 priorities unchanged. Local helpers/raw logs
+remain absent from a fresh Git clone; existing operator evidence is preserved.
+
+#### November 10 recovery receipt session-LNWsQ7 - initializer artifact correction
+
+Operator recovery exits1/STOP_REVIEW before restarting Realm because the local
+helper incorrectly requires a retained initializer container. The receipt shows
+five healthy infrastructure/scanner containers, successful User/Auth recovery,
+Realm/remaining apps exited255, and zero Realm initializer IDs. Historical Realm
+logs include successful readiness on November9; current availability is not
+inferred from those old lines. No Realm restart, initializer run or D4 action
+occurred in this operator attempt. Preserve session-LNWsQ7 unchanged.
+
+Classification: confirmed defect in the disposable recovery helper's guard,
+not evidence of missing database provisioning or a new tenant feature gap.
+ensure-realm-auth-dbs.sh provisions databases/roles/grants; its old container is
+not an execution dependency of restart --no-deps. Requiring the receipt artifact
+was broader than the actual runtime requirement. Do not recreate/rerun initializers.
+
+Impact traced before correction: local backend-health-recovery.cjs initFor/app
+restart branch; local mocked orchestration consumer; docs/current-focus.md and
+this report. Inspected scripts/db/ensure-realm-auth-dbs.sh, Realm main/Prisma/
+health/boundary source, Tenant health source, Media health controller and
+docker/seaweedfs/compose.bootstrap.yml. Application/config/lock/D7/F4 consumers
+remain unchanged. Narrow correction: record optional initializer artifacts,
+prove current existing Realm/Tenant DB, login-role and CONNECT prerequisites
+with read-only PostgreSQL queries, then require actual post-restart health.
+Media still requires existing Seaweed health and its real storage/schema
+readiness. A missing DB/role, failed runtime readiness, unstable container or
+unavailable scanner must still stop recovery.
+
+Correction prepared: local helper records zero/one optional initializer artifact
+without requiring it to persist. Realm/Tenant DATABASE_URL identity is checked
+against each existing intended DB/runtime role; an admin read-only catalog query
+requires the DB, LOGIN role and CONNECT privilege to exist before any restart.
+No password is recorded and no role/database/grant is changed. Existing owner
+startup health remains the actual runtime credential/schema check; admin catalog
+success is not a replacement for runtime readiness. Media's owner readiness
+continues to require storage, processing/metadata schema and replay health.
+
+Focused preparation exits0: Node syntax, pure state/identity guards and12
+actual-helper mocked orchestration cases. Seven prior scenarios remain passing;
+added cases cover absent initializers with existing prerequisites, missing DB/
+login/CONNECT refusal, wrong runtime identity, stale historical initializer
+failure with healthy current runtime, and unhealthy post-restart stop. Assertions
+retain exact allowed mutation scope and prevent secret persistence. Receipt:
+.ci-evidence/backend-health-recovery/initializer-correction-preparation.json.
+These are mocked outcomes, not actual SQL/Docker/recovery verification.
+
+Operator next: rerun the same guarded recovery command in current-focus. It
+creates a new evidence session, preserves LNWsQ7, keeps already healthy User/
+Auth/infrastructure, and proceeds only through the remaining required recovery.
+Stop on any new failure; never recreate initializers to satisfy a missing receipt.
+D4 stays paused; D7 accepted, F4 deferred and D8/B0 priorities unchanged.
+
+#### November 10 health recovery accepted - session-ajNLYx
+
+Operator explicit recovery_exit_code=0 agrees with
+.ci-evidence/backend-health-recovery/session-ajNLYx/recovery.json:
+HEALTH_RECOVERY_PASSED, completed2026-11-10T07:15:49.315Z. Agent reviewed retained
+receipt/logs only; no commands were rerun. Project labels verify nebulanv-main.
+All16 targets are running/healthy;11 owner HTTP readiness checks pass. Native
+PostgreSQL accepts connections and returns18.6 (Debian18.6-1.pgdg13+2)/SELECT1;
+Redis and default-Realm Redis return PONG. All recorded native exits are0.
+
+Realm/Tenant existing database/login/CONNECT checks pass without initializer
+recreation. Nine remaining apps restart once; User/Auth, all infrastructure and
+scanner are kept running. Successful helper completion includes unchanged
+container/image/mount identities and stable final restart counts. This accepts
+the corrected runtime recovery, superseding its operator-pending status.
+
+Media's configured TCP endpoint media-scanner:3310 returns
+ClamAV1.4.6/28145/Tue Oct6 06:26:12 2026 and PONG. This is actual health/network
+evidence only. No scanner restart, FreshClam signal/update, signature/cooldown
+inspection or freshness acceptance is claimed. session-LNWsQ7 remains preserved.
+Current-focus and AI_CONTEXT now record acceptance and the continuing D4 pause;
+no further runtime work is authorized by this receipt. D7 accepted, F4 deferred
+and D8/B0 obligations unchanged. No D8 packaged-version or B0 acceptance implied.
+
+#### November 10 D4 resumed - fresh read-only inspection-51ApNG
+
+User explicitly resumes D4 from accepted health recovery session-ajNLYx and
+authorizes a fresh read-only inspection only until eligibility is established.
+Agent executes the existing local d4-scanner-inspect.cjs inspect command with
+Node24.22.2. Actual inspection_exit_code=0; all11 recorded native read steps0.
+This is new runtime inspection evidence, not a rerun of D7 or recovery proofs.
+
+Receipt .ci-evidence/dependency-review/d4-scanner-freshness/inspection-51ApNG/
+inspection.json observes2026-11-10T07:22:06.625Z; scanner clock07:22:07UTC.
+Status WAIT_COOLDOWN; retry_after1794379567 is November11 06:46:07UTC /
+10:16:07Tehran. Persisted SHA2560c3f723f0ef675760e75763e37bf769fb484fa6ff3524eeeb4aa2115a3f5d1a8
+is identical before/after. No live FreshClam process is present. Update eligibility
+is false for both cooldown-expired and exactly-one-live-updater conditions.
+
+Scanner container3b38e2a8991803faa985336ce2450a0c4fa1754f7f1f4044f85fbe33c506585c,
+reviewed1.4.6 image and nebulanv-main_media-scanner-data volume are unchanged
+from recovery. Health is healthy; Media-network VERSION reports
+ClamAV1.4.6/28145/Tue Oct6 06:26:12 2026; PING is PONG. Disk daily.cld28145,
+built October6 06:26UTC, matches loaded version; main.cvd/bytecode.cvd present.
+These facts do not close freshness. No configuration/security control was changed.
+
+Captured scanner.log records a startup-associated update at November10
+06:45:55UTC advertising daily28178. At06:46:07UTC it records CDN403, new cooldown
+and fatal updater exit. This cycle predates accepted health recovery and the
+agent inspection; no agent updater command/signal was issued. No VPN/region/root
+cause is inferred. Preserve current persisted state; the Nov8 deadline and
+previous single-updater observation are superseded. Never restore older cooldown
+bytes or treat absence of an updater as permission to launch another during cooldown.
+
+Only next operator-owned action: after November11 06:46:07UTC / 10:16:07Tehran,
+rerun d4-scanner-inspect.cjs inspect and preserve exit/receipt as in current-focus.
+Any new cooldown remains authoritative. Even after expiry the absent updater
+requires reviewed process restoration before the prior wakeup handoff can apply;
+no update/restoration command is handed over now. FreshnessAccepted=false and
+updateExecuted=false remain explicit. No EICAR, update, reload or restart ran.
+
+Consumer reconciliation: current-focus and AI_CONTEXT resume pointers now agree
+with this receipt; older paused/eligible handoffs are historical. Collector,
+operator update/recovery helpers, app/config/lock/database owners are unchanged.
+No implementation preflight or broad suite is applicable. D7 stays accepted,
+F4 deferred and D8/B0 priorities unchanged. Documentation format/diff checks are
+the only additional preparation checks; inspection results above are actual.
+
+#### Deployment-aware proposal compatibility review - unaccepted baseline
+
+Investigation/design only. No runtime/Docker operation, signature/CDN request,
+configuration change, implementation or code tests. Current-focus status/content
+is intentionally unchanged. Existing D4 receipts remain historical acceptance
+for the facts they actually observed; no current scanner state is inferred here.
+
+Pinned-image provenance: .security-reports/d4-clamav-updated.json identifies
+clamav/clamav:1.4.6@sha256:8ad6197396974726c35d017e50aaaaf4b91745726a04faec8480c203edd98052,
+default root container user, ENTRYPOINT /init, CMD-SHELL clamdcheck.sh and build
+history copying docker-entrypoint.sh plus docker-entrypoint-unprivileged.sh.
+It does not contain /init bytes or a source revision proving an exact match to
+today's upstream branch. No local scanner image archive/script snapshot was
+found in the focused evidence inventory. Exact-digest startup/empty-volume
+runtime behaviour therefore remains unverified under this task's constraints.
+
+**Static upstream bootstrap conflict:** the official1.4 Alpine
+[startup script](https://raw.githubusercontent.com/Cisco-Talos/clamav-docker/main/clamav/1.4/alpine/scripts/docker-entrypoint.sh)
+tests main.cvd and runs bootstrap FreshClam with TestDatabases no before
+CLAMAV_NO_FRESHCLAMD. Empty or main.cld-only sets reach that branch in this
+source. Exact-digest behaviour remains unverified. Offline missing/partial/
+CLD-only handling must be explicit; never rename CLD to pretend it is CVD.
+
+Other upstream constraints: recursive signature-tree chown; an executable-command
+override sets CLAMAV_NO_CLAMD=true; upstream
+[clamdcheck.sh](https://raw.githubusercontent.com/Cisco-Talos/clamav-docker/main/clamav/1.4/alpine/scripts/clamdcheck.sh)
+then skips PING. Do not accidentally bypass health with a wrapper. Published
+Dockerfile UID100 is not verified installation ownership; actual UID/GID/access
+remain pending. Keep trust keys/mode approvals outside the writable database
+tree and preserve independent daemon probes.
+
+| Area                  | Existing evidence and classification                                                                                                                                               | Gap/prerequisite for the baseline                                                                                                                                                                                    |
+| --------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Volume/cooldown       | Both Compose files use media-scanner-data:/var/lib/clamav; recovered named volume and stable freshclam.dat bytes/deadline are recorded in accepted receipts                        | Persistence is established; importer ownership/permissions are unverified. Preserve installation cooldown/state separately from definitions-only exports, swaps and rollback                                         |
+| Freshness reporting   | processing/clamav-scanner.ts:64/82 checks VERSION prefix and INSTREAM result; no age/mode validation. Worker stores observed scanner text with verified source                     | Missing proposed capability: structured age, mode-aware ownership/due warnings, loaded/disk agreement and per-installation alert/status. Healthy/PONG is already known not to imply freshness                        |
+| Media delivery        | health.controller.ts excludes scanner from global readiness; media.service.ts:1411/2230 delivers approved verified sources. Worker pre-claim availability failure pauses approvals | Preserve delivery and existing retry/lease semantics. An unavailable-scanner recovery proof already covers approved rendering; it does not prove a new freshness gate or maintenance drain                           |
+| Processing quiescence | MEDIA_PROCESSING_ENABLED controls worker startup; shutdown waits its active promise. No live maintenance pause/drain interface is implemented                                      | Offline commit must define how in-flight work drains and approvals remain paused until acceptance. Do not promise uninterrupted approved delivery if choosing to stop all Media instead                              |
+| Validation            | Saved daily-info.log reports daily.cld28145 Verification OK. Pinned library validates CVD/CLD through format-specific signed content paths                                         | Daily-only evidence is not export authenticity, all-three DB verification or full-set engine compilation. No offline manifest signer/trust-key provisioning, importer, replay guard or staging exists                |
+| Activation/rollback   | FreshClam has normal per-file update/reload mechanisms; private D4 helper observes outcomes                                                                                        | No complete-set transaction, journal, crash/startup gate, retained-generation restoration or rollback acceptance exists. Retaining a newer competing .cld can defeat restoration of an older .cvd                    |
+| Modes/transitions     | No CLAMAV_UPDATE_MODE in inspected Compose/env/Media/tooling owners                                                                                                                | Default/invalid-value validation, one-writer ownership, explicit transition authorisation and portable accepted-mode state are absent. Env changes require controlled container recreation, not just restart         |
+| Existing helper reuse | Ignored D4 helpers hardcode this image/container baseline, expected single updater, local attempt marker and Linux-amd64 cooldown layout                                           | Useful dev evidence collectors, not shipped customer maintenance tooling. Offline mode expects no updater; current helper would block it. A one-attempt marker is not a recurring updater lock or anti-replay ledger |
+
+Native1.4.6 verification must remain authoritative. Its
+[CVD loader](https://raw.githubusercontent.com/Cisco-Talos/clamav/clamav-1.4.6/libclamav/cvd.c)
+and [signed info loader](https://raw.githubusercontent.com/Cisco-Talos/clamav/clamav-1.4.6/libclamav/readdb.c)
+support authentic FreshClam-generated CLD; do not classify all CLD as unsigned.
+Archive verification still needs a complete-set compile/load and explicit
+functionality/time/version policy: some compatibility/future/age conditions
+produce warnings rather than a failing exit. Acquisition exit0 can also occur
+without new downloads during cooldown. Export must use a settled complete
+snapshot with observed acquisition/version evidence, not exit0 alone.
+
+The stored scanner string is VERSION sampled before INSTREAM on another
+connection; a concurrent reload can occur between them. It is observed-version
+metadata, not an atomic per-file engine attestation. VERSION identifies daily
+metadata, not separate loaded main/bytecode versions. No new per-file attestation
+requirement is added here; acceptance claims must reflect those actual limits.
+
+Focused test requirements, all still pending for the proposed capability:
+
+| Test owner/proof                    | Required coverage                                                                                                                                                                                                                                                                                   |
+| ----------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Exact pinned image/bootstrap proof  | Map actual /init/healthcheck bytes to image; valid CVD, valid CLD-only, empty, partial and corrupt sets; offline start/restart with zero updater/bootstrap invocations and outbound attempts; preserve cooldown/ownership; real PING health remains meaningful                                      |
+| Proposed mode/manifest unit tests   | Explicit production mode; invalid/conflicting config; no403/VPN-based switching; transitions with one writer; signed manifest/wrong key/hash/path/duplicate/missing files; replay/downgrade and unchanged DB not resetting age                                                                      |
+| Native archive and activation proof | Actual CVD and CLD tampering, signatures/header/content, incompatible functionality; complete staged-set load; interruption at each commit phase, disk-full/permissions, competing CVD/CLD, last-good rollback and repeated application; original data/cooldown preserved                           |
+| Existing scanner/processing tests   | Extend apps/media-service/test/clamav-scanner.unit.spec.ts and media-processing.unit.spec.ts for day6/day7, unknown/future/timezone age, automatic/offline alerts, absent updater in each mode, failed reload and maintenance/in-flight retry semantics; keep current denial cases                  |
+| Existing native/live Media proofs   | Extend packages/api-client/test/media-processing-live.mjs and media-processing-recovery.mjs: actual loaded/disk agreement, benign/EICAR, stale-but-valid scanning, blocked invalid/unavailable approvals, approved delivery preserved, bounded reload memory and no unaccepted generation promotion |
+| Deployment/tooling/packaging        | Both Compose variants and env/schema consistency, scripts/backend.test.mjs topology consumers, portable operator tool/runtime availability, restart/recreation identity preservation, boot-resume journal and no manual-maintenance alerts in automatic mode                                        |
+
+Implementation dependencies: first establish pinned bootstrap provenance/native
+behaviour and settle the CLD-only/cold-start path; define importer ownership,
+trusted exporter-key delivery and processing quiescence; then implement the
+approved mode/import/status contracts with the repository's impact/preparation
+gate. Customer operator-runtime availability and real alert destination/custody
+must be explicit; ignored local scripts are absent from fresh clones. No new
+Prisma schema, tenant feature, Gateway/public-client contract or scanner/engine
+replacement is identified as necessary. cvdupdate/mirror remains optional and
+unjustified by the current single-scanner requirement.
+
+Conclusion: the library/volume/scan-transport foundation is compatible in
+principle; the proposed offline lifecycle and maintenance control are not ready
+for acceptance. A narrower mode flag alone is insufficient because bootstrap
+precedes it in inspected upstream code. The correction should stay within a
+validated startup path and maintenance tooling, preserving existing mechanisms
+that work. Proposal remains unaccepted; D4 open, D7 accepted, F4 deferred.
+
+#### November 10 operator checkpoint inspection-Cz6Z1A
+
+Operator reports inspection exit0. Agent reviews the existing local
+.ci-evidence/dependency-review/d4-scanner-freshness/inspection-Cz6Z1A/inspection.json
+without rerunning Docker/inspection. Observed2026-11-10T07:38:33.505Z; scanner
+clock07:38:33UTC; all recorded native read steps exit0. Status WAIT_COOLDOWN,
+retry_after1794379567 / November11 06:46:07UTC (10:16:07Tehran), unchanged stable
+SHA2560c3f723f0ef675760e75763e37bf769fb484fa6ff3524eeeb4aa2115a3f5d1a8.
+
+No live updater. Scanner healthy/PONG, engine1.4.6; daily.cld disk and loaded
+version both28145/October6. Original container, image and signature volume match
+inspection-51ApNG and accepted health recovery. updateExecuted=false and
+freshnessAccepted=false. Earlier startup CDN403 remains historical failure
+evidence; no new CDN request/update or root-cause inference is claimed.
+
+Current-focus now points to this latest receipt, preserving earlier evidence.
+The post-cooldown PowerShell handoff adds a local UTC date guard so repeating
+the handoff early stops before invoking Docker. After the deadline, the existing
+read-only collector must still read actual persisted state; a newer cooldown
+overrides the old timestamp. If the updater remains absent, expect expired
+cooldown plus BLOCKED_REVIEW. That is not update eligibility. Return the receipt;
+do not launch/wake an updater, bypass/reset cooldown, restart or edit scanner
+configuration. Even an eligible-for-network-review status authorizes no update
+by itself. Preserve all volumes, controls and unique evidence directories.
+
+Only docs/current-focus.md and this owning report change. No helper, application,
+config, dependency or database changes; no runtime proof rerun. D4 remains open,
+D7 accepted, F4 deferred and D8/B0 priorities unchanged.
+
+#### November 10 operator checkpoint inspection-Y5qurk
+
+Latest operator receipt inspection-Y5qurk/inspection.json, under the existing
+ignored d4-scanner-freshness evidence directory, observes07:49:27.458UTC.
+Operator reports exit0; all recorded read steps exit0. WAIT_COOLDOWN persists
+until November11 06:46:07UTC / 10:16:07Tehran with unchanged SHA256
+0c3f723f0ef675760e75763e37bf769fb484fa6ff3524eeeb4aa2115a3f5d1a8.
+Engine1.4.6/healthy/PONG and disk/loaded28145 agree; no live updater;
+updateExecuted=false, freshnessAccepted=false. Earlier receipts remain preserved.
+
+Operator reports the deadline guard correctly stopped a premature attempt;
+the later read-only inspection does not imply an update or cooldown bypass.
+Agent only reviews retained files and edits the two owning documents. No new
+Docker/runtime operation, updater, configuration or volume change is performed.
+No further runtime operations before the deadline. Next action remains the
+guarded read-only inspection in current-focus, then review of current persisted
+cooldown/updater/CDN eligibility. Time expiry alone does not authorize updater
+startup or restore the previous single-updater wakeup handoff. D4 open,
+D7 accepted, F4 deferred; D8/B0 priorities unchanged.
+
+#### Proposed deployment-aware ClamAV maintenance - design only, not accepted
+
+The user's later deployment-aware policy supersedes the earlier proposal for
+weekly manual updates everywhere. No implementation, runtime/CDN operation,
+signature download or configuration change is authorized by this evaluation.
+Current-focus remains unchanged: its existing D4 receipt and guarded inspection
+are the active execution checkpoint. This report owns the proposed design;
+no new roadmap action/checkbox, service or document is created.
+
+Existing evidence: both Compose files pin ClamAV1.4.6 and the existing signature
+volume,4GiB/one CPU, private3310 and bounded scan/queue/thread limits. Media's
+ClamavScanner validates VERSION/INSTREAM and denies infected/unknown responses;
+worker availability failure pauses new approvals. Media health intentionally
+separates scanner availability from delivery of already-approved objects.
+There is no explicit maintenance mode or persistent structured freshness status
+in these inspected owners. D4's confirmed operational gap is stale28145 with
+CDN403/updater exit; new mode/freshness semantics are proposed product scope,
+not evidence that the existing scan transport must be replaced.
+
+Recommended minimum: retain the existing scanner/container/volume, add one
+explicit mode contract, extend consolidated maintenance/health tooling with
+offline export/import/status/receipts, and report freshness through existing
+Media/operational logging/monitoring. No always-on mirror, extra database,
+tenant model or new scanner service is required.
+
+| Proposed mode | Writer/update owner                                                                                                                   | Schedule and reporting                                                                                                                                                                  |
+| ------------- | ------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| automatic     | Exactly one official FreshClam updater on the installation; existing official verification/load testing/NotifyClamd behavior retained | Normal supported scheduled checks/cooldown. No weekly manual obligation/reminder. Missing updater, download failure, unknown/stale freshness or failed reload remain operational alerts |
+| offline       | Operator-owned importer only; no local FreshClam daemon or startup download                                                           | Complete maintenance by day6; warning/degraded freshness at loaded daily age>=7 days. Maintenance-due reminder belongs only to this mode                                                |
+
+Proposed setting CLAMAV_UPDATE_MODE accepts only automatic/offline. Development
+templates select automatic. Production deployment validation requires an explicit
+selection before replacing/stopping the running deployment; missing/empty/invalid
+production values or conflicting low-level flags reject the change. No IP,
+geolocation, VPN detection or fallback from403 to offline. Render low-level
+flags from that one setting and validate monitor/scanner agreement. Persist
+last accepted mode/installation identity separately from FreshClam state; a
+mode change requires an explicit operator transition, exclusive writer ownership,
+receipt and preserved data/cooldown. Env edits/restarts must not silently switch
+an existing installation. Container recreation may be necessary to apply env;
+weekly signature changes never require rebuilding images.
+
+The [pinned Docker README](https://raw.githubusercontent.com/Cisco-Talos/clamav/clamav-1.4.6/README.Docker.md)
+documents CLAMAV_NO_FRESHCLAMD=true. Prefer this supported mechanism to disable
+the daemon in offline mode. It is not proof that every bootstrap/empty-volume
+path in Nebula's exact image digest avoids a one-shot download. Native offline
+start/restart/empty-DB tests with blocked egress must establish that; if needed,
+a small validated startup guard must reject missing/partial databases before
+the image entrypoint. Do not assume this compatibility is already verified.
+
+Offline acquisition/transfer proposal:
+
+1. Use an operator-controlled connected workstation with official FreshClam,
+   isolated persistent acquisition state and supported engine tools. Respect its
+   own cooldown; do not copy/reset either installation's freshclam.dat. Require
+   a successful complete acquisition and engine load/verification before export.
+2. Export one official main/daily/bytecode CVD-or-FreshClam-generated-CLD file per
+   database, preserving exact bytes. Include versions, verified UTC header
+   timestamps, functionality levels, SHA256, acquisition result/time and bundle
+   ID. Authenticate the export manifest with a pinned exporter key, then transfer
+   to installation-owned staging outside the active DatabaseDirectory.
+3. Verify manifest identity/signature, exact allowlisted files/bounds, hashes,
+   native1.4.6 database signatures/content and a full candidate load. Reject
+   path traversal/symlinks, duplicate CVD/CLD copies, unsigned custom databases,
+   unsupported functionality, corruption, implausible future time, unintended
+   downgrade or stale new import. Hashes alone are not authentication. CVD and
+   CLD take different native verification paths; CLD is supported, not trusted
+   merely by its extension. The signed internal info/content validation is
+   described by [cvd.c](https://raw.githubusercontent.com/Cisco-Talos/clamav/clamav-1.4.6/libclamav/cvd.c)
+   and [readdb.c](https://raw.githubusercontent.com/Cisco-Talos/clamav/clamav-1.4.6/libclamav/readdb.c).
+4. Use a bounded offline maintenance window: quiesce new approvals, stop clamd
+   while committing the complete staged set to the existing volume, retain the
+   previous verified generation and a durable crash-recovery journal. Do not
+   assume three independent renames are one atomic transaction or permit
+   SelfCheck/startup to load a partial generation. Keep updater/cooldown state
+   out of the replacement set. Initial implementation must prove interruption
+   recovery before this becomes a production handoff.
+5. Start/load the completed set with offline ownership enforced; validate actual
+   Media-network VERSION/PING, daily disk/loaded version agreement, complete-set
+   load logs and benign/EICAR controls before maintenance completion. Automatic
+   mode retains FreshClam verification and NotifyClamd reload; its post-update
+   acceptance must also wait for real loaded agreement and controls.
+6. On failed activation restore the previous verified set under the same writer
+   exclusion/journal and repeat acceptance. A deliberate rollback is audited,
+   retains the anti-replay version high-water marks and actual age, and must
+   never relabel an old database as fresh. No verified runnable set means new
+   approvals stay paused; never accept unscanned content.
+
+Freshness/status proposal applies to both modes: age is UTC-now minus the
+validated timestamp of the loaded daily database, correlated through loaded/
+disk version agreement. Never use copy/import time or the oldest main/bytecode
+build timestamp; those databases may legitimately update less often. At>=7
+days show STALE/degraded while scanning continues with the last valid database.
+Unknown age, invalid candidate, mismatched loaded state and rollback/update
+failure are distinct visible states, never green. Invalid candidates are not
+activated. No known-valid loaded database or unavailable scanner pauses new
+approvals. Keep application delivery/liveness distinct from this operational
+status so a freshness warning does not unnecessarily remove approved Media.
+Do not enable FailIfCvdOlderThan7, which conflicts with continued stale scanning.
+
+Offline next-completion target is the earlier of last accepted maintenance+6
+days and loaded daily timestamp+6 days, keeping a buffer before the7-day warning.
+Rechecking/copying unchanged databases cannot reset signature age. Automatic mode
+does not expose this manual due flag; it reports automatic updater failures and
+the same actual freshness/integrity facts. A periodic per-installation monitor
+must emit persistent status and a real operational notification, not only an
+old startup warning. Cache validated generation metadata rather than repeatedly
+loading all signature databases for health probes. Accurate clocks and a
+documented clock-skew tolerance are prerequisites; unknown time is not fresh.
+
+Receipts are per installation, not tenant records: configured/observed mode,
+writer, engine/image identity, bundle/key identity, per-DB versions/hashes/times,
+loaded VERSION/PING, daily age, acquisition/import/acceptance times, cooldown/
+errors, control exits, volume identity, rollback/transition reason and operator.
+Keep current status plus bounded prior accepted/rollback receipts outside the
+active signature scan path. Host-root or exporter-key compromise is outside
+what local hashes/receipts can prove; document custody, key rotation and alert
+ownership before customer rollout. Offline hosts cannot independently prove
+global latest-version status without a connected acquisition observation.
+
+Private mirror/cvdupdate is optional, not part of the minimum. Customer production
+alone is insufficient justification. Consider it only for measured multi-client
+fan-out/bandwidth or LAN-only update needs, with an identified mirror operator,
+availability, HTTPS and HTTP Range support. The [official mirror guidance](https://docs.clamav.net/appendix/CvdPrivateMirror.html)
+supports FreshClam CVD/CLD mirrors and cvdupdate CVD/CDIFF mirrors, but explicitly
+advises against cvdupdate without an actual mirror need. A mirror does not grant
+CDN access or establish freshness; the offline customer schedule must remain
+operator-controlled if a mirror is later introduced.
+
+Proposed implementation owners, only after approval: docker-compose.yml and
+docker-compose.release.yml; deployment env examples/validation and scanner
+startup guard; existing scripts/backend.mjs maintenance/security tooling and
+focused tests; apps/media-service/src/config/env.validation.ts,
+processing/{processing-policy,clamav-scanner,media-processing.worker}.ts,
+health.controller.ts and existing scanner/processing tests; docker/runtime
+acceptance, docs/docker-configs.md, docs/services/media-service.md and this report.
+Do not change global Gateway contracts, schemas, tenant features or other
+services without an actual traced consumer requirement. No mandatory new schema
+or Prisma work is identified. Estimated complexity L due mode/boot ownership,
+crash-safe activation and real acceptance, not the age arithmetic.
+
+Acceptance must prove both modes on the exact pinned1.4.6 image: explicit/invalid
+config and deliberate transitions; offline no-egress cold/restart/empty-volume
+behavior; one writer; preserved volume/cooldown/limits; tamper/wrong-key/replay/
+stale/future/unsupported candidates rejected; staging failure leaves active set
+unchanged; interruption and rollback recover coherently; actual reload/loaded
+agreement plus benign exit0/OK and EICAR exit1/FOUND;>=7-day warning persists
+without disabling valid scanning; invalid/unavailable scanner never grants a
+clean result; offline6-day reminders and no such manual reminders in automatic;
+per-installation alerts/receipts and bounded cleanup. VERSION identifies the
+daily DB, not individual loaded main/bytecode versions; full-set loading needs
+its own evidence. No automatic acceptance is inferred from VERSION/PING/EICAR.
+
+Production tradeoffs: signatures are [usually published daily](https://docs.clamav.net/faq/faq-cvd.html),
+so six-day imports intentionally leave a detection gap. EICAR proves a path,
+not malware coverage/absence of false positives. Offline activation has a brief
+maintenance window; automatic concurrent reload/load testing can increase peak
+memory within the existing4GiB limit and must be measured without disabling
+verification or scan limits. See [Docker memory guidance](https://docs.clamav.net/manual/Installing/Docker.html).
+ClamAV1.4 has supported LTS semantics but finite support and patch obligations;
+compatibility is tested against1.4.6, not guaranteed indefinitely for future
+databases. See [upstream support policy](https://docs.clamav.net/faq/faq-eol.html).
+Actual restricted-customer acquisition access, image bootstrap behavior, export
+custody and monitoring ownership remain unverified prerequisites.
+
+Status: proposal only, not accepted or implemented. Existing mechanisms are
+retained wherever they satisfy the requirement. Sources/repository files only
+were inspected; no Docker, updater, CDN/signature request or tests ran. Only
+documentation formatting/diff validation follows. D4's current freshness
+obligation remains open; D7 accepted, F4 deferred and D8/B0 priorities unchanged.
+
+#### Exact-digest startup provenance investigation - no runtime operations
+
+The proposal remains an unaccepted working baseline. Investigation is limited
+to existing local files/cache and previously reviewed upstream source. No Docker,
+WSL/mount operation, rebuild, download, signature/CDN request, configuration or
+implementation change is performed. Current-focus remains byte-for-byte unchanged.
+
+The saved registry receipt
+.ci-evidence/dependency-review/2026-11-03-d4-clamav-candidate.json records this
+identity chain on November3 (not a fresh registry resolution):
+
+| Identity                      | Recorded digest                                                         |
+| ----------------------------- | ----------------------------------------------------------------------- |
+| Pinned1.4.6 index             | sha256:8ad6197396974726c35d017e50aaaaf4b91745726a04faec8480c203edd98052 |
+| Selected linux/amd64 manifest | sha256:cbf8df85b8274c5f9b8ca48c45002f0c4d56ab54f7143069cd64089f33e9da65 |
+| Image config                  | sha256:04ab9d20136582991513bf62441f0afb5c630021ce325f793795f013ea710e37 |
+
+.security-reports/d4-clamav-updated.json independently records the same reference,
+ordered layers, /init entrypoint, clamdcheck.sh healthcheck and TZ=Etc/UTC. Pairing
+its non-empty build history with ordered layers identifies candidate script
+layers (layer identities are not file hashes):
+
+| Build history target         | Compressed layer digest                                                 | Uncompressed tar DiffID                                                 |
+| ---------------------------- | ----------------------------------------------------------------------- | ----------------------------------------------------------------------- |
+| /usr/local/bin/clamdcheck.sh | sha256:fa5a3a298400bba1642e6801f63db44c22f86a7108ce2b52cd56a18d27c64889 | sha256:abc9583879416373a0a3a3c04ca9e56522fbbba5b4bb88b9f1050a38fa9e0f1b |
+| /init                        | sha256:f2d893060ab271325538a3494d421c55e817fcffde25aa357840562a66e60a6d | sha256:cf36134747c19fefa5302937cdee7288282feef9a12acf709d91ea8a896d9d8c |
+| /init-unprivileged           | sha256:1f304ba92e1a9a7f82925165a45a6c6f6d57669040bb7071df1e5c0c2218c844 | sha256:749d746fff1ad077543acabc6d7fe84dcb87031cf6598aa8ff6b6c0e4d264a2e |
+
+Exact file-byte inspection remains BLOCKED by missing permitted local inputs.
+Focused archive/script inventory included ignored files in .ci-evidence,
+.security-reports and .nebula-backups, excluding generated/node_modules trees.
+Existing image.tar.gz files belong to Seaweed, not ClamAV. Relevant hash-named
+ClamAV blobs were not found. Local Trivy fanal.db contains layer/CreatedBy
+analysis metadata, not recovered entrypoint text; database markers for the
+startup script body were absent. Docker's local image store is in a VHDX;
+only file metadata was inspected, without opening/mounting its filesystem.
+This does not establish that the installed image is missing.
+
+The receipt chain/history cannot replace raw manifest/config/layer or final
+file verification. No /init file SHA256 or source-commit match is claimed.
+To close this proof later requires a locally supplied digest-linked image
+archive or trusted script capture. Archive verification must account for layer
+ordering and any later overwrite/whiteout; reconstructing tar contents from
+upstream source to match an assumed image is not acceptable evidence.
+
+Previously reviewed official1.4
+[startup source](https://raw.githubusercontent.com/Cisco-Talos/clamav-docker/main/clamav/1.4/alpine/scripts/docker-entrypoint.sh)
+provides this static branch order: permissions/env configuration; executable
+command override; leading-option dispatch to clamd; default bootstrap if main.cvd
+is absent; then the FreshClam-daemon disable flag and normal daemon startup.
+The default bootstrap uses TestDatabases no. The leading-option branch executes
+clamd before bootstrap and does not set CLAMAV_NO_CLAMD. These source findings
+are not exact-digest execution evidence. The /init-unprivileged source has the
+same bootstrap-vs-flag conflict. No network/source download is made in this turn.
+
+| Signature state          | Default source path with NO_FRESHCLAMD=true                     | Candidate leading-option offline path; native result pending                                  |
+| ------------------------ | --------------------------------------------------------------- | --------------------------------------------------------------------------------------------- |
+| Empty                    | Bootstrap FreshClam is attempted before the flag                | No bootstrap branch; expect daemon refusal without usable DBs, must prove                     |
+| Partial without main.cvd | Bootstrap is attempted                                          | No bootstrap; partial-set acceptance must be explicitly blocked                               |
+| Partial with main.cvd    | Bootstrap is skipped; subset loading may still occur            | Same completeness problem; PING alone cannot certify the set                                  |
+| Complete valid CVD set   | Bootstrap skipped; updater daemon disabled                      | Direct clamd load; actual loading/health proof still required                                 |
+| Complete CLD-only set    | Missing main.cvd reaches bootstrap despite valid library format | Direct clamd path avoids that file-name check; verify real CLD compatibility and complete set |
+
+Smallest corrective candidate, conditional on matching the actual image bytes:
+keep /init, the existing engine/container/network/volume and vendor healthcheck;
+select its leading-option clamd foreground path for explicit offline mode, with
+NO_FRESHCLAMD=true retained as the declared ownership setting. Automatic mode
+keeps its normal default path. No engine replacement or extra updater/mirror
+service is indicated. Add only the baseline's necessary complete-set, mode and
+interrupted-activation preflight; where a thin guard is required, it should
+delegate to that foreground path rather than reimplement vendor startup or
+blindly return to the bootstrap branch. No configuration is applied here.
+
+Health preservation remains a proof requirement: keep CLAMAV_NO_CLAMD unset/
+false in container configuration and retain real TCP PING plus VERSION acceptance.
+Earlier command-override concerns must not be overstated: its shell environment
+assignment alone does not prove what a separately launched Docker HEALTHCHECK
+process receives. No actual false-green image behaviour was demonstrated.
+Do not turn off the healthcheck or infer cold-start safety from a healthy
+already-populated installation. Partial/corrupt sets must not become healthy
+merely because clamd can answer PING with some usable signatures.
+
+Remaining acceptance prerequisites: obtain exact digest-linked script bytes;
+prove empty/partial/CVD/CLD startup with no bootstrap/updater/outbound attempt;
+validate read/write ownership and original volume/cooldown preservation;
+prove health checks fail without a daemon and cannot mask partial sets;
+exercise the baseline's staging/activation journal and processing drain before
+calling the offline design production-ready. No such native tests ran here.
+Only the owning maintenance report changes; current-focus status, D4's open
+freshness gate, D7 acceptance and F4 deferral are preserved.
+
+#### D4 independent implementation increment 1 - preparation ledger
+
+User authorizes implementation independent of vendor bootstrap evidence. This
+increment implements explicit policy validation, a pure UTC day6/day7 model and
+Media observational reporting. Overall proposal remains unaccepted. Native
+ownership enforcement, export/import, trusted manifests, receipts/transition
+application and native verification are subsequent independently testable work.
+No Docker, image rebuild, live update, vendor entrypoint/flag, activation,
+rollback, schema migration or F4 change is authorized in this increment.
+
+| Owner/symbol | Exact consumers traced | Required action/reason | Gate |
+| --- | --- | --- | --- |
+| packages/config/src/clamav-maintenance.ts, src/index.ts | New packages/config/test/clamav-maintenance.spec.ts; Media env/scanner consumers below | Shared pure policy only; no new package identity/dependency; test UTC/threshold/invalid inputs | PASS; exact checks below |
+| packages/config/eslint.config.mjs | packages/config/tsconfig.spec.json, new policy test | Include new test in real typed project; existing unrelated tests/config unchanged | PASS; exact checks below |
+| Media config/env.validation.ts | test/media.http-validation.unit.spec.ts; apps/media-service/.env.example; root .env.example | Production explicit mode; development automatic; invalid/empty modes denied; existing production-positive fixture updated | PASS; exact checks below |
+| Media processing/clamav-scanner.ts | processing/media-processing.worker.ts, test/clamav-scanner.unit.spec.ts, test/media-processing.unit.spec.ts | Report observed VERSION and preserve exact scan/deny/availability semantics; no updater action | PASS; exact checks below |
+| Media health.controller.ts | media.module.ts, new health-controller focused test, scripts/backend.mjs checkBackendHealth, packages/api-client/test/media-processing-recovery.mjs | Add observational field to existing health routes; retain status/HTTP readiness and approved delivery during scanner outage/staleness | PASS; exact checks below |
+| Shared producer output | Existing injected workspace copies; tsconfig.base.json; pnpm-workspace.yaml syncInjectedDepsAfterScripts | Build only @packages/config through existing pnpm lifecycle, verify actual Media-resolved exports; no Docker build | PASS; exact checks below |
+| Other @packages/config consumers | apps/{auth-service,blog-service,gateway,order-service,product-service,realm-auth-service,settings-service,taxonomy-service,tenant-authority-service,user-service}/src/config/env.validation.ts and src/health.controller.ts where present | New export has no side effects; no new policy applied to those owners, generic health contract unchanged; no DB or auth changes | Unchanged by design |
+| Contracts/runtime owners | Gateway routes/protos/OpenAPI/api-client inventories, Docker Compose/vendor startup, Prisma schema/migrations and D7 native proofs | No change to public contracts, startup, packages or DB. No contract preflight/broad/runtime handoff in this increment | Unchanged/deferred |
+
+Existing Media unit-only Jest config has no global service-start hook; full Jest
+config does, so focused checks use jest.unit.config.ts. New Media tests belong
+to existing tsconfig.test.json/typed lint; shared test uses tsconfig.spec.json.
+Shared source and injected declaration/runtime copies must agree before tests;
+new exports alone do not certify installed consumer freshness. Producer build and actual Media-resolved runtime/declaration exports pass; exact source checks follow below.
+
+#### Trusted pinned-script input and verification requirements - design only
+
+This defines the next prerequisite; it does not supply missing bytes or certify
+startup. No Docker, rebuild, download, extraction implementation, runtime
+configuration or current-focus change. Existing accepted registry observations
+in 2026-11-03-d4-clamav-candidate.json and the saved Trivy image/config/layer
+metadata remain the independent expected identity values, not values to replace
+from an incoming bundle. Mutable upstream source is not image-byte evidence.
+
+Preferred permitted future input: a locally supplied OCI-layout archive carrying
+the original pinned index, selected linux/amd64 manifest, raw config and required
+layer blobs. Keep acquisition/custody identity, date/method, original reference,
+archive byte size and SHA256, and transport authentication/attestation. A checksum
+sidecar from the same untrusted sender proves no authenticity. Record provenance
+for the supplied file; do not assume its filename/tag identifies its contents.
+
+Expected roots are the earlier recorded index8ad619739697..., amd64
+manifestcbf8df85b827..., config04ab9d201365... and seven ordered rootfs DiffIDs.
+Full values are in the preceding provenance table/receipts. Verification must
+use full digests, not the abbreviated prefixes in this paragraph.
+
+Docker-save archive alternative: require its raw config and all ordered layer
+tar payloads, plus the trusted expected config/DiffID chain. Its manifest.json
+and RepoTags are export metadata, not the original registry manifest/index.
+If original registry JSON is absent, record config-rooted filesystem identity
+only; do not claim to have independently reproduced the registry-index chain.
+Matching raw config04ab... to the accepted receipt and hashing every ordered
+uncompressed layer to its config DiffID can establish the corresponding image
+filesystem. A transformed config with a different digest is not interchangeable
+merely because it describes a similar image. Keep that case unresolved.
+
+Reproducible verification/extraction method to document and later implement:
+
+1. Inventory/archive-hash the supplied immutable input and verify its custody.
+   Work only in a bounded owned evidence directory; never load/run the image,
+   mount project/scanner volumes or extract into the host root. Retain originals.
+2. For OCI, hash original index/manifest/config JSON bytes against the expected
+   digests; follow verified descriptors, sizes and linux/amd64 selection.
+   Never hash re-serialized JSON as a substitute. Verify exact /init entrypoint,
+   command, environment and healthcheck configuration from that verified config.
+3. Hash each available stored layer blob against its descriptor, decompress
+   according to its declared format and hash the complete uncompressed tar
+   against the corresponding ordered config rootfs.diff_ids. For Docker-save,
+   hash actual uncompressed layer payloads. Comparing declared arrays alone is
+   insufficient. Outer archive SHA256, compressed blob digest and tar DiffID
+   are separate identities. Do not infer compression from a filename.
+4. Reconstruct final target-file state in layer order, including removals,
+   opaque-directory whiteouts and later overwrites. Reject path escape, unsafe
+   link resolution, ambiguous duplicate targets and malformed/unbounded members.
+   A virtual targeted reconstruction is sufficient if it correctly handles
+   target ancestors/links/whiteouts; full image execution is unnecessary.
+5. Extract final /init, /init-unprivileged and /usr/local/bin/clamdcheck.sh as
+   exact binary bytes; /init is the configured vendor entrypoint, while the
+   unprivileged script is an alternative. Include referenced configuration/
+   helper files needed to resolve startup branches. Record paths, types,
+   ownership/modes, final SHA256/size and introducing/overwriting layer lineage.
+   Preserve original newlines; keep any decoded/numbered inspection copy separate.
+6. Inspect those verified bytes for bootstrap conditions, leading-option
+   forwarding, disable-flag order, foreground execution and healthcheck paths.
+   Record conclusions against script SHA256 plus image/config/platform identity.
+   A later file hash change requires provenance review, not blind rebaselining.
+
+An extraction receipt should include the input/provenance hashes, verification
+method/tool version, all descriptor/DiffID results, final script hashes and
+lineage, missing/ambiguous evidence, and an explicit no-execution statement.
+Separate extraction success from static startup analysis and native acceptance.
+
+Existing scripts/storage/seaweed-vendor-evidence.mjs demonstrates archive
+checksums, raw config hashing, platform checks and comparison of recorded
+rootfs identities. It is Seaweed-specific and is not a final-filesystem/script
+provenance verifier. Reuse conventions only; invoking it unchanged or merely
+comparing declared layer arrays cannot establish ClamAV file bytes. No existing
+accepted Seaweed evidence is invalidated or retested by this requirement.
+
+Trusted script-capture alternative must identify an approved collector/trust
+root and authenticate a receipt binding exact image/platform/config identities
+to raw captured file hashes and collection method. It must account for writable
+container-layer/mount overrides. Plain files copied from a running container
+with a claimed image tag, or hashes generated by the sender without trusted
+identity binding, remain diagnostic evidence. They are not equivalent to
+independently verified image layers. No such authenticated capture exists in
+the reviewed evidence. Prefer the archive route instead of silently introducing
+a new attestation trust authority.
+
+Comparison state: registry/config/layer expected digests exist; expected /init,
+/init-unprivileged and clamdcheck.sh file SHA256 values do not. Therefore no
+extracted-script hash comparison can currently pass. Once inputs exist, the
+file hashes are derived from the verified filesystem chain and recorded as
+new evidence; they must not be compared directly to index/config/layer digests.
+Upstream text equality is supplemental information, never a replacement chain.
+
+To accept the foreground-path candidate's static prerequisite, require complete
+identity verification plus actual extracted control flow proving that the
+selected leading-option command reaches clamd before any bootstrap FreshClam,
+does not disable configured healthchecks, and retains intended config/permission
+setup. This is still not production startup acceptance. Later authorized native
+proof must cover empty/partial/valid CVD/CLD-only volumes, zero offline updater/
+bootstrap/outbound attempts, rejecting incomplete sets despite possible PONG,
+real VERSION/PING and benign/EICAR, correct ownership, unchanged installation
+cooldown and failure/rollback recovery. No native result is claimed here.
+
+Outcome: prerequisite specification complete; exact script provenance remains
+blocked on a supplied verifiable artifact. Smallest candidate remains vendor
+foreground dispatch with only the required mode/completeness/recovery guard,
+preserving engine, service architecture, volume and security controls. Proposal
+unaccepted; D4 open, D7 accepted, F4 deferred. Current-focus status is unchanged.
+
+#### D4 independent increment 2 - signed candidate tooling preparation
+
+Confirmed gap: no shipped trusted exporter/import verifier or durable candidate
+receipts. Implement one definitions-only directory format, Ed25519 exact-byte
+manifest signing, independently pinned SPKI trust, per-installation accepted
+baseline checks, native 1.4.6 CVD/CLD verification and bounded complete-set controls.
+Verification writes only a new owned evidence directory, never active scanner
+files or accepted high-water state. Applied transitions/activation remain deferred.
+
+| Owner | Exact consumers | Action / applicability |
+| --- | --- | --- |
+| scripts/security/clamav-maintenance.mjs | new focused Node test and CLI below | Validate producer/consumer envelope, file hashes/header dates/versions, trusted baseline/replay, native command results, safe snapshot and audit receipts |
+| scripts/security/clamav-maintenance-cli.mjs | docs/services/media-service.md; docs/current-focus.md | Explicit export/verify/status/transition-request operations; no update, reload or activation command; preserve failure evidence |
+| scripts/security/clamav-maintenance.test.mjs | scripts/backend.test.mjs; .github/workflows/ci.yml test:backend-tooling | Import focused regressions into existing test entrypoint without changing package commands, CI or lockfile; run only focused file here |
+| Shared pure policy | Media via compiled/injected @packages/config; tooling via pure source TS under pinned Node24 | One policy implementation; CLI/CI pre-build does not require dist; Media's actual producer build already passes |
+| Production example | deploy/.env.production.example | Document explicit desired mode, not scanner ownership certification; do not change rendered Compose/startup |
+| Native vendor boundary | 1.4.6 sigtool.c cvdinfo/cl_cvdverify, cvd.c, common/optparser.c | Require Verification OK plus metadata agreement for each CVD/CLD and official-only full load/benign/EICAR; mocked orchestration distinct from pending operator native proof |
+| Runtime contracts | Media worker/delivery, Gateway/proto/OpenAPI, Prisma, Compose/vendor image | Unchanged; no active writer, updater, native execution, transport or schema change |
+
+Native source reviewed at the immutable clamav-1.4.6 release tag (upstream
+sigtool.c lines1254-1290; cvd.c lines549-575; optparser.c lines259-262). This
+supports validation arguments, not exact image entrypoint provenance. Focused
+tests use synthetic headers and injected command outcomes, never claim native
+signature validity. Trusted exporter acquisition remains an operator attestation;
+bundle signing cannot establish that a CDN was contacted. Native proof pending.
+
+#### D4 independent components - source verification checkpoint (November 10)
+
+Implemented I1 and I2 source boundaries, overall proposal still unaccepted.
+ClamAV1.4.6, one scanner, vendor command/entrypoint/flags, existing signature
+volume/cooldown and database contracts are unchanged. No Docker, native vendor
+tool, image build, CDN request, acquisition, reload or live update ran.
+
+I1 policy/Media: dev/test automatic default; explicit production automatic/offline
+and invalid-value rejection; pure UTC day6/day7 logic; observed VERSION cache,
+state-change/hourly logs and passive existing-health response extension.
+Stale valid scans and approved delivery remain enabled. Actual scan errors still
+deny approval, real readiness dependencies still503. Media marks integrity,
+disk/loaded agreement and updater ownership unverified and acceptance false.
+The existing worker already probes while idle; no new timer/service was added.
+
+I2 tooling: `scripts/security/clamav-maintenance.mjs`, `-cli.mjs`, `.test.mjs`.
+Definitions-only exact3-file CVD/CLD snapshots, bounded streaming hashes/header
+inspection, canonical exact-byte Ed25519 manifest/signature, separately pinned
+SPKI trust/exporter, protected installation baseline checks (counter/UUID/time
+replay and per-database downgrades), candidate native adapter and audit receipts.
+Trust/baseline/public key inside the transferred bundle are rejected. Stale/future
+or malformed new candidates fail; import time never resets database age.
+Native verification requires both1.4.6 tools, Verification OK and each container's
+metadata match, then official-only full-set benign0/OK and EICAR1/FOUND. Every
+native command is shell-free, bounded120 seconds/1MiB and stops on timeout,
+signal, wrong result or warning. Receipt retains first failure command evidence.
+
+`export` and `verify` create unique private evidence snapshots only. Neither
+advances accepted generation/replay state or changes definitions. A replay result
+is explicitly against the supplied accepted baseline; a future applier must
+recheck revision/hash under its lock and preserve monotonic state through rollback.
+No automatic trust/key/bootstrap baseline creation exists. Operator provisioning
+is required; local-root/exporter-key/baseline compromise is outside this boundary.
+Acquisition is an authenticated exporter's operator attestation, not independent
+CDN proof. Local receipt SHA256 is corruption detection, not a signed audit store.
+
+Production mode enforcement currently means explicit valid desired policy and
+tool/baseline mode agreement. It does not enforce scanner writer exclusion.
+`transition-request` records actor/reason, old/new mode and expected revision/hash,
+applied=false and startup/drain/recovery blockers; it applies nothing. Low-level
+updater flag generation, persisted applied transitions and active generation
+state remain gated by vendor/startup and crash-safe activation proofs.
+
+Source preparation caught and corrected: invalid Joi root default usage; owner
+formatter/typed unbound spy references; a negative fixture that incorrectly read
+its expected installation from its mutated baseline; and CI's pre-build tooling
+order. No assertion or coverage was removed. CI currently runs backend-tooling
+before shared producers: tools now import the dependency-free TS policy through
+pinned Node24 type stripping, while Media retains its real compiled/injected
+package producer. Node emits MODULE_TYPELESS_PACKAGE_JSON for that source import;
+this informational warning accompanies exit0 and is documented, not suppressed.
+The shared CommonJS package identity and CI/package commands stay unchanged.
+
+Installed focused checks (prefix `fnm exec --using=24.22.2 pnpm.cmd` unless node):
+
+| Check | Actual result |
+| --- | --- |
+| `--filter @packages/config build` | exit0; actual Media-resolved exports verified through its require context |
+| `--filter @packages/config exec tsc -p tsconfig.spec.json --noEmit` | exit0; includes source/new policy test |
+| `--filter @packages/config exec eslint src/clamav-maintenance.ts src/index.ts test/clamav-maintenance.spec.ts --max-warnings 0` | exit0 |
+| `--filter @packages/config exec jest --config jest.config.ts --runInBand test/clamav-maintenance.spec.ts` | exit0;29/29, no skips |
+| `--filter @nebula/media-service exec tsc -p tsconfig.json --noEmit` and `tsc -p tsconfig.test.json --noEmit` | both exit0 |
+| Media scoped ESLint on config/env.validation.ts, processing/clamav-scanner.ts, health.controller.ts and the3 changed/new test files | exit0, max-warnings0 |
+| Media `jest --config jest.unit.config.ts --runInBand test/clamav-scanner.unit.spec.ts test/clamav-maintenance-health.unit.spec.ts test/media.http-validation.unit.spec.ts test/media-processing.unit.spec.ts` | exit0;4 suites/43 tests, no skips. Final route-metadata assertions rerun with3/3 plus types/lint0; those3 are included in43 |
+| `node --test scripts/security/clamav-maintenance.test.mjs` | exit0;35/35, no skips, CI=true/GITHUB_ACTIONS=true; real filesystem/Ed25519 roundtrip, synthetic CVD/CLD headers and injected native outcomes |
+| Root scoped ESLint on the3 new tooling files, max-warnings0 | exit0 |
+| `node --check scripts/backend.test.mjs` and new CLI | both exit0; existing backend-tooling entrypoint imports the focused suite; no broad tooling run |
+| `fnm exec --using=24.22.2 node scripts/check-backend-test-types.mjs` | exit0;8 services/133 files, zero errors. Final Media health fixture isolation followed by scoped test types/lint/3 health tests0 |
+| `git diff --check` | exit0 at source review; final documentation check follows |
+
+Total107 distinct focused tests pass; repeated health tests are not counted twice.
+Final candidate stdout: `.ci-evidence/dependency-review/d4-independent/2026-11-10/candidate-source-final.log`.
+Same directory: `backend-test-types.log`, `health-final-tests.log`,
+`tooling-final-lint.log`, `source-checkpoint.json`. The JSON summarizes observed
+tool results and binds source hashes; it does not invent unavailable stdout.
+Earlier candidate logs remain preserved. Final review additionally covers exact
+UTF8 byte equality, diagnostic labels versus harmless error/warning path names,
+trust material inside the bundle and failure-receipt request/actor correlation.
+Candidate verification accepts either explicitly matching installed mode without
+switching it or exposing manual scheduling on automatic deployments. Rejecting
+all automatic-mode candidates would unnecessarily couple independent validation
+to the deferred mode applier; that restriction was removed before handoff.
+Portable implementation scope, request schemas, stop rules and reference CLI
+interface: `docs/services/media-service.md#clamav-maintenance-source-checkpoint-november-10`.
+The current-focus retains source/native/applied states separately.
+
+Consumer review: I1 table's changed owners all pass above. MediaModule already
+provides ClamavScanner; worker scan return/exception contract and approved-delivery
+paths are unchanged, with focused worker/health/socket controls exercised.
+Generic backend health/client recovery inspect existing status and tolerate the
+additive internal response field; no Gateway/OpenAPI/proto/client generator or
+inventory change, so contract preflight is not applicable. New tooling tests are
+imported by existing scripts/backend.test.mjs, which CI already invokes; no root
+script list, CI workflow, package identity or lockfile edit. Shared siblings are
+unchanged because the new export is pure. Existing D7 native evidence stands.
+The production env example adds desired mode only; Docker render/startup unchanged.
+
+Remaining: actual native CVD/CLD validation/negative controls on trusted1.4.6 tools;
+operator trust/acquisition/baseline provisioning; digest-linked /init bytes and
+offline cold-start proofs; exclusive writer/processing drain and crash-safe
+activation/rollback; actual loaded/disk/health/control acceptance and durable
+applied mode/generation integration. These are not concealed by source passes.
+D4 was open at this source checkpoint; the November10 demo-only deferral below
+supersedes the earlier next-native-proof action. D7 acceptance and D8/B0 gates
+are preserved. No update or activation is authorized.
+
+## November 10 ClamAV investigation closeout - DEFERRED
+
+User decision: use existing daily28145, built October6, for demo purposes only.
+Accept that limited demo risk; do not continue FreshClam/CDN troubleshooting,
+offline implementation, native candidate acceptance or vendor startup work now.
+Investigation status is **DEFERRED**, never PASS/ACCEPTED. Production signature
+freshness remains unresolved and is not waived. Definition age may leave new
+malware undetected; healthy/PONG, a clean scan or passing source tests cannot
+establish current coverage. Staleness stays visible, scan failures still deny new
+approval, and approved delivery retains its existing behavior. No security rule
+or production gate is silently relaxed by this documented demo exception.
+
+Final saved inspection (not rerun): inspection-Y5qurk,
+2026-11-10T07:49:27.458Z, exit0; WAIT_COOLDOWN, no live updater.
+File /var/lib/clamav/freshclam.dat; named volume
+nebulanv-main_media-scanner-data, recorded VM-host mount
+/var/lib/docker/volumes/nebulanv-main_media-scanner-data/_data.
+Original90-byte SHA2560c3f723f0ef675760e75763e37bf769fb484fa6ff3524eeeb4aa2115a3f5d1a8;
+before/after copies match. retryAfterEpoch1794379567 =>
+2026-11-11T06:46:07.000Z /10:16:07Tehran. Passing that deadline is not a new task
+or update authorization. Earlier startup logs recorded CDN403/updater exit;
+the precise denial cause remains unproven.
+
+Saved scanner state: ClamAV1.4.6, VERSION daily28145/October6 and PONG;
+disk daily.cld28145 matches loaded version; main.cvd and bytecode.cvd present.
+Accepted health recovery session-ajNLYx exited0,16 healthy targets/11 readiness,
+PostgreSQL18.6 SELECT1 and both Redis PONG; original image/volume identities
+preserved. No runtime observation/command was repeated for this closeout.
+
+Evidence: .ci-evidence/dependency-review/d4-scanner-freshness/inspection-Y5qurk/
+{inspection.json,freshclam-before.dat,freshclam-after.dat};
+.ci-evidence/backend-health-recovery/session-ajNLYx/recovery.json;
+.ci-evidence/dependency-review/d4-independent/2026-11-10/source-checkpoint.json.
+I1/I2 source107-test/type/lint evidence and implementation are retained unchanged.
+Closeout receipt: .ci-evidence/dependency-review/d4-closeout/2026-11-10/closeout.json;
+all17 implementation/env/test/tool source hashes still match the earlier source
+checkpoint. Saved cooldown SHA256 was rechecked locally, exit0; no live read.
+Exact-image startup, native CVD/CLD candidate controls, enforced mode ownership,
+processing drain and crash-safe activation/rollback remain unaccepted/deferred.
+No rollback, signature import, cooldown reset, image build or Docker operation.
+
+Documentation reconciliation: current-focus removes superseded scanner/operator
+command blocks and condenses completed owner handoffs, while retaining D7/device
+anchors and canonical evidence links. Original focus snapshot is preserved at
+.ci-evidence/dependency-review/d4-closeout/2026-11-10/current-focus-before-closeout.md.
+AI_CONTEXT.md, TODO-ALTERNATIVE.md's execution checkpoint, docs/README.md and
+docs/services/media-service.md reflect the same disposition. No roadmap phase
+order or accepted feature checkbox changed.
+
+Future production obligation remains within D4: explicitly reopen supported
+signature maintenance, establish current authenticated definitions and safe
+update ownership, verify actual daemon VERSION/PING and disk-loaded agreement,
+health and benign/EICAR controls. The demo exception cannot be carried into
+production. Reopening offline/startup work requires reviewing the preserved
+unaccepted prerequisites; it is not an undocumented immediate action.
+
+## D5 first slice - backend baseUrl compatibility preparation
+
+Existing next priority is D5 compiler/test/lint compatibility before D6/D8-D12
+and B0, not tenant/frontend expansion. Confirmed stale configuration: root and
+Auth/User test configs use baseUrl only to anchor explicit paths. Narrow first
+slice removes those3 backend baseUrl declarations and makes their path targets
+explicitly relative to the declaring config. Keep installed TypeScript5.9.2,
+CommonJS output, node10 resolution, packages, lockfile and runtime unchanged.
+Web's fourth declaration and the8 legacy resolution declarations remain tracked
+under D5; do not silently mark the whole cohort complete.
+
+Authoritative behavior: [TypeScript baseUrl](https://www.typescriptlang.org/tsconfig/baseUrl.html)
+is unnecessary for paths since4.1; [paths](https://www.typescriptlang.org/tsconfig/paths.html)
+targets are relative to the declaring tsconfig without it and do not rewrite
+emitted imports. Do not apply a node16/nodenext migration without the separate
+module-format/runtime/toolchain compatibility proof.
+
+| Changed owner / exact consumers | Action / gate |
+| --- | --- |
+| tsconfig.base.json; apps/auth-service/tsconfig.spec.json; apps/user-service/tsconfig.spec.json | Before editing compare installed compiler5.9.2 authored-import resolution under actual baseline and in-memory candidate configs; retain exact destinations |
+| apps/{user-service,auth-service,realm-auth-service,tenant-authority-service,gateway,settings-service,media-service,taxonomy-service,product-service,blog-service,order-service}/tsconfig.json; their spec/test/tools configs | Trace actual inheritance and no-emit test/source types. Tenant/Realm inspection is critical compatibility only, no F4 behavior |
+| packages/{protos,grpc-auth,config,clients,migration-artifacts,api-client}/tsconfig.json; packages/api-client/test/tsconfig.{browser,react-native}.json | Shared producer/client resolution unchanged; browser/mobile no-emit types; actual project list in the resolution receipt |
+| scripts/check-backend-test-types.mjs; scripts/backend.test.mjs | Reuse compiler API/type gate and existing focused test entrypoint; no new utility package/script family or broad suite |
+| scripts/backend-dev.mjs; scripts/docker/backend-build-graph.mjs; docker/backend.Dockerfile | Root config already tracked/copied; selected graph/cache/watch semantics untouched. No build, watch or Docker proof now |
+| packages/api-client/scripts/generate-client.mjs; Gateway/proto/OpenAPI inventories | No contract/generator or emitted import change; no regeneration/preflight needed for this config-only slice |
+| apps/web/tsconfig.json; package manifests/pnpm-lock.yaml; remaining D5/D6 dependencies | Explicitly unchanged/deferred to their owning compatibility slices. No hidden suppression or package upgrade |
+
+### D5 baseUrl candidate result - NOT ACCEPTED, stable configs restored
+
+Prepared and temporarily applied the3-config candidate. Actual installed TypeScript
+5.9.2 compared55 owner/package/spec/test/tool configurations and5279 authored
+imports, including672 alias uses. Zero resolved destination, extension, external
+library classification or package-identity differences; file inventories agree.
+The first in-memory comparison ran before edits, then the actual applied files
+were checked against that candidate and the saved originals. Baseline standalone
+resolveModuleName misses for Node builtins/ambient fixtures are recorded, not
+misreported as new compiler errors; real no-emit gates below are separate.
+
+Evidence: .ci-evidence/dependency-review/d5-baseurl/2026-11-10/
+prepared-resolution.json and applied-resolution.json (exact55 config paths and
+old/candidate inputs retained). Commands used the installed compiler API through
+a one-off inline Node24.22.2 probe; no new shipped utility/script family. No test
+or assertion was removed. Explicit moduleResolution/CommonJS settings, compiler
+5.9.2, package identities, lock, generated contracts, vendor image and runtime
+configuration stayed unchanged. Web's independent baseUrl remains tracked under
+D5. The runtime check below subsequently invalidated candidate acceptance;
+all3 config bytes were restored from the saved originals before handoff.
+
+Focused no-emit commands, prefixed fnm exec --using=24.22.2 pnpm.cmd:
+
+| Command | Actual result |
+| --- | --- |
+| --filter @nebula/auth-service exec tsc -p tsconfig.json --noEmit | exit0 |
+| --filter @nebula/auth-service exec tsc -p tsconfig.spec.json --noEmit | exit0 |
+| --filter @nebula/user-service exec tsc -p tsconfig.json --noEmit | exit0 |
+| --filter @nebula/user-service exec tsc -p tsconfig.spec.json --noEmit | exit0 |
+| --filter @nebula/api-client exec tsc -p test/tsconfig.browser.json --noEmit | exit0 |
+| --filter @nebula/api-client exec tsc -p test/tsconfig.react-native.json --noEmit | exit0 |
+| fnm exec --using=24.22.2 node scripts/check-backend-test-types.mjs | exit0;8 services/133 files, zero errors |
+| git diff --check | exit0 after source/config edits; final documentation review follows |
+
+Raw output: backend-test-types.log, scoped-types-summary.log and the final
+empty-success scoped-types-current.log in that same evidence directory. Each
+scoped command's immediately captured exit is retained in the summary. There
+was no broad Jest suite, build, install, Docker/native/vendor command or runtime
+probe. Configs retain original formatting apart from changed fields/newline;
+compiler parsing/inventory and no-emit checks cover their syntax/meaning.
+
+Runtime consumer review found a concrete compatibility blocker missed by
+compiler-only gates. Installed tsconfig-paths4.2.0 loadConfig anchors inherited
+paths to the loading app when baseUrl is absent. With the candidate, Gateway
+absoluteBaseUrl becomes apps/gateway and createMatchPath returns no match for
+@nebula/protos or @packages/config; restored baseline uses repository root and
+both aliases match their built packages. Node fallback may mask some failures,
+but it does not prove equivalent path/producer identity. Do not ship that drift.
+
+Exact affected runtime consumers: apps/gateway/package.json openapi:generate and
+openapi:check load tsconfig-paths/register; test:debug in
+apps/{auth-service,user-service,settings-service,media-service,taxonomy-service,
+product-service,blog-service,order-service}/package.json does too. Root/owner
+tsconfig-paths4.2.0 lib/config-loader.js and lib/tsconfig-loader.js were read;
+loadConfig/createMatchPath were invoked without launching an app. No environment
+override was allowed to mask the baseline/candidate difference.
+
+Recorded .ci-evidence/dependency-review/d5-baseurl/2026-11-10/runtime-alias-review.json:
+CANDIDATE_NOT_ACCEPTED_RUNTIME_ALIAS_REGRESSION, with real candidate/restored
+loader output. tsconfig.base.json and Auth/User tsconfig.spec.json were restored
+byte-for-byte from prepared-resolution.json. Source/lock/runtime remain at the
+stable baseline; earlier candidate compiler passes remain evidence of their
+limited scope, not a completed migration. Existing feature/D7 evidence stands.
+Final checkpoint.json in that directory records IN_PROGRESS_COMPATIBILITY_BLOCKER,
+candidateAccepted=false and all3 exact original-config hash/restoration checks.
+Final git diff --check exits0; manifests, lockfile, three restored configs and
+Docker inputs have no new diff. No additional suite was run after exact restore.
+
+Next existing D5 action: resolve runtime alias-loader/compiler compatibility
+before baseUrl removal and the remaining node10/CommonJS/compiler/test/lint
+cohort. No replacement or version is selected without support/peer/consumer
+evidence. D5/D6/D8-D12/B0 remain open. ClamAV stays DEFERRED with its demo-only
+limitation; tenant/cross-tenant implementation remains deferred. No broad suite,
+build, install or new runtime handoff is needed for this restored candidate.
+
+User-requested runtime recovery is operator-owned and not executed. Reviewed
+existing .ci-evidence/backend-health-recovery.cjs recover: it verifies the live
+project/identities, recovers only stopped/unhealthy backends, starts stopped
+existing infrastructure, keeps healthy targets and refuses scanner restart.
+It never reads signatures/cooldown, updates, rebuilds, recreates, reruns
+initializers or deletes data. VERSION/PING is health/connectivity only. Stop on
+STOP_REVIEW/nonzero, stopped/unhealthy scanner or unstable infrastructure;
+preserve its .ci-evidence/backend-health-recovery/session-*/ receipt. Exact
+operator command/exit guard is in current-focus, not a deferred scanner action.
+
+## November 10 operator recovery accepted - session-JWbjlt
+
+Operator supplies explicit exit0; saved recovery.json reports
+HEALTH_RECOVERY_PASSED, completed2026-11-10T13:55:22.630Z,11 successful readiness
+checks, Media-network VERSION ClamAV1.4.6/daily28145/October6 and PONG. This is
+health/connectivity evidence only, not signature freshness acceptance. Agent
+reviewed the saved receipt without Docker/runtime execution. D4 stays DEFERRED,
+D7 accepted and F4 deferred. Evidence:
+.ci-evidence/backend-health-recovery/session-JWbjlt/recovery.json.
+
+## D5 runtime alias preload - implementation preparation
+
+Confirmed compatibility defect in the earlier candidate: tsconfig-paths4.2.0
+merges inherited paths but only rebases inherited baseUrl. With baseUrl absent,
+it anchors paths to the selected app instead of their declaring config. Compiler
+parity cannot certify this loader. Restored source configs continue working and
+remain unchanged in this slice.
+
+Current mechanism is tsconfig-paths/register for Gateway OpenAPI and8 debug
+scripts, using ts-node10.9.2/TypeScript5.9.2/tsconfig-paths4.2.0. Retain these
+installed versions and library's documented explicit register API. A single
+CommonJS preload will use TypeScript's config parser to supply the correct
+base/path origin and explicit wildcard policy, then delegate loading/cleanup to
+tsconfig-paths. No custom module-resolution hook, dependency replacement,
+vendor patch, package install, compiler/resolver change or lock update.
+
+The compiler's pathsBasePath metadata is not declared in its public typings;
+guard its absolute-path shape and test actual installed behavior, including
+baseUrl-free inheritance. A future compiler cohort must prove this adapter
+again; do not assume TypeScript7 preserves the property. No origin fallback to
+cwd when aliased paths exist. Missing/malformed selected configs fail loudly.
+Support explicit project file/directory (CLI -P/--project before environment),
+TS_NODE_PROJECT and TS_NODE_BASEURL. Preserve legacy baseUrl implicit matching;
+without baseUrl do not introduce an implicit wildcard that shadows packages.
+
+This fixes a demonstrated unmet compatibility requirement with a narrow supported
+bootstrap; changing tsconfig paths alone was insufficient. Maintenance cost is
+one host-only preload/test pair plus10 command replacements, no runtime-image or
+data migration. Production dist startup and Nest builds do not use this preload.
+Primary API/behavior evidence: installed lib/config-loader.js,
+lib/tsconfig-loader.js/lib/register.js; upstream
+[explicit bootstrap API](https://github.com/dividab/tsconfig-paths#bootstrapping-with-explicit-params)
+and [TypeScript path origin](https://www.typescriptlang.org/tsconfig/paths.html).
+
+| Changed owner | Exact consumer paths / disposition | Focused verification planned |
+| --- | --- | --- |
+| scripts/register-tsconfig-paths.cjs (new) | installed root typescript/tsconfig-paths; direct --require before/after ts-node | Real subprocess loads; compiler/loader target equality; cleanup, builtins and package fallback; bad configs fail |
+| scripts/register-tsconfig-paths.test.mjs (new) | imported by existing scripts/backend.test.mjs / test:backend-tooling in .github/workflows/ci.yml | Standalone focused Node tests, no broad suite; snapshots use owned temporary configs only |
+| apps/gateway/package.json openapi:generate/openapi:check | root test:gateway:backend/test:external-client and CI preserve same command names; existing OpenAPI helper/schema/client inventory unchanged | Test exact registration and actual preload+ts-node with lightweight fixtures; no server/build or full OpenAPI handoff |
+| apps/{auth-service,user-service,settings-service,media-service,taxonomy-service,product-service,blog-service,order-service}/package.json test:debug | Existing debug commands retain inspector/ts-node/Jest args, replace preload path only | Read all command consumers and assert exact wiring; no interactive debugger/Jest startup |
+| tsconfig.base.json; apps/{auth-service,user-service}/tsconfig.spec.json | Preserve previously restored bytes. BaseUrl-free variants tested in isolated fixtures | Exact saved-original comparison and no compiler/resolver/config diff |
+| root/owner package dependencies; pnpm-lock.yaml; docker/backend.Dockerfile; scripts/docker/backend-build-graph.mjs; scripts/backend-dev.mjs | No dependency or lifecycle/build command change; host-only preload not invoked by selected Nest build/production start. No new Docker COPY needed | Manifest dependency/importer identity unchanged; trace build inputs rather than rebuilding |
+| Gateway routes/proto/OpenAPI/api-client generators; Media scanner/storage; Prisma/F4 | No contract/content/behavior changes; preflight not applicable unless new findings require changing those owners | Existing accepted evidence preserved; no runtime/Docker/ClamAV operation |
+| docs/current-focus.md; AI_CONTEXT.md; docs/architecture/api-and-proto-versioning.md | Record current wrapper and bounded next D5 gate; keep D4 deferred/D7 accepted | Final consumer/status/link review |
+
+### D5 runtime alias source result - source preparation (operator result below)
+
+Implemented scripts/register-tsconfig-paths.cjs and its focused Node regression
+suite. The preload asks installed TypeScript to parse/inherit config, selects
+explicit project options or local tsconfig/jsconfig, supplies the absolute
+base/declaring path origin and wildcard policy to tsconfig-paths.register, and
+exports the library's cleanup callback. It does not implement another Node
+module hook. Legacy baseUrl and TS_NODE_BASEURL still permit implicit bare-import
+matching; paths-only configs do not invent it. Builtins/package fallback and
+cleanup stay with the original library. CLI project selection explicitly takes
+precedence over environment selection, consistent with the requested project.
+
+All9 owner manifests change only10 preload command strings. No dependency,
+version, other command, root package or lock change. Actual root+9 owner require
+contexts agree on TypeScript5.9.2, ts-node10.9.2 and tsconfig-paths4.2.0. Exact
+saved-original checks confirm tsconfig.base.json and Auth/User spec configs stay
+unchanged. No compiler/deprecation/moduleResolution migration is applied here.
+
+Focused tests use real Node/ts-node subprocesses and owned temporary files, not
+a mocked resolver. They cover legacy/baseUrl-free root paths, exact/wildcard and
+multi-level/multiple extends, child paths/base override, JSONC/local jsconfig,
+project file/directory/CLI precedence, relative/absolute environment base,
+package fallback and builtin identity, cleanup and both preload orders, actual
+ts-node CLI and Gateway-style relative preload/nested entrypoint, invalid
+config/project denial, exact10 command registrations and all9 real owner configs.
+Copied owner configs resolve fixture producer files to independently asserted
+absolute paths, not node_modules fallback. A separate legacy reference keeps
+these tests compatible with the planned baseUrl removal; fixtures do not force
+the real configs to retain baseUrl. No installed dist artifacts are required by
+this early-CI suite. Actual interactive Jest/debugger/service startup was not run.
+
+Preparation failures were corrected without weakening assertions: the first run
+was26/27 with malformed-JSON diagnostics hitting a Windows TS Debug Failure
+because config filenames had backslashes. Normalize only the compiler input
+filename to forward slashes; malformed JSON now produces the required config
+error before entrypoint execution. Initial lint also lacked CJS require/module
+globals. Declare those platform globals and narrowly allow only the5 required
+node/compiler/loader require imports; no lint rule is disabled. Only no-input
+diagnostic18003 is irrelevant to JS alias registration; all other parser errors
+remain fatal and actual compilation gates are untouched.
+
+| Check | Observed result |
+| --- | --- |
+| fnm exec --using=24.22.2 node --test scripts/register-tsconfig-paths.test.mjs | exit0;30/30, zero skips,15.4s; CI=true/GITHUB_ACTIONS=true |
+| fnm exec --using=24.22.2 pnpm.cmd exec eslint scripts/register-tsconfig-paths.cjs scripts/register-tsconfig-paths.test.mjs --max-warnings 0 | exit0, no warnings |
+| node --check scripts/register-tsconfig-paths.cjs and scripts/backend.test.mjs, pinned Node24.22.2 | both exit0 |
+| Saved original config byte comparison and manifest compatibility review | exit0;3 restored configs exact;9 manifests/10 commands only; all other manifest fields unchanged |
+| git diff --check | exit0 at source/consumer review; final documentation check follows |
+| Actual Gateway openapi:check / interactive test:debug | At source handoff not run; subsequent OpenAPI operator result is recorded below. Interactive debugger remains unverified |
+
+Evidence: .ci-evidence/dependency-review/d5-runtime-alias/2026-11-10/
+preload-final-tests.log, preload-final-lint.log, manifest-compatibility.json and
+checkpoint.json. Earlier29-case receipt preload-tests.log remains preserved.
+The dated report is portable summary; raw receipts remain ignored/local.
+
+Impact/handoff review: all10 legacy direct-register invocations in owner manifests
+are replaced; no other command consumer was silently omitted. Existing root
+test:backend-tooling imports the focused suite and CI already runs it, so its
+command/workflow registration remains unchanged. Root script-list assertions,
+Gateway OpenAPI file/helper/contracts and generated client/proto inventories do
+not change. No schema regeneration, broad suite or contract-preflight execution
+is needed to validate this source-only bootstrap; actual OpenAPI freshness is the
+targeted operator check before advancing. TS sources/options did not change, so
+unchanged133-file test-type/D7 native evidence is retained rather than repeated.
+
+Production dist and selected Nest builds do not execute these dev-only commands;
+no Docker COPY/service dependency or install is introduced. The host preload
+uses declared root dev tools. No service/DB/ClamAV operation, image build or app
+launch occurred. D4 DEFERRED, D7 accepted, F4 deferred; D5 overall stays open.
+
+Historical handoff, now completed by the operator: with repository root,
+installed cohort/shared outputs and the existing evidence directory available,
+pinned pnpm --filter @nebula/gateway
+openapi:check, log to gateway-openapi-check.log in this evidence directory,
+capture LASTEXITCODE immediately. Expected exit0 and unchanged tracked schema.
+On nonzero retain the first meaningful error and stop; do not generate a schema
+to mask the failure. Exact PowerShell handoff is in current-focus. Only after
+that receipt continue the already-listed D5 compiler/resolver/peer and bounded
+baseUrl migration. No Docker recovery repeat or new scanner task is requested.
+
+### November 10 session closeout - operator OpenAPI check recorded
+
+Operator reports `fnm exec --using=24.22.2 pnpm.cmd --filter @nebula/gateway
+openapi:check` exit0. Agent read the existing370-byte
+.ci-evidence/dependency-review/d5-runtime-alias/2026-11-10/gateway-openapi-check.log;
+its recorded modification time is2026-11-10T14:35:16.4772162Z, not a separately
+established process completion time. The log contains only the pnpm package/task
+banner and `ts-node -r ../../scripts/register-tsconfig-paths.cjs
+src/openapi/openapi-file.ts --check`. No error text, explicit exit-code line,
+schema hash/diff or unchanged-schema message appears. Exit0 attribution is the
+operator's report, not an invented log field.
+
+Read-only source inspection of apps/gateway/src/openapi/openapi-file.ts confirms
+--check selects checkGatewayOpenApi: read stored JSON, render generated JSON,
+compare exact text, throw gateway_openapi_document_stale on mismatch. That path
+does not write the schema. Combined with reported exit0, evidence supports a
+successful schema comparison at execution time. The log alone cannot prove
+unchanged pre/post file bytes. Separate read-only Git status at closeout has no
+entry for apps/gateway/openapi/nebula-v1.openapi.json (no tracked staged/worktree
+change); it is not a hash-based custody proof. No regeneration or command rerun.
+
+Preserve30/30 focused regressions, prior lint/syntax exits0 and original-config/
+manifest compatibility receipts. Compiler5.9.2, ts-node10.9.2, tsconfig-paths4.2.0,
+three restored compiler configs and dependency/lock configuration are unchanged.
+No additional test, build, Docker, ClamAV, runtime or implementation operation
+was performed for this closeout. Existing checkpoint.json adds this operator
+result while retaining its earlier checks/source hashes; raw test logs remain.
+
+D5 alias-loader slice now has source/focused and actual operator OpenAPI-check
+evidence. D5 as a whole remains IN PROGRESS; interactive debugging, broader
+toolchain work and packaged/CI release gates are not certified. D4 remains
+DEFERRED under the demo-only stale-signature exception; D7 ACCEPTED; F4/cross-
+tenant DEFERRED; B0 and remaining maintenance gates OPEN.
+
+Next already-planned action, not started: bounded backend baseUrl removal in
+tsconfig.base.json, apps/auth-service/tsconfig.spec.json and
+apps/user-service/tsconfig.spec.json using the corrected preload with focused
+compiler/runtime alias verification. Node10/module-format and compiler/test/lint
+peer decisions remain separate D5 compatibility work. Session stops here; no
+outstanding immediate OpenAPI/recovery command or scanner action is requested.
+
+## November 11 D5 bounded backend baseUrl cleanup - preparation
+
+Resume the explicitly planned3-config cleanup, after the compiler-aware runtime
+preload's30 focused regressions and operator Gateway openapi:check exit0. Re-read
+AGENTS.md, AI_CONTEXT.md, current-focus, adopted TODO and this report. November10
+log still records only the corrected preload/--check banner, with no error or
+exit-code/hash/diff line. Exit0 is operator-supplied; the read-only checker compares
+exact rendered/stored text. No before/after schema-byte claim is inferred. This
+receipt accepts that earlier input cohort, not this upcoming config change.
+
+Classification: stale backend compiler configuration; baseUrl is no longer needed
+to anchor explicit paths. Earlier removal was blocked by a confirmed runtime
+loader mismatch, now corrected with the retained library's supported register API.
+Change only tsconfig.base.json and Auth/User tsconfig.spec.json: remove baseUrl,
+prefix path substitutions with ./, retain exact targets and all other options.
+No TypeScript/ts-node/loader/moduleResolution/module-format/package/lock upgrade.
+Web's independent baseUrl, legacy node10 and broader D5/D6 cohorts remain tracked,
+not silently completed. D4 remains DEFERRED, D7 ACCEPTED and F4 DEFERRED.
+
+| Owner / exact consumers traced | Action / verification |
+| --- | --- |
+| tsconfig.base.json; apps/auth-service/tsconfig.spec.json; apps/user-service/tsconfig.spec.json | Check current originals and accepted preload/test hashes; capture config inputs before mutation. Remove only3 backend anchors and preserve targets |
+| All55 contexts enumerated in .ci-evidence/dependency-review/d5-baseurl/2026-11-10/prepared-resolution.json | Reuse installed compiler API comparison before/after against current authored imports; no repeated broad suite |
+| scripts/register-tsconfig-paths.cjs; scripts/register-tsconfig-paths.test.mjs | No implementation change. Re-run only the existing real-owner-config regression affected by new config data; preserve other unchanged fixture evidence |
+| apps/gateway/package.json OpenAPI commands; apps/{auth-service,user-service,settings-service,media-service,taxonomy-service,product-service,blog-service,order-service}/package.json debug commands | Actual installed Node/preload/ts-node resolve-only probe across9 source contexts plus Auth/User spec contexts, before/after; no entrypoint/service launch. Full changed-input OpenAPI check remains operator-owned |
+| scripts/check-backend-test-types.mjs; Auth/User source/spec configs; packages/api-client/test/tsconfig.{browser,react-native}.json | Focused no-emit types and8-service test-type gate are newly relevant because inherited config inputs change |
+| scripts/backend-dev.mjs; scripts/docker/backend-build-graph.mjs; docker/backend.Dockerfile | Existing watched/copied root config input remains tracked. No graph/watch/image execution or new COPY needed |
+| Gateway routes/proto/OpenAPI schema; packages/api-client/scripts/generate-client.mjs; generated inventories; Prisma | No contract/schema/code changes or regeneration. No broad contract preflight handoff; targeted OpenAPI command pending operator |
+| docs/current-focus.md; AI_CONTEXT.md; docs/architecture/api-and-proto-versioning.md | Reconcile active checkpoint, actual evidence and source/operator distinction; update alias note if it still implies root baseUrl is retained |
+
+Prerequisites/proofs pending at this preparation entry. Do not reuse compiler-only
+parity as runtime acceptance; verify the installed loader, independent path identity
+and unchanged package/lock state before handing off the changed-input CLI check.
+
+### November 11 bounded baseUrl cleanup - agent gates passed, operator check pending
+
+Applied only the prepared3-config change: removed baseUrl from tsconfig.base.json
+and apps/{auth-service,user-service}/tsconfig.spec.json; prefixed their existing
+path substitutions with ./ so declaring origins/targets stay explicit. All other
+options, TypeScript5.9.2, ts-node10.9.2, tsconfig-paths4.2.0, CommonJS and node10
+remain unchanged. No dependency/lockfile/manifest, schema, generated artifact or
+preload implementation change. Root/owner configuration formatting is retained;
+JSON parsing plus diff review validates the minimal edits without wholesale
+formatting. No deprecation suppression was added. Web baseUrl remains D5-owned.
+
+Prerequisites exit0: accepted preload/test source hashes match November10, all3
+current originals match their saved restored values, installed Node24.22.2 and
+compiler/loader cohort match, lock SHA256 matches the accepted receipt. Recorded
+prerequisites.json before editing. Accepted Nov10 OpenAPI exit0/log review was
+reconciled without rerunning the command; it is historical input-cohort evidence.
+
+Independent before/after checks:
+
+| Check / exact command scope | Actual result |
+| --- | --- |
+| Installed TypeScript API, current55 config contexts, before/after actual applied files | both exit0;5279 authored imports/672 alias uses; zero resolved destination/extension/package identity differences; file inventory unchanged |
+| Installed Node24 + corrected preload + owner ts-node/register, require.resolve only | before/after exit0;11 contexts/20 aliases;9 source configs @nebula/protos/@packages/config plus Auth/User spec @/main. Resolved physical files match independent expected producer/main paths and the saved baseline |
+| fnm exec --using=24.22.2 node --test --test-name-pattern '^all nine real owner configs' scripts/register-tsconfig-paths.test.mjs | exit0;affected1/1, zero skips, CI=true/GITHUB_ACTIONS=true. New root config data exercises the prior runtime failure boundary |
+| pinned pnpm --filter @nebula/auth-service exec tsc -p tsconfig.json --noEmit and tsconfig.spec.json | both exit0 |
+| pinned pnpm --filter @nebula/user-service exec tsc -p tsconfig.json --noEmit and tsconfig.spec.json | both exit0 |
+| pinned pnpm --filter @nebula/api-client exec tsc -p test/tsconfig.browser.json --noEmit and test/tsconfig.react-native.json | both exit0 |
+| fnm exec --using=24.22.2 node scripts/check-backend-test-types.mjs | exit0;8 services/133 files, zero errors |
+| git diff --check and exact3-config diff | exit0; only anchors/substitution prefixes/newline changed; no module-format/resolver/target change |
+
+All pnpm commands above use fnm exec --using=24.22.2 pnpm.cmd. Actual resolve-only
+probes load compiler/loader code but never execute application source or connect
+to a service. This is installed resolver evidence, not app/native runtime proof.
+The other29 fixture cases do not read the changed repository config; their
+November10 passing evidence/source hashes remain applicable. No full30-case
+rerun, broad Jest suite, build, dependency install, Docker/Compose, ClamAV,
+database or native service operation was performed.
+
+Evidence directory: .ci-evidence/dependency-review/d5-baseurl/2026-11-11/.
+prerequisites.json; {prepared,applied}-resolution.json (exact55 config list and
+original/candidate inputs); {prepared,applied}-runtime-aliases.json (all11 exact
+config contexts/results); affected-runtime-regression.log; backend-test-types.log;
+scoped-types-summary.log and6 individual scoped type logs; checkpoint.json.
+No previous receipt/log was overwritten. One-off inline probes reuse the earlier
+comparison method; no new shipped script/test family or dependency is introduced.
+Receipt collection initially read PowerShell Tee-Object's UTF-16LE/BOM summary as
+UTF-8 and rejected its line count. Corrected the collector's BOM decoding, then
+verified all6 unique exit0 lines without rerunning any checks. checkpoint.json
+records the actual encoding. This was a receipt-parser issue, not a type failure;
+the collector's process exit is now captured before the separate diff check.
+
+Impact table revisited: all3 changed owners and inherited compiler contexts are
+covered; actual debug/OpenAPI alias paths retain producer identities. The loader,
+its command inventory and other fixtures are unchanged. Root config remains an
+existing graph/watch/COPY input, so no tooling/Docker edit is needed and actual
+image/watch acceptance is not claimed. Existing architecture versioning notes
+already describe compiler-aware baseUrl-free loading and require compiler/runtime
+proof, so no note change is needed. Gateway/proto/client route/schema inventories
+are unchanged; no generation or broad contract-preflight handoff is involved.
+D7 native/feature evidence remains historical acceptance for its tested inputs.
+
+Next operator action: rerun the existing Gateway openapi:check against the new
+configuration, capture immediate LASTEXITCODE and output in this directory's
+gateway-openapi-check.log. Expected exit0/read-only generated-stored agreement.
+The Nov10 log has no hashes/diff and cannot certify this changed cohort. On any
+nonzero return the first meaningful error with the log; do not regenerate schema
+to conceal failure. Exact PowerShell handoff is in current-focus. No reinstall,
+image build, Docker recovery or additional suite is requested.
+
+Agent-side bounded cleanup passes; full changed-input Gateway CLI remains
+operator-owned/PENDING. D5 overall remains OPEN for node10 and compiler/test/lint/
+peer/security obligations. D4 DEFERRED, D7 ACCEPTED, F4/cross-tenant DEFERRED;
+D6/D8-D12/B0 remain OPEN. After operator receipt review, continue that existing
+D5 compatibility review without promoting a new version or optional architecture.
+
+### November 11 bounded baseUrl checkpoint - ACCEPTED
+
+Operator reports changed-input Gateway openapi:check exit0. Reviewed
+.ci-evidence/dependency-review/d5-baseurl/2026-11-11/gateway-openapi-check.log:
+the corrected ts-node preload and --check invocation appear without error text.
+The log itself has no exit-code line, schema hash/diff or explicit unchanged
+message. Exit0 is operator-supplied. The inspected read-only checker compares
+exact rendered/stored schema text; successful comparison is supported, not a
+pre/post file-byte proof. Separate current Git status has no schema entry.
+
+All required evidence for this bounded3-config slice is now present: unchanged
+compiler target resolution, real runtime alias parity, affected regression and
+focused type gates, minimal diff review and actual operator CLI result. Mark
+**backend baseUrl cleanup ACCEPTED**, not D5 overall. Prior30/30 fixture evidence
+and all November10/11 receipts remain preserved; no checks are rerun to accept it.
+No dependency, version, module-format, resolver, schema or runtime change beyond
+the already-verified3-config cleanup. D4 DEFERRED, D7 ACCEPTED, F4 DEFERRED;
+B0/D6/D8-D12 and remaining D5 obligations stay OPEN.
+
+Next explicitly planned D5 action starts now: review legacy node10/CommonJS and
+compiler/test/lint peer compatibility before choosing a coherent supported
+cohort. This is not a blanket ESM conversion. Trace7 explicit backend node
+settings plus inherited defaults; Web's8th setting stays separately deferred.
+Record actual installed peer constraints and primary-source compatibility;
+evaluate modern resolution candidates in memory before any source promotion.
+No broad suite, package install, image/Docker or native service command.
+
+### November 11 D5 compiler/test/lint cohort review - trial preparation
+
+Classification: confirmed migration compatibility constraints, not defects in
+the accepted TypeScript5.9.2 configuration. No compiler/resolver or dependency
+upgrade is promoted by this review. Installed metadata covers all19 workspace
+manifest contexts in
+.ci-evidence/dependency-review/d5-cohort/2026-11-11/installed-matrix.json.
+Auth's actual lint require context resolves typescript-eslint8.44.1; root lint
+deliberately borrows that context. A missing direct root resolution is not proof
+that lint is broken. Web's separate8.48.1 cohort remains deferred.
+
+| Current / candidate boundary | Evidence and disposition |
+| --- | --- |
+| TypeScript5.9.2; ts-jest29.4.4; Jest30.2.0; ts-node10.9.2; tsconfig-paths4.2.0 | Installed identities inspected; ts-jest's declared TS range is >=4.3 <6. No direct compiler6 upgrade against that installed transformer. |
+| Seven explicit backend node10 settings | apps/{settings-service,realm-auth-service,gateway,tenant-authority-service,media-service}/tsconfig.json; apps/{auth-service,user-service}/tsconfig.spec.json. Trace inherited CommonJS/node10 in tsconfig.base.json and other owner/package configs too; Web's test config is the8th explicit setting and remains separately deferred. |
+| Real Product/Gateway source with in-memory Node16 and NodeNext pairs | Four no-emit checks exit0 under installed TS5.9.2; both keep own sources CommonJS (Product57, Gateway85 files). This is source feasibility, not emit/Jest/runtime or TS6 acceptance. Evidence: installed-mode-trials.json. |
+| Product isolatedModules/metadata prerequisite | Installed ts-jest emits a hybrid-mode warning unless isolatedModules=true. In-memory NodeNext+isolatedModules exposes six TS1272 diagnostics: default-product-taxonomy.initializer.ts:34,35; product/product.service.ts:287-289; taxonomy/taxonomy.service.ts:41. ClientGrpc is a type used by decorated injections with explicit tokens. Any import-type correction must preserve tokens and emitted Nest class metadata; no production source was edited. |
+| Gateway test imports | In-memory NodeNext spec probe exits0 as a diagnostic collection but reports4 candidate errors (TS2307 twice, TS2835, cascading TS7006) in apps/gateway/test/app-module.spec.ts. Its dynamic imports/import queries need resolution-aware treatment and actual Jest regression, not extension rewriting without proof. Existing source still passes current configuration. Evidence: isolated-gateway-spec.json. |
+| Probe preparation correction | Initial exploratory probe exited1 after completing Product/Gateway source diagnostics because it assumed a nonexistent Product tsconfig.spec.json. Product Jest actually uses tsconfig.json. Captured results retained in isolated-source-observations.json; only the remaining actual Gateway spec probe was run. This failure is not an application/test regression or a four-config pass. |
+| Compiler API consumers | scripts/register-tsconfig-paths.cjs and its30 regressions; scripts/check-backend-test-types.mjs; packages/api-client/scripts/generate-client.mjs; compiler-driven config/alias proofs and ts-node/Jest config loading must be tested with the candidate compiler itself, including guarded pathsBasePath metadata. |
+| Test/lint consumers | Root/owner manifests, Jest/ESLint configs and tsconfig trees; script/debug/OpenAPI consumers traced in prior ledger remain applicable. No new Gateway/RPC/protobuf/DTO/OpenAPI contract is changed, so contract regeneration/preflight is not required for metadata review or isolated dependency installation. |
+| Preserved/deferred consumers | Root package.json/pnpm-lock.yaml, application/package sources/configs, Docker inputs, Prisma/D7, schema/client inventory and existing30/30 tests unchanged by this review. No repeated broad suite, build, database or runtime proof. SWC helpers, redundant Helmet types, parent-owned audit fixes and D6/D8-D12/B0 remain open under their existing items. |
+
+Official registry metadata (no tarball/package installation) identifies TS7.0.2,
+ts-jest29.4.15 (TS>=4.3 <7), typescript-eslint8.72.2 (TS>=4.8.4 <6.1,
+ESLint8/9/10), ESLint10.14.0, @eslint/js10.0.1 and Jest30.5.2. Thus TS7 is
+currently outside both transformer/parser peer ranges; it is not a drop-in
+upgrade for this compiler-API project. TS6.0.3 is a **trial bridge**, not an
+accepted exception or workspace selection. Published peer agreement alone does
+not establish working code or security. Sources: [official npm registry](https://registry.npmjs.org/ts-jest/29.4.15),
+[TypeScript-eslint supported versions](https://typescript-eslint.io/users/dependency-versions/),
+[TypeScript module formats](https://www.typescriptlang.org/docs/handbook/modules/reference.html),
+[TS6 migration notes](https://www.typescriptlang.org/docs/handbook/release-notes/typescript-6-0.html).
+Metadata receipts: upstream-latest.json, upstream-bridge.json,
+upstream-test-peers.json in this cohort evidence directory.
+
+Prepared an isolated, exact-version trial manifest in that directory's pilot/:
+TS6.0.3, ts-jest29.4.15, Jest30.5.2, typescript-eslint8.72.2,
+ESLint10.14.0/@eslint/js10.0.1 and prettier-plugin5.5.7; retain installed
+ts-node10.9.2, tsconfig-paths4.2.0, Node24 type/Jest types and Prettier3.6.2.
+The local empty workspace and --ignore-workspace prevent parent workspace
+installation. No backend postinstall/generated-client lifecycle is needed in
+this tooling-only trial. Node24.22.2/pnpm10.17.1 required; installation and audit
+are operator-owned. Do not copy this manifest into the project or refresh its
+workspace lock. Trial is PREPARED, not INSTALLED, VERIFIED or ACCEPTED.
+
+Next operator action: isolated install with scripts disabled and strict peers,
+then full-scope trial audit. Preserve logs, candidate lock and any nonzero result;
+do not retry/force-fix or promote. Verify root lock SHA remains
+192e98e1958ceeef153e855e3a0363044e654f0e87698e744be0aaf10c4ccab5.
+Exact handoff is in pilot/README.md. After receipt review, agent-owned next gate
+is candidate compiler APIs/preload, ts-node/Jest hybrid/decorator fixtures and
+typed lint. Then select/apply only a proven cohort, trace all affected consumers,
+run focused types/lint/regressions and hand off affected broad/CLI proofs.
+Do not disable diagnostics, metadata or assertions to obtain compatibility.
+D5 IN PROGRESS; D4 DEFERRED, D7 ACCEPTED, F4 DEFERRED; D8/B0 and remaining gates OPEN.
+
+Preparation receipt: official exact-version metadata validates15 direct trial
+pins, selected direct peer ranges and Node24.22.2 engines; exit0, evidence
+pilot-metadata-check.json. This is not an installed transitive peer/security
+proof. No tests were repeated for OpenAPI acceptance. In-memory compiler probes
+are diagnostic experiments, not accepted candidate tests. Agent handoff contains
+no known current-cohort preparation failure; candidate source blockers are named
+and deliberately prevent promotion. Local ignored evidence is not portable in
+Git by itself; current-focus/report preserve the checkpoint and candidate scope.
+Final preparation review: git diff --check exit0; root package.json/lock and
+Gateway schema have no Git diff; root lock SHA matches; pilot has no node_modules
+or lock yet. Cohort checkpoint.json records PREPARED/operator install-audit pending.
+
+### November 11 D5 Glob10/minimatch investigation - REVIEW COMPLETE, remediation pending
+
+This supersedes the earlier next-action instruction to install the pilot. The
+operator install.log ends successfully:382 packages,2m08.5s, selected direct
+versions present. No independent numeric installation exit receipt is in that
+log. Preserved audit.json reports1 low/4 moderate, zero high/critical; neither
+installation completion nor zero high findings constitutes security acceptance.
+The pilot, not the root workspace, contains TS6.0.3/Jest30.5.2/ESLint10.14.0.
+Root/compiler/dependency settings remain unchanged.
+
+User ACCEPTED the bounded Glob13 async checkpoint: portable harness2/2, exit0,
+one directory read/zero reads after abort/zero in-flight after drain. Resolutions
+through reporters/config/runtime all reach the same Glob13.0.7. Evidence:
+.ci-evidence/dependency-review/d5-cohort/2026-11-11/pilot/
+glob13-portable-evidence-1c4f6fe0-be6f-4e64-ad23-8eca9f9a96bd/after.json.
+Original harness/failed receipt remain unchanged. This accepts only that async
+cancellation checkpoint; it does not fix minimatch10 inside Glob13, Glob10,
+all sync/stream paths or the audit's broad version-range discrepancy.
+
+#### Installed dependency tree and consumers
+
+Reconstructed actual package bindings/declared ranges from382 installed pilot
+package nodes; no pnpm command, installation or application execution used.
+Full physical paths, manifest hashes and incoming edges: installed-tree.json in
+the new investigation evidence directory below. Relevant edges:
+
+```text
+jest30.5.2 -> @jest/core30.5.2
+  -> @jest/reporters30.5.2 -> glob13.0.7 (^13.0.6)
+  -> jest-config30.5.2 -> glob13.0.7 (^13.0.6), deepmerge4.3.1 (^4.3.1)
+  -> jest-runtime30.5.2 [via runner/runtime] -> glob13.0.7 (^13.0.6)
+  -> @jest/transform30.5.2 -> babel-plugin-istanbul8.0.0 (^8.0.0)
+       -> test-exclude7.0.2 (^7.0.1)
+            -> glob10.5.0 (^10.4.1) -> minimatch9.0.9 (^9.0.4)
+            -> minimatch10.2.6 (^10.2.2)
+glob13.0.7 -> minimatch10.2.6 (^10.2.2)
+eslint10.14.0 -> minimatch10.2.6 (^10.2.6)
+eslint10.14.0 -> @eslint/config-array0.23.5 -> minimatch10.2.6 (^10.2.4)
+typescript-eslint8.72.2 -> parser/typescript-estree8.72.2
+  -> minimatch10.2.6 (^10.2.2)
+```
+
+The abbreviated runner/parser edges describe ancestry, not additional direct
+dependencies. @jest/transform30.5.2 is also consumed by reporters, babel-jest,
+jest-snapshot, jest-runtime and jest-runner; babel-jest30.5.2 independently consumes
+babel-plugin-istanbul8.0.0. jest-config30.5.2 is reached through core and jest-cli.
+All immediate vulnerable-package parents, not just audit representative paths,
+are in installed-tree.json. No conclusion about root production bindings follows.
+
+| Finding / exact installed consumer | Static evidence and practical exposure |
+| --- | --- |
+| Glob10.5.0 cancellation, confirmed dependency defect | dist/{commonjs,esm}/walker.js: four abort checks call cb() then continue in walkCB, walkCB2, walkCBSync, walkCB2Sync (CommonJS187/195/251/259). Both formats have4 missing returns. Accepted Glob13 has4 immediate returns in each format. test-exclude7.0.2/index.js:105-129 uses glob.sync/glob with no AbortSignal. The specific post-cancellation budget bypass is therefore not established through that inspected caller; the library defect remains real. |
+| minimatch9.0.9/10.2.6 amplification, confirmed dependency defect | CommonJS index.js firstPhasePreProcess:448/455 appends transformed rows while iterating to a fixpoint, without row/cell growth bounds. secondPhasePreProcess:532/539 compares every row pair. Equivalent ESM code present. Requires adversarial patterns and optimizationLevel>=2. Glob10/13 force level2 in dist/commonjs/glob.js:153/154, so both coverage and Jest glob consumers can enter this path even though Glob13 cancellation is accepted. |
+| Direct ESLint/config-array/parser/test-exclude minimatch consumers | eslint/lib/eslint/eslint-helpers.js:33/210/290 and config-array/dist/cjs/index.cjs:245/422 use dot:true matchers; typescript-estree/dist/useProgramFromProjectService.js:244 uses dot:true for allowDefaultProject; test-exclude/index.js:98 uses dot:true for include/exclude. These inspected calls do not request level2; default level1 avoids this particular amplification path. It is not a blanket security exemption. |
+| Jest Glob13 consumers | @jest/reporters/build/index.js:442 expands coverage thresholds; jest-config/build/index.js:1879 expands projects; jest-runtime/build/index.js:71 expands module-name candidates. Inspected calls are synchronous without signals, but Glob still constructs level2 minimatch patterns. Repository-owned configurations are the usual input; untrusted config/patterns can exhaust developer/CI resources. No customer HTTP request path was identified in this tooling tree. |
+| deepmerge4.3.1, unresolved | jest-config30.5.2 merges preset/default/global objects. Prior low-severity prototype-poisoning advisory has no published patched release. No fix, exception or acceptance is introduced by this investigation. |
+
+#### Fix/API review and backport viability
+
+Official registry review still finds no newer Glob10 or minimatch9/10 patch.
+Current Glob14.0.4 uses minimatch^11.0.5; current minimatch is11.0.8 (Node20 or22+).
+Jest30.5.2/ESLint10.14.0 remain latest parents and still declare the affected
+major ranges. test-exclude8.0.0 uses Glob^13.0.6/minimatch^10.2.2, remains outside
+babel-plugin-istanbul8's test-exclude^7 range, and does not resolve minimatch.
+Updating that parent alone is therefore insufficient.
+
+Published advisory fix floors remain Glob14.0.2/minimatch11.0.1. Current upstream
+source matters: minimatch11.0.1 stops splitting at its pattern cap and skips
+pairwise deduplication above1000 rows. Current11.0.7/11.0.8 instead reject expansion
+before mutation/allocation at the row/copy-cell limits (default100000 rows,
+1000000 copied cells), then perform bounded deduplication. Their two relevant
+methods are byte-identical in the captured source. The earlier partial expansion
+can change which paths match; do not copy only that older silent-cap behavior.
+
+| Alternative | Feasibility, compatibility cost and recommendation |
+| --- | --- |
+| Backport Glob10's four early returns in both CJS/ESM | Technically local and API-preserving by source inspection. Same callback/processor pattern exists in pinned Glob13 source. Types/exports remain intact. First recommended implementation slice, separately authorized; no runtime proof for Glob10 exists yet. |
+| Backport minimatch preprocessing resource bounds and bounded deduplication to9/10 | Technically feasible without changing the RegExp-based parser, public exports, makeRe(), Minimatch.set representation or Glob consumers. Adapt current upstream guards/algorithm only; do not wholesale-copy11's class/private helpers or unrelated Windows fixes. Version10 already declares braceExpandMax;9 does not. For9 prefer internal limits rather than silently introducing a new public option. Rejection of over-budget input is an intentional new RangeError behavior that must be tested and surfaced. Matching/type/packaging proof remains mandatory; feasibility is not acceptance. |
+| Pair Glob14/minimatch11 under actual parents | Fallback only if bounded backports cannot preserve correctness or maintainability. Glob10/13 pattern.js:105/109 explicitly tests instanceof RegExp;11's Matcher entries are incompatible. Never replace only their minimatch. Pair glob+matcher and review all affected parent ranges, path/ignore semantics and dropped/internal APIs. Node24.22.2 fits engines and no direct TS6 peer conflict is identified, but parent ranges reject the proposed majors and runtime compatibility is unverified. |
+| Replace Jest/ESLint or silently lower optimization | Not justified. Existing runners can retain their APIs through bounded corrections. Runner replacement adds migration scope; disabling matching behavior or truncating results is not remediation. |
+
+Sources: [Glob13 pinned walker](https://github.com/isaacs/node-glob/blob/84709f51a065811e88b61e41532bb9bf717fe15c/src/walker.ts),
+[minimatch11.0.8 pinned preprocessing](https://github.com/isaacs/minimatch/blob/35c928bb604f2a93fb8ee06bb8db5accefc3facb/src/index.ts),
+[minimatch API changes](https://github.com/isaacs/minimatch/blob/v11.0.7/changelog.md),
+[Glob14 changes](https://github.com/isaacs/node-glob/blob/v14.0.4/changelog.md),
+[Glob advisory](https://github.com/advisories/GHSA-3g3m-2fjr-6pw4),
+[minimatch advisory](https://github.com/advisories/GHSA-g3hv-75wg-m249),
+[deepmerge unresolved advisory](https://github.com/advisories/GHSA-gcqx-w48m-w2h4).
+
+#### Required focused proofs - proposed, NOT RUN
+
+| Proof boundary | Required cases |
+| --- | --- |
+| Glob10 correction | Exact parent resolution through Jest transform/Istanbul/test-exclude; unpatched bounded failure control and candidate fix; ordinary exact file set; pre-aborted and in-flight cancellation; callback accounting, zero post-abort reads, complete drain. Cover async/sync/stream paths and CJS/ESM entrypoints without broad Jest execution. Reuse accepted Glob13 evidence unless an input changes. |
+| minimatch9/10 correction | Controlled child-process deadlines for amplification inputs; row and copy-cell limits rejected before excessive allocation; bounded second-phase work. Cases below/at/above limits, long rows, level0/1/2, duplicates, braces/extglobs, **/.., dotfiles/negation, partial matching and preserveMultipleSlashes. No timing-only or signal-only assertion. Explicit expected positive/negative matches; no partial result truncation. |
+| API/matching preservation | CJS/ESM exports, makeRe/RegExp set entries, relevant TypeScript declarations, native Windows separator normalization plus POSIX behavior, drive/UNC roots, ignored directories and symlink traversal fixtures. Differential benign cases against each unchanged version, with independent expected sets for corrected edge cases. |
+| Real parent compatibility | test-exclude include/exclude/negation and glob/globSync; Jest project expansion, runtime glob lookup and coverage selection; ESLint flat config files/ignores and typed-lint default-project matching. Use each installed parent binding, not a separately resolved top-level module. These tests are required before candidate compiler/tooling or parent migration promotion. |
+| Security/evidence | Preserve original audit and installed/source hashes; inspect patch scope/version binding and re-audit only at the later authorized change gate. Same-version backports remain flagged by version-only audit: require exact patch provenance/regression disposition, never a blanket advisory ignore or false clean-audit claim. Deepmerge remains a separate blocker. |
+
+Next recommended task: separately authorize the isolated Glob10-only early-return
+backport prototype and focused proof preparation. Then review its evidence before
+implementing minimatch9/10 guards/deduplication. No operator runtime/build/install
+command is needed for this completed investigation. Paired migration is not the
+default. Backports require maintained, reproducible patches and a retirement path
+to parent-supported upstream releases; no patch, override or dependency change
+has been made now.
+
+Investigation evidence:
+.ci-evidence/dependency-review/d5-cohort/2026-11-11/
+glob10-minimatch-review-51323a96-b248-4fd1-83f7-de7271ff5793/:
+before.json, installed-tree.json, installed-source-identities.json,
+published-metadata.json, upstream-provenance.json, latest-minimatch-provenance.json,
+commit-pinned source captures. Source captures are data only, not applied patches.
+Only current-focus and this report require tracked edits; application/config,
+manifest/lock, original harnesses, receipts and CI consumers remain unchanged
+because no implementation/test-registration/contract changes occur. No tests,
+builds, installs or runtime operations executed. Review is COMPLETE; remediation
+and whole D5 remain OPEN. D4/F4 deferred; D7 accepted; D8/B0 remain OPEN.
+
+### November 11 D5 Phase2 Glob10 isolated backport - STOP, stream proof failure
+
+Authorized correction prepared against the exact installed Jest transform ->
+babel-plugin-istanbul8.0.0 -> test-exclude7.0.2 -> Glob10.5.0 binding. No installed
+package was edited. Candidate package and actual consumer were copied under
+.ci-evidence/dependency-review/d5-cohort/2026-11-11/
+glob10-backport-5105ea94-0c89-4eb1-b363-a4fdcdb73aaa/.
+
+Mandatory pre-change trace/scope.md and before.json record the requirement,
+consumer paths, existing38 Git entries, unchanged root/pilot manifests/locks and
+43 existing D5 evidence files. prepare.cjs verifies the dependency baseline,
+copies the vendor package byte-for-byte, and inserts only four early returns in
+each dist/{commonjs,esm}/walker.js: walkCB, walkCB2, walkCBSync, walkCB2Sync.
+All other package/type/manifest/source-map bytes match. Both diffs are preserved.
+
+| File | Original SHA256 | Isolated candidate SHA256 |
+| --- | --- | --- |
+| dist/commonjs/walker.js | 1138ced9d5429681a1740af32d13391a38184a3376d1d9d56eea64b7a43274a1 | a5d267e5c9260b09fe2c107f22b89391e5da9c71d23df3290b86bd82acff8cd2 |
+| dist/esm/walker.js | 3e15af549ecc74d8691982d571168fd4b0e38b494c2cbb3edcfb8f97d4036ac6 | d8f9ad324be2df34ee8d50cdb95218cbd6ce33e5c0b40bd68fb7926e2772693e |
+
+Candidate dependency junctions point to original installed packages; consumer
+copy links only its isolated Glob dependency to the candidate. Actual
+test-exclude7.0.2 code and manifest hashes are unchanged. Glob's minimatch9 and
+consumer's minimatch10 remain the original distinct bindings. This is a source
+prototype, not a pnpm patch/override/integration or a fixed installed graph.
+
+Preparation exit0; harness/runner syntax exits0. Primary command:
+fnm exec --using=24.22.2 node <evidence-directory>/run.cjs, bounded child30s,
+Node test deadline20s. Actual exit0, one fail-fast Node test/26 checks/zero skips:
+
+- Original unmodified CJS/ESM controls each reproduce4 directory reads,2 after
+  abort,0 outstanding after drain. This expected defect is not an unexpected
+  failed proof; it demonstrates harness sensitivity.
+- Candidate CJS/ESM promise and synchronous APIs preserve the exact expected3
+  files under native paths, POSIX-output mode and Windows-separator patterns.
+  Native execution is Windows; POSIX-style paths are not a native Linux proof.
+- Preabort:0 reads/0 after abort/0 outstanding. Recursive abort after the second
+  real directory read:2 reads/0 subsequent reads/0 outstanding after drain.
+  Exact abort reason retained. CJS/ESM results agree across10 comparisons.
+- Unmodified actual test-exclude7.0.2 consumer copy passes glob/globSync,
+  include/exclude, negated reinclude and shouldInstrument controls, compared to
+  original consumer and independent exact expected sets. No broad Jest suite.
+
+Additional stream-only proof was added to close the previously identified stream
+coverage gap without repeating those26 checks. Command: fnm exec --using=24.22.2
+node <evidence-directory>/stream-run.cjs. It exited1: Node testTimeoutFailure /
+ERR_TEST_FAILURE after15000ms. Last completed check was CJS globStreamSync
+preabort; next pending check was its recursive-abort case. No terminal stream
+outcome was recorded. Five stream checks passed first: CJS asynchronous stream
+ordinary/preabort/recursive cancellation and synchronous stream ordinary/preabort.
+Async recursive stream metrics2/0/0; both preabort stream metrics0/0/0.
+ESM stream and stream-parity cases were not reached. No cause is established
+beyond the timeout; do not label it a confirmed vendor defect or dismiss it as
+a harness-only problem. No further test, candidate edit or compensation followed.
+
+Source checks assert only the eight intended insertions; package inventories,
+original dependencies (Glob10/13, minimatch9/10 and test-exclude), existing D5
+receipts and all pre-existing changed files were hash-verified unchanged before
+tracking-document updates. Root lock remains
+192e98e1958ceeef153e855e3a0363044e654f0e87698e744be0aaf10c4ccab5.
+Git status remains the same38 entries; only current-focus/this report require
+intentional tracked-content updates to record the stop. Application contracts,
+CI registration, manifests and locks are unchanged; no preflight/build/live
+handoff is justified or pending from this result.
+
+Evidence: preparation.json (full original/candidate inventories and consumer
+bindings), commonjs-walker.diff, esm-walker.diff, regression-results.json,
+test-{stdout,stderr,output}.log, process.json, stream-{stdout,stderr,output}.log,
+stream-process.json and failure.json. Failed stream result has no completed
+stream-results.json: timeout occurred while awaiting the outcome; retain the
+process/log receipts as primary evidence rather than inventing an assertion.
+run.cjs refuses a completed result file. The stream runner has the same guard,
+but timeout left no result JSON, so that guard cannot protect its existing failed
+logs from a rerun. Do not rerun either original evidence path. Any authorized
+reproduction must use a fresh owned evidence copy/baseline and retain this failure.
+
+Recommendation: NOT READY for integration. Review the timed-out synchronous
+stream/event lifecycle against the harness first, then authorize any focused
+rerun explicitly. Native Linux execution remains unverified. Do not integrate,
+silently remove stream coverage, change dependencies, or begin minimatch work.
+D5 OPEN; Glob13 bounded async checkpoint ACCEPTED; deepmerge UNRESOLVED;
+D4/F4 DEFERRED, D7 ACCEPTED, D8/B0 OPEN. No installation, minimatch/Glob13 change,
+application edit, commit or push.
+
+## November 11 direction reset - close bounded D5 investigation, modernize all workspaces
+
+User-directed closeout supersedes ALL earlier immediate instructions to debug
+Glob10 streams, integrate custom backports, rerun completed Glob13 proofs, reinstall
+the already-installed pilot or resume ClamAV. Historical reports/receipts are
+preserved, not rewritten into acceptance. This closes the bounded investigation
+track; the D5 compatibility/security maintenance gate itself is still OPEN.
+
+| Obligation | Actual status / remaining risk |
+| --- | --- |
+| D4 / ClamAV | DEFERRED. Demo keeps daily28145/October6; staleness can miss newer malware. No further investigation/update/offline implementation. Production freshness remains open, with existing integrity/approval controls unchanged. |
+| D7 / Prisma | ACCEPTED. Root/9 SQL owners use7.10.1; current registry stable Prisma/client/PG adapter still7.10.1. Prisma's latest dist-tag points at8.0.0-rc.33, which is excluded. No reason to repeat accepted native/generated/migration evidence on unchanged inputs. |
+| Glob13 | ACCEPTED bounded async proof only:2/2/exit0, directory reads1/post-abort0/outstanding0; original failure retained. Does not resolve minimatch or every stream path. |
+| Glob10 | BLOCKED isolated prototype, NOT INTEGRATED. Primary26 checks/exit0; additional CJS globStreamSync recursive-abort timeout15000ms/exit1 after5 stream checks. Cause unresolved. Preserve all copies/diffs/receipts; do not debug or promote unless the selected upstream path demonstrably requires it. |
+| minimatch9/10 | UNRESOLVED. Resource-amplification exposure remains in tooling. Carry to supported parent upgrades and full-scope audit disposition; no custom backport work scheduled. |
+| deepmerge4.3.1 | UNRESOLVED low-severity prototype-poisoning through Jest configuration merging. No published patched release established; config/preset-controlled input, no customer HTTP path found in inspected tooling. Neither dismissed as dev-only nor accepted by this closeout. Review through ordinary parent upgrades; any residual risk needs explicit release disposition. |
+| F4 / cross-tenant | DEFERRED except critical dependency/security/integrity/release compatibility. No feature implementation. |
+| D6/D8-D12 and B0 | OPEN. Historical D1-D3/D7 acceptance preserved; it does not certify future candidate versions, images, full audit or hosted CI. |
+
+### Full workspace inventory - completed metadata checkpoint
+
+Scope is now dependency modernization across ALL19 projects, including apps/web.
+F7/D3 UI integration/new features remain deferred; Web dependency maintenance is
+no longer omitted because that feature work is deferred. Node24.22.2 and
+pnpm10.17.1 remain fixed. Supported upstream parents first; no speculative module
+conversion or indefinite third-party package maintenance.
+
+Inventory inspected every root/apps/*/packages/* manifest and actual installed
+resolution:19 projects,555 dependency declarations (46 workspace links),94 unique
+external direct package names plus18 override-only names. Official registry
+metadata collected for all112 names, zero lookup failures, command exit0.
+This is a direct-dependency/override inventory, NOT a complete transitive audit
+or an installation/compatibility pass. No package/config/lock changes or tests.
+
+Evidence directory:
+.ci-evidence/dependency-review/workspace-modernization/2026-11-11/
+inventory-d1e0378c-1076-4d64-b9fb-7e3f9b34e938/.
+workspace-installed.json contains exact19 owner manifests, sections/ranges,
+installed versions, physical paths, scripts and override policy.
+registry-stable-inventory.json contains112 current registry manifests with peers,
+engines, deprecations, timestamps and source URLs. inventory.csv and
+inventory-summary.json join owners/current/latest-stable. Stable-compatible
+candidates.json excludes Prisma's prerelease and records compatibility limits;
+selected-cohort.json owns the next preparation scope. Raw receipts are local/
+ignored; this report/current-focus preserve the portable decision and action.
+
+### Selected next cohort C1 - upstream compiler/test/lint
+
+Selection is PREPARATION ONLY, not a package change or acceptance. It advances
+the existing D5 obligation before the Nest12 framework cohort: current
+Nest schematics12.0.13 requires TypeScript>=6. Existing installed isolated pilot
+already contains the principal compiler/transformer/linter candidates; reuse it
+for focused checks instead of another installation or Glob investigation.
+
+| Package family | Installed workspace | Selected candidate / constraint |
+| --- | --- | --- |
+| Compiler | TypeScript5.9.2 across18 declaring owners |6.0.3 bridge: stable7.0.2 exceeds ts-jest29.4.15 TS<7 and typescript-eslint8.72.2 TS<6.1. Actual compiler API/preload proof is required; do not claim all-latest completion while this exception remains. |
+| Test runner/transformer/types | Jest30.2.0, ts-jest29.4.4; User also has @jest/globals29.7.0/@types/jest29.5.14 | Jest/@jest/globals30.5.2, ts-jest29.4.15, Jest types30.0.0. Keep generator/serializer/OpenAPI assertions; align actual User bindings rather than assuming uniformity. |
+| Backend/root/shared lint | ESLint9.36.0, typescript-eslint8.44.1 | ESLint10.14.0, @eslint/js10.0.1, typescript-eslint8.72.2, prettier-plugin5.5.7; config-prettier10.1.8 already current. |
+| Formatting/globals/Node types | Prettier3.6.2, globals16.4.0, Node types24.5.2; Web Node types20.19.25 | Prettier3.10.0, globals17.14.0, latest Node24 types24.19.2. Latest Node26 types are not the runtime-aligned choice. These newer leaf targets are metadata-only, not installed in the older pilot. No unrelated mass reformat. |
+| Host loaders | ts-node10.9.2, tsconfig-paths4.2.0 | Already latest stable; retain, but verify their actual behavior against the changed compiler. No loader/runner replacement by default. |
+| Web lint | ESLint9 with Next16.0.7 config and current React/import/a11y plugins | Latest import2.32.0/a11y6.10.2/react7.37.5 still exclude ESLint10. Latest9.39.5 is deprecated/EOL, not a supported closure. Carry an explicit compatibility blocker; do not force peers or silently certify9. Review latest Next config16.4.6/plugin ownership during its upstream cohort. |
+
+No forced ESM conversion is selected. Correct only demonstrated compiler6 config/
+resolver/ambient-type incompatibilities while preserving backend CommonJS
+execution and Web bundler behavior. Previously observed Product6 TS1272 and
+Gateway spec4 NodeNext diagnostic experiments remain candidate prerequisites,
+not proof that a particular migration config must be adopted. TS6 changes default
+ambient types; explicit Node/Jest environments and browser/RN exclusions require
+focused review.
+
+Exact trace starts at18 declaring manifests from selected-cohort.json, plus
+packages/protos/package.json as an inherited tool consumer; root/owner Jest and
+ESLint configs; tsconfig.base.json and owner/package tsconfigs;
+scripts/register-tsconfig-paths.cjs/.test.mjs;
+scripts/check-backend-test-types.mjs;
+packages/api-client/scripts/generate-client.mjs; browser/RN test tsconfigs;
+scripts/backend.test.mjs; .github/workflows/ci.yml; root override policy.
+Do not apply a compiler task to only one owner or miss root-hoisted lint contexts.
+
+Known legacy glob override forces10.x across unrelated parents. Trace each
+affected lock binding before removing/replacing it during C1; do not force
+minimatch11 into incompatible Glob10/13 or reuse the blocked prototype.
+Other legacy overrides include unsupported/deprecated packages and constraints
+whose requested release is not published (fstream>=1.0.13, inflight^2). Inventory
+alone does not show those selectors currently execute; establish active edges
+before pruning. Prisma-specific accepted overrides are not removed blindly.
+
+### Remaining upstream cohorts and release gates
+
+| Existing owner/gate | Upstream candidates / required boundary |
+| --- | --- |
+| D6 Nest framework | Common/core/platform-express/microservices/testing12.4.2 together; config12.1.1, JWT12.0.4, Swagger12.1.1, CLI12.0.12, schematics12.0.13, throttler6.7.1. Requires C1 compiler compatibility; retain owner auth/validation/HTTP/gRPC/health/OpenAPI behavior. |
+| Web dependency maintenance | Next/config/plugin16.4.6, React/DOM19.3.1 and aligned types; existing Next16.0.7 is publisher-deprecated for security. CKEditor49.1.0/wrapper12, jQuery4/types4, Select2 stable4.1.0, Tailwind/PostCSS updates need actual consumer checks. Old predefined CKEditor build44.3.0 is unmaintained; remove/replace only after import/license/API trace. No paid-license assumption, new UI or F7 feature rollout. |
+| Service/shared library cohorts | Exact targets/owners in inventory.csv: paired S3 client/presigner3.1166.0, gRPC1.14.7/protobuf2.17.0/ts-proto2.18.4/protoc36.2.0; Redis client6, Express5.3/validation0.15.1/Joi18.3.2/Helmet8.3 and related owner types. Separate focused protocol/media/auth/order behavior checks by actual affected consumer; no blanket runtime acceptance. |
+| Build/dev tooling | Turbo2.11.10/Nx24.0.6/SWC CLI0.8.2/core1.16.22/helper alignment and other current stable tools; trace Docker pins, benchmark fixtures, watch/dev runner and injected-workspace sync. Keep measured build gains; heavy proofs operator-owned. |
+| Already current | Prisma/client/adapter7.10.1, pg8.23.1, Sharp0.35.5 and other inventory-current packages require no artificial version bump or repeated proof absent changed consumers. |
+| D8 and B0 | Reconcile installed/packaged versions and images after cohorts; focused feature checks, owner broad suites/builds/native proofs, final full-scope dependency/image security disposition, recovery/demo and hosted CI remain separate operator-owned gates. D9-D12 documentation/ownership/retention/closure remain open. |
+
+These are candidates from current primary metadata, not pre-accepted upgrades.
+Official sources: [TS6 migration](https://www.typescriptlang.org/docs/handbook/release-notes/typescript-6-0.html),
+[typed-lint supported versions](https://typescript-eslint.io/users/dependency-versions/),
+[ESLint10 migration](https://eslint.org/docs/latest/use/migrate-to-10.0.0),
+[Next security notice](https://nextjs.org/blog/security-update-2025-12-11).
+Registry peer/version evidence for each package is saved in the inventory.
+
+### Exact next actions / ownership
+
+1. Agent: use the existing isolated pilot for candidate compiler API/preload,
+   ts-node/Jest decorator and typed-lint focused checks; map any necessary config
+   correction and active override consumers before editing workspace manifests.
+   Reuse accepted evidence unless that changed input invalidates it. No Glob10,
+   minimatch or ClamAV debugging/backport task is queued.
+2. Operator NOW: capture a fresh full-workspace audit (all dependency scopes)
+   into this inventory directory's workspace-audit.json. Prior backend-only
+   green is insufficient for the expanded19-project scope. Record immediate
+   LASTEXITCODE; advisory nonzero is data for attribution, not authorization for
+   audit fix/force, repeated scans or silent suppression. Transport/tool failures
+   require review; no clean-audit claim without the receipt.
+3. Operator LATER, NOT READY: selected-cohort install after agent preparation,
+   affected broad builds/suites and runtime/native/image/CI gates. No install or
+   broad command is handed over while cheap compatibility failures remain.
+   Capture source/installed/verified/accepted separately after each actual cohort.
+
+This continuation changed tracking documents and new ignored inventory evidence
+only. No package/config/lock/application edits, install, repeated test, Docker,
+native/runtime operation, commit or push. Root lock baseline remains
+192e98e1958ceeef153e855e3a0363044e654f0e87698e744be0aaf10c4ccab5.
+
+
+## November 11 workspace audit receipt and bounded C1 compatibility smoke
+
+Operator reports full-workspace audit exit1. Reviewed the existing saved JSON,
+not another audit: valid actions/advisories/metadata report,1791 dependencies,
+no top-level transport error. Exit1 reflects findings. Original2236212-byte
+PowerShell UTF16LE receipt preserved; SHA256
+c37934bec4e397244803b11ff88f3fa3f32112f3f3447f84bcdf9c0c3994d7df.
+Evidence: workspace-modernization/2026-11-11/
+inventory-d1e0378c-1076-4d64-b9fb-7e3f9b34e938/workspace-audit.json under
+.ci-evidence/dependency-review/. No successful security gate is claimed.
+
+Audit totals:13 critical,112 high,117 moderate,24 low. These are266
+advisory/version entries across218 advisory records, not266 independently proven
+exploitable application defects. Saved workspace-audit-attribution.json maps
+EVERY finding/version/supplied path to its direct owner's manifest section.
+
+| Supplied path classification | Critical | High | Moderate | Low |
+| --- | ---: | ---: | ---: | ---: |
+| Web declared runtime |6|40|39|13|
+| Backend/root tooling |7|70|73|10|
+| Web tooling |0|2|0|0|
+| Backend declared runtime |0|0|5|1|
+
+This classification follows the report's representative paths and direct manifest
+sections, not an exhaustive deployed-image/reachability proof. No high/critical
+backend-runtime path appears in this receipt; that does not waive tooling,
+Web, image or release gates. Earlier backend-only green and the separate pilot
+1-low/4-moderate audit remain historical/limited evidence, not substitutes.
+
+Critical upstream priorities are mapped without custom patches:
+- ts-jest -> Handlebars4.7.8:3 critical entries; C1 candidate parent29.4.15
+  already declares Handlebars^4.7.10. Existing isolated pilot has no high/critical
+  audit records, but root closure requires actual installed-cohort verification.
+- concurrently -> shell-quote1.8.3:1 critical entry; normal build/dev tooling
+  parent modernization, with actual launch/quoting consumers checked.
+- SWC CLI -> decompressor10.2.0:2 critical; piscina4.9.2:1 critical. Supported
+  SWC/toolchain parents belong to existing build/framework cohort; no ad-hoc fork.
+- Web Next16.0.7:4 critical; premium CKEditor transitives fast-xml-parser4.4.1
+  and protobufjs7.5.0:1 critical each. Keep Web upstream runtime cohort visible
+  now; feature/UI work stays deferred. Advisory-specific exposure conditions have
+  not all been verified; do not claim each reported path is remotely exploitable.
+
+### Actual C1 progress - new, focused checks only
+
+Used the existing installed pilot, without reinstall, new package selection,
+application edits, root compiler/resolver changes or vendor fixes. Scope receipt
+was written before checks. Artifacts in the inventory directory's
+c1-smoke-f4318694-6f67-4ef2-a22d-64379caaa3f9/.
+
+| Focused check | Actual result / limit |
+| --- | --- |
+| TS6.0.3 compiler config API | Root and Gateway parsed with declaring pathsBasePath matching repository root. Confirms metadata availability, not application type/config compilation acceptance. |
+| Actual ts-node10.9.2 with candidate compiler6.0.3 | Compiled and executed isolated decorated-constructor fixture as CommonJS; emitted constructor metadata preserves exact class identity. No ignoreDeprecations/suppression added. |
+| Actual Jest30.5.2 + ts-jest29.4.15 + TS6 | One isolated fixture test passed/exit0, CI=true/GITHUB_ACTIONS=true, new NodeNext/isolatedModules fixture settings only. Full stdout/stderr and invocation in result.json; Jest reported1 suite/1 test, no snapshot changes. This does not certify current owner configs or app DI. |
+| Actual ESLint10.14.0/parser8.72.2/TS6 | Clean typed fixture0 errors/0 warnings; unsafe control rejected by no-unsafe-assignment (and no-explicit-any), demonstrating real type-aware rule execution. Runner exit0; negative-control diagnostics are expected, not suppressed failures. |
+
+Smoke runner exits0 and typed-lint runner exits0. Evidence: result.json,
+jest-stdout.log, jest-stderr.log, typed-lint-result.json and reproducible local
+smoke.cjs/typed-lint.cjs plus fixtures. No broad suites, baseline reruns, runtime
+services or Docker operations. No claim that these replace the30 loader
+regressions, owner source/test/tool type gates, browser/RN, generated contract,
+full lint or installed versions planned for the complete C1 cohort.
+
+Next agent action: candidate runtime-alias/owner-config and type-environment
+preparation using the installed pilot; map the minimal necessary source/config
+changes and active legacy overrides before a workspace install handoff. Follow
+existing consumer/test gate. Glob10 debugging/backports remain closed; minimatch
+and deepmerge stay unresolved through ordinary upgrades/risk disposition.
+Operator audit action is COMPLETE/REVIEWED. No further operator command is
+needed now. Cohort install, broad builds/suites, native/Docker and final security/
+CI gates remain LATER/NOT READY; do not repeat the audit without changed inputs.
+D4/F4 deferred, D7 accepted, D5/C1 and B0 open. Original audit evidence, manifests,
+lockfiles, application files and previous vendor/accepted receipts preserved.
+
+## November 14 C1 preparation receipt recovery and Docker handoff
+
+Reviewed existing results; no repeated regression run or install. Evidence below
+is under .ci-evidence/dependency-review/workspace-modernization/2026-11-11/
+inventory-d1e0378c-1076-4d64-b9fb-7e3f9b34e938/
+c1-prepare-a4ff4d24-5576-4c0b-9371-75fc993c901d/.
+
+| Check | Actual result / boundary |
+| --- | --- |
+| Candidate loader regression | alias-rootdir-process.json records exit0; alias-regressions-rootdir.log records30/30, zero skipped/cancelled. TS6.0.3, existing pilot, CI/GITHUB_ACTIONS true. Copied fixture compiler options use NodeNext pair and explicit rootDir; assertions and actual loader bytes unchanged. Not workspace config promotion or whole-cohort acceptance. |
+| Preserved first failure | alias-process.json / alias-regressions.log:27/30, exit1; three TS5011 rootDir inference failures. fixture-rootdir-correction.json explains the isolated correction. Original evidence is retained. |
+| Shared spec option comparison | New read-only comparison, exit0: TS5.9.2 and TS6.0.3 both report TS6304 for packages/clients/tsconfig.spec.json and packages/grpc-auth/tsconfig.spec.json (inherited composite with declaration false). composite-options-comparison.json. Option diagnostics only; no source compilation/emit. These findings predate the compiler candidate. |
+| Active overrides | active-overrides.json traces installed dependency/optional/dev edges, not exhaustive peer/platform/binary reachability. Global glob10.4.5 overrides test-exclude6's ^7.1.4 and Nest CLI11's exact11.0.3. Compatible parent upgrades must resolve this; no global replacement, removal or backport applied. Zero observed bindings do not prove an override globally unused. |
+| Docker inspection | info exit0: Linux,7 CPUs,14065840128 memory bytes. First ps template failed in Windows argument handling; corrected JSON-format query then stalled and was cancelled (exit1). No container-state result, restart, volume operation, scanner signal or current health acceptance. |
+
+Exact consumer disposition: runtime loader and nine owner commands unchanged
+because candidate regressions pass; actual compiler/test/ESLint configs and
+manifest/override edits remain pending impact preparation. Browser/RN, generated
+contracts, SQL/migrations, Media/ClamAV implementation and CI unchanged. No broad
+proof or install handoff is ready. Source-only preparation may continue while
+runtime recovery is pending; do not repeat accepted Glob/Prisma/ClamAV proofs.
+
+Operator-owned next runtime action (repository root, Docker Desktop running):
+`fnm exec --using=24.22.2 node .ci-evidence/backend-health-recovery.cjs recover`.
+Capture LASTEXITCODE immediately. Require HEALTH_RECOVERY_PASSED/exit0,11 readiness
+checks, PostgreSQL/Redis and Media-to-scanner VERSION/PING. Preserve the generated
+.ci-evidence/backend-health-recovery/session-*/recovery.json. On STOP_REVIEW or
+nonzero exit, stop and preserve the receipt. The helper keeps healthy resources,
+recovers existing non-scanner containers when needed, verifies image/mount
+identity and never restarts the scanner; it is not a forced full-stack reboot.
+Scanner recovery is outside this handoff. D4 stays deferred; no freshness claim.
+
+### November 14 session-YhOMXF - recovery stopped before mutations
+
+This checkpoint supersedes the preceding immediate recovery handoff. Inspected
+every file in .ci-evidence/backend-health-recovery/session-YhOMXF/:
+recovery.json and001-engine-type.log,002-configured-services.log,
+003-project-before.log. Operator wrapper exit1 is supplied; receipt records
+STOP_REVIEW, first meaningful error ETIMEDOUT on project-before. The failed child
+has exitCode null, not a database/application process exit1. First two children
+exited0 (Linux engine/configured service list). Third log is empty.
+
+Reviewed helper .ci-evidence/backend-health-recovery.cjs: docker invocations use
+an argument array; the failing command is the configured Compose ps -a with the
+default20000ms subprocess deadline. Current source line84 precedes container
+selection; start/restart paths occur later. Receipt containers/actions/readiness
+are empty. Evidence shows a runtime management-query timeout, not malformed
+operator syntax, a Prisma failure or a missing initializer. The helper performed
+no container start, stop, restart, recreation or volume operation. This does not
+certify unrelated external/autonomous container events.
+
+Bounded read-only follow-up,10:20UTC (13:50Tehran), no recovery rerun:
+
+| Check | Result / limitation |
+| --- | --- |
+|11 backend HTTP /health/ready endpoints | All200, status ok and matching service identity; response times1.9-2.1s,5s deadlines. This establishes current service readiness, not full Docker/container/scanner acceptance. |
+| Docker info |12s deadline; killed/SIGTERM, child exit null, empty output. |
+| Docker inspect of16 last accepted container IDs |12s deadline; killed/SIGTERM, child exit null, empty output. Current existence, status, health history, restart counts and mounts therefore unverified; historical IDs were lookup inputs, not current identity evidence. |
+| Docker client/context | Both exit0 within3s bounds: Docker28.4.0, context desktop-linux; no DOCKER_HOST/DOCKER_CONTEXT override. Client commands work; the management path is unresponsive. Underlying daemon/transport/host cause is not established. |
+
+Evidence: .ci-evidence/backend-health-recovery/diagnosis-YhOMXF-brLjvO/
+inspection.json,client-checks.json,diagnosis.json. Inspection runner exit0 means
+evidence capture completed, not that timed-out Docker children passed. SHA256
+of all four original session files was recorded and verified unchanged. No
+scanner exec/PING/update, signature/cooldown access, Docker mutation, dependency
+or application change. Documentation only reconciles the actual result.
+
+Smallest safe action: no container recovery/restart; services are currently
+ready. Do not rerun the helper, increase its timeout to conceal the stall, or
+restart Desktop/WSL (scanner startup remains deferred). No operator command is
+required for source-only C1 continuation. Retain an OPEN Docker management and
+container-verification limitation before future runtime-dependent proofs. This
+is not accepted full health recovery. D4/F4 deferred; D7 accepted; D5/C1, D8/B0
+and remaining maintenance gates open. No passed dependency tests repeated.
+
+### November 14 approved C1 tooling-first split - operator check pending
+
+User approved upgrading compatible test/lint tooling first, with TS6/compiler
+configuration changes a separate decision. No C1 manifest, lockfile, application
+or compiler edit/install applied. Proposed15-manifest/76-version plan and impact
+table are in the inventory directory's
+c1-tooling-2026-11-14-bf91aba3-dd7a-48ee-a078-7d6d8e82459e/plan.json and impact.md.
+This is a prepared proposal, not installed or accepted remediation.
+
+Focused new candidate checks (not repeats against unchanged tools):
+- candidate-jest-receipt.json: actual Jest30.5.2/ts-jest29.4.15 with supported
+  compiler option pointing to installed TS5.9.2. Copied original Product unit
+  config restricts execution to existing product-discount.unit.spec.ts; no test
+  assertions changed. Process reached45s, SIGTERM/ETIMEDOUT, exit null, no output.
+  Preserve jest-stdout.log/jest-stderr.log; no Product pass or root cause claimed.
+- product-discovery.json: same candidate config/file, discovery-only exit0 in
+  757ms. No tests/transformations performed by this check.
+- commonjs-smoke-receipt.json: separate bounded transformer/constructor metadata
+  and mock fixture passed1/1, exit0 in8.95s, actual TS5.9.2 and unchanged CommonJS
+  resolver behavior. Does not replace the pending real Product test.
+
+Operator next: direct existing pilot node_modules/jest/bin/jest.js via Node24.22.2,
+prepared jest.config.cjs, --runInBand --runTestsByPath for Product discount unit
+file, --no-cache --ci --json. Save product-operator.log, product-operator-result.json
+and product-operator-exit.txt beside the preserved receipts. Require suite/all
+tests pass and exit0; stop/preserve on nonzero or no completion within5 minutes.
+No wrapper deadline increase, install, broad suite, Docker or ClamAV operation.
+Review this result before promoting the tooling manifests or handing off install.
+All other accepted/deferred/open phase states remain unchanged.
+
+### November 14 C1 tooling source prepared - operator install/audit handoff
+
+Reviewed actual product-operator-result.json (success=true, one passing suite,
+15 passed/zero failed/pending, empty failure message), product-operator-exit.txt
+(exit_code=0) and complete product-operator.log. Saved runtime52.064s exceeds the
+agent45s deadline; the completed operator proof passes. PowerShell wrapped Jest's
+PASS stderr in NativeCommandError; exit0 and independent JSON establish this as
+stderr handling, not a test failure. Original timeout/discovery/smoke receipts
+remain intact. No passed Product or alias test was repeated after this review.
+
+Evidence directory: .ci-evidence/dependency-review/workspace-modernization/
+2026-11-11/inventory-d1e0378c-1076-4d64-b9fb-7e3f9b34e938/
+c1-tooling-2026-11-14-bf91aba3-dd7a-48ee-a078-7d6d8e82459e/.
+
+Applied the approved tooling-first plan, preserving TypeScript5.9.2 declarations,
+all compiler/resolver settings, runtime dependencies, script strings and earlier
+working-tree changes. Source prepared does not mean installed or accepted.
+
+| Exact owner / consumers | Change or preserved disposition |
+| --- | --- |
+| package.json; apps/{auth-service,blog-service,gateway,media-service,order-service,product-service,realm-auth-service,settings-service,taxonomy-service,tenant-authority-service,user-service,web}/package.json; packages/{config,migration-artifacts}/package.json |15 manifests,76 targeted version edits. Jest/@jest/globals30.5.2; ts-jest29.4.15; typescript-eslint8.72.2; backend/root ESLint10.14.0/@eslint/js10.0.1; @eslint/eslintrc3.3.7; @types/jest30.0.0 (User alignment); Node24 types24.19.2; Prettier3.10.0/plugin5.5.7; globals17.14.0 where declared. Already-matching declarations preserved. |
+| Root pnpm.overrides.glob | Removed forced ^10.4.5 only, restoring upstream ranges for Jest, test-exclude and Nest CLI. New Jest parents declare ^13.0.6; the old override would force an incompatible major. No replacement override/custom patch. Native installed bindings/audit remain pending. Other18 overrides unchanged. |
+| Root/Gateway and owner/package ESLint configs; all existing Jest TS/JSON configs | Rules, test inventories, transformations and config files unchanged. Gateway has no owner ESLint config and resolves root config. Peer/engine review supports TS5.9.2 with the new tooling; actual installed lint/formatter behavior pending. |
+| Root55-config scope, alias loader/test, test-type helper and lock |60 protected file SHA256 values unchanged, including pnpm-lock.yaml. No compiler/module migration or suppression. Scripts and non-selected manifest properties compared to the captured pre-edit JSON. |
+| apps/web ESLint9, Next/import/a11y/react lint packages | Unchanged, explicitly pending compatible Web cohort. No EOL/security exception accepted. Web Jest/transformer/type-parser/Node-types declarations updated where applicable; Web framework/runtime modernization remains open. |
+| CI, Docker/build graph, protobuf/OpenAPI/API client/browser/RN, SQL/Prisma/native owners | No source/contract/image/schema change. Existing commands/inventory assertions unchanged; no new contract preflight triggered by version declarations alone. Installed source/test/tool types, affected test/lint/build and D8/B0 proofs remain pending at their existing gates. No SQL/native rerun requested. |
+
+Cheap preparation receipt: preparation-receipt.json, exit0;19 manifest comparisons,
+15 targeted changes/76 substitutions, eight actual installed-pilot peer checks,
+selected metadata/Node-engine checks and60 protected hashes. git diff --check
+exit0. Root lock SHA256 before install remains
+192e98e1958ceeef153e855e3a0363044e654f0e87698e744be0aaf10c4ccab5.
+applied-plan.json and manifest-changes.patch record exact edits; impact.md records
+consumer disposition. New formatter/globals/Node-types leaves are not all in the
+pilot: no installed-whole-cohort acceptance is implied. Keep these ignored
+receipts until cohort/release review; no permanent helper/runner added.
+
+Preparation gate handoff: PASS for operator installation/inventory/audit capture
+only. No known failing cheap source prerequisite; installed checks are expressly
+pending because the new graph does not exist yet. No broad suite/build handoff.
+Salar executes direct PowerShell commands, Node24.22.2/pnpm10.17.1:
+1. pnpm install --no-frozen-lockfile --child-concurrency=1; require exit0, save
+   install.log. The current lock is intentionally out of sync until this step.
+2. pnpm -r list --depth 0 --json; require exit0, save installed-direct.json.
+3. pnpm audit --json; preserve exit0/1 and valid metadata/advisories JSON in
+   workspace-audit-after.json. Exit1 for findings is not a security acceptance;
+   malformed/error/transport output stops the handoff. No audit fix.
+Capture native codes immediately in operator-exits.txt; preserve stderr context
+instead of equating PowerShell NativeCommandError with a nonzero process exit.
+
+Agent next: verify all19 installed identities and importer consistency, unchanged
+compiler identities, native Jest/Glob and patched Handlebars bindings; attribute
+audit delta before installed focused type/lint/tests or broader handoff. Existing
+Web/SWC/concurrently and minimatch/deepmerge findings remain open, not waived or
+declared remediated. Stop on install/identity/security regression; do not silently
+force peers or change versions/configuration to compensate. D4/F4 deferred, D7
+accepted, Docker management unresolved and no further diagnosis requested;
+D5/C1 and remaining maintenance/B0 gates open. No commit/push or runtime action.
+
+### November 14 C1 installation reviewed - security regression decision gate
+
+Complete operator receipts reviewed in the same C1 evidence directory:
+install.log (4m56s), installed-direct.json (all19 projects), valid
+workspace-audit-after.json and operator-exits.txt recording install0/inventory0/
+audit1. No command rerun. Installed lock SHA256:
+bb0447a1dcc33073ac9f6be672eb7398d01964ccecd93bc04bd9648e67f04aaf.
+
+Installed identities/importer source review (no test/CLI/build execution):
+-76 selected package identities match targets; all19 workspace TypeScript
+  identities remain5.9.2. No compiler/resolver configuration changed.
+-543 declared dependency/dev/optional importer bindings reviewed. The initial
+  evidence reader flagged packages/grpc-auth's identical jsonwebtoken declaration
+  in both runtime and dev sections. Actual pnpm stores it once in runtime at the
+  exact ^9.0.3 specifier/version9.0.3. Preserved installed-review.json; corrected
+  installed-review-normalized.json records this narrow storage normalization.
+  No dependency/lock repair, exception or test weakening was performed.
+-@jest/reporters, jest-config and jest-runtime30.5.2 each declare ^13.0.6 and
+  natively resolve Glob13.0.7. ts-jest29.4.15 declares ^4.7.10 and resolves
+  Handlebars4.7.10. These identity checks do not certify full installed C1 behavior.
+
+Audit delta is a confirmed installed dependency finding, not a claim of remotely
+exploitable application code. Before13C/112H/117M/24L; after10C/109H/117M/23L.
+Eleven Handlebars advisory IDs disappeared (3 critical,4 high,3 moderate,1 low).
+Other existing advisory versions/representative paths shifted. One new high
+advisory1109843 appears: @nestjs/cli11.0.10 -> exact Glob11.0.3, restored after
+removing the incompatible global override. Existing high Glob10.4.5 remains
+under Jest -> @jest/transform -> babel-plugin-istanbul -> test-exclude.
+See audit-delta.json for complete introduced/removed/changed records.
+
+The [upstream Glob advisory](https://github.com/advisories/GHSA-5j98-mcp5-4vw2)
+identifies the CLI -c/--cmd shell execution path, with patched10.5.0/11.1.0;
+ordinary library APIs are outside this particular advisory. Installed Nest CLI
+assets-manager imports the library (source references captured); no exploit or
+scanner/security exception was executed/accepted. Package finding remains open.
+
+Current official registry metadata checked November14, saved with URLs/time/dist
+identities in nest11-current-registry.json and nest12-current-metadata.json:
+-Latest11.x CLI11.0.24 pins Glob13.0.6, predating the previously verified13.0.7
+  abort correction; simply upgrading CLI11 is insufficient to preserve that fix.
+  It also has internal TypeScript5.9.3; project compiler selection/build behavior
+  would require focused verification before acceptance.
+-CLI12.0.13 removes Glob, depends on TypeScript~6.0.2 and schematics^12.0.13.
+  Schematics12 requires TypeScript>=6, so it crosses the explicitly separated
+  compiler decision. CLI11 schematics11.1.0 supports TypeScript>=4.8.2.
+
+STOP before installed focused/broad checks or additional dependency changes.
+User decision gate: proceed with the separately planned upstream TS6/CLI12 cohort
+(recommended, no new compatibility override), or temporarily upgrade CLI11 and
+scope a published Glob13.0.7 selection to that parent, retiring it at CLI12.
+The latter is a new workaround and requires explicit approval; no custom source
+backport is proposed. A blanket global override would again break parent ranges
+and is not a viable correction. No risk waiver, compiler edit or new override
+has been applied. No further operator command is necessary before this decision.
+
+Ignored @parcel/watcher2.6.0 build script traces to jest-haste-map30.5.1 in
+parcel-watcher-parents.json. Retain pnpm's script restriction; warning alone
+does not prove watch mode fails. No native/watch proof or blanket approve-builds.
+Install also reports newer Prettier3.10.1; track a later compatible patch review,
+not another install now. Web ESLint9/Next/CKEditor and other parent vulnerabilities,
+minimatch/deepmerge remain open. D4/F4 deferred, D7 accepted, Docker limitation
+recorded without further investigation; C1/D5 and remaining B0 gates stay open.
+
+### November 14 upstream compiler/CLI cohort - approved source preparation
+
+User resolved the decision: update to latest compatible stable upstream versions
+and investigate replacements when unavailable. Proceeded with TS6/CLI12, not a
+temporary Glob override/backport. Current registry metadata confirms TS7.0.2 is
+outside ts-jest29.4.15's <7 and typescript-eslint8.72.2's <6.1 peer ranges;6.0.3
+is the highest jointly supported bridge. Do not present that as latest-TS7
+acceptance or replace the test/lint platform without a concrete decision.
+
+Evidence under the inventory directory's
+c1-compiler-2026-11-14-f32e70e0-64b3-4e01-a0d6-f8806cf8ac4e/:
+before.json, changes.json, applied-changes.json, impact.md, current-registry.json,
+swc-current-metadata.json and preparation-receipt.json. Source changes are
+prepared; installed compiler/CLI still5.9.2/11.0.10. No install executed by agent.
+
+| Owner and exact consumers | Prepared correction / proof boundary |
+| --- | --- |
+|18 declaring manifests (exact paths in applied-changes.json) | TS6.0.3, CLI/schematics12.0.13, existing Auth/User SWC CLI0.8.2/core1.16.22, Prettier3.10.1. CLI12 optional SWC peer requires0.8, so align existing declarations; no new SWC dependency. Nest runtime11.2.5/Prisma7.10.1 and application commands unchanged. |
+| tsconfig.base.json and61 tracked compiler contexts | NodeNext resolution under unchanged CommonJS package scopes, explicit Node/test typings and supported per-file transforms. Web source keeps bundler/JSX; remove baseUrl only after actual resolution comparison. No ESM package-type conversion or diagnostic suppression. |
+| Existing27 Jest config variants | Point source-based transforms to real spec/test configs with explicit Jest globals; security/unit/DB/JSON e2e selections and setup files retained. Shared test composites corrected without changing production composites. Clients test project noEmit=true/declaration=true satisfies inherited declarationDir; no test artifacts emitted. |
+| apps/product-service/src/{default-product-taxonomy.initializer.ts,product/product.service.ts,taxonomy/taxonomy.service.ts} | ClientGrpc interface imports become type-only; all explicit Inject tokens preserved. New test/product-decorator-injection.unit.spec.ts constructs all three real providers through Nest DI with stubbed owner dependencies, without connecting or initializing services. |
+| apps/gateway/test/app-module.spec.ts | Three lazy real imports use typed jest.requireActual after environment setup, retaining CommonJS semantics and all bootstrap/controller/trust assertions. No module mock, filename mapper or listener startup. |
+| scripts/register-tsconfig-paths.test.mjs; loader implementation unchanged | Synthetic fixture uses supported NodeNext/rootDir settings. Legacy/path-origin, both preload orders, fail-closed checks, real nine-owner configs/commands and all30 assertions retained. |
+| scripts/check-backend-test-types.mjs; .github/workflows/ci.yml:50; scripts/backend.test.mjs:1115 | Existing CI command now checks all11 backend and4 shared projects using preferred real test configs. This preserves semantic coverage when Jest transforms per file; no new runner or registration. Auth/User and migration-artifacts specs had inherited exclusions omitting tests; fixed only their test configurations. All20 tracked test projects now include tests/Jest types. Full15-project semantic execution remains pending after install. |
+| Root concurrently; package.json dev:all; scripts/backend.mjs runBackendDev; scripts/backend.test.mjs version/dev-only assertion | Current concurrently10.0.7 fixes the old exact shell-quote1.8.3 dependency through its upstream parent (new1.12.0). CLI -k/-s first callers unchanged; exact version assertion updated after tracing the real dependency. No application JS API consumer or removed name-separator flag found. |
+| Root native ranges / security transitive consumers | transitive-refresh-impact.json traces36 bindings for Glob/minimatch/brace-expansion/js-yaml/flatted, no direct declarations. critical-transitive-refresh-impact.json adds SWC -> Piscina ^4.3.1; patched>=4.9.4 fits that range. Refresh these six names only within parent ranges; no --latest/override/cross-major force. The Concurrently exact pin requires its parent upgrade instead of a transitive workaround. |
+| Build/CI/dev/OpenAPI/protobuf/API client/SQL/runtime | Existing command paths/inventories and runtime dependencies preserved. Root/compiler/manifests correctly invalidate future builds. No schema/migration, provider URL, scanner, container or F4 functionality change. Preflight and installed semantic/lint/native/build/CI proofs remain pending; accepted D7 database evidence is not repeated. |
+
+The [Concurrently10 release notes](https://github.com/open-cli-tools/concurrently/releases/tag/v10.0.0)
+identify Node>=22, ESM-only tool packaging, automatic prefix colors and removal
+of an unused CLI flag/JS API option. Our Node24 and CLI-only consumers fit; this
+does not change the project's module system. Actual installed quotation/exit/
+kill-policy smoke remains required before dev workflow acceptance, without
+starting backend services. Metadata current10.0.7 is in concurrently-current-metadata.json.
+
+New focused proof, not repeated acceptance against unchanged inputs:
+
+| Check | Actual result / evidence |
+| --- | --- |
+| TS6 option checks |61 tracked contexts,0 option errors; options-final.json. Discovery only, not full semantic type acceptance. Initial backend-only census gap and TS5069 inherited declarationDir failure preserved/corrected before handoff. |
+| Actual resolver comparison |3065 nonrelative bindings,732 aliases,101 Web bindings; zero changed alias/Web destinations or newly missing imports. Auth/User test-inclusion follow-up180 bindings also unchanged. resolution-parity*.json. Import resolution only. |
+| Selected semantic diagnostics | Five changed Product/Gateway files,0 errors under actual TS6.0.3; all report CommonJS implied format. product-focused-types.json/gateway-focused-types.json. Not the full owner/imported dependency gate. |
+| Actual candidate Jest/ts-jest with TS6 | Product16/16 (15 discount assertions plus real Nest DI), Gateway4/4, exit0, zero pending/failures; respective jest-receipt/results/log files. No runtime/global setup. |
+| Loader regression |30/30, exit0, zero skips; exact updated test and actual nine-owner config/command bytes copied to owned shadow, linked only to existing TS6 pilot. loader-regressions.json/log. Loader source unchanged. |
+| Focused lint/format/syntax | Seven changed code files lint clean; source Product scope uses actual owner config. First multi-cwd ESLint API driver confused inferred tsconfigRootDir; preserved original diagnostic, then checked root scope in a separate process matching actual CLI, without parser/rule changes. Final root helper change rechecked clean. Formatter3.10.0 preparation/syntax checks exit0; target3.10.1 installed verification pending. |
+| Root tooling registration | One exact root command/dev-only/version test passes, exit0; root-command-regression.json/log. No service command executed; not a broad backend suite. |
+
+Preparation PASS permits operator install/audit only, not C1 acceptance. No
+test/assertion removed, no coverage waiver, no arbitrary ambient types or global
+mapper. Source runtime dependencies/scripts/module scopes and pnpm build-script/
+override policy remain unchanged; new compiler semantics have explicit test-type
+gates rather than relying on transpilation. Existing snapshots/proofs retained.
+No new permanent helper script; ignored evidence is retained through C1/B0 review.
+
+Consolidated PowerShell handoff (Node24.22.2/pnpm10.17.1, repository root):
+1. Normal install --no-frozen-lockfile --child-concurrency=1, save install.log.
+2. pnpm -r update glob minimatch brace-expansion js-yaml flatted piscina
+   --depth Infinity --ignore-scripts, save transitive-update.log. Native ranges,
+   no source patch or blanket build-script approval. Pinned pnpm10.17.1 help
+   confirms dependency-depth semantics; [pnpm's update documentation](https://pnpm.io/10.x/cli/update)
+   specifies range-respecting updates. No direct declaration of these names is
+   added. Newly required native scripts run only via existing first-install policy.
+3. Recursive direct inventory to installed-direct.json; full audit JSON to
+   workspace-audit-after.json; immediate native codes to operator-exits.txt.
+Require install/update/inventory0; audit0/1 only with valid report JSON. Stop on
+unexpected failure; no audit fix/force/approve-builds. No broad suite/image/native
+runtime/ClamAV/Docker operation. Agent then verifies installed target identities,
+importers, native bindings/critical-high delta and cheap gates; semantic15-project
+gate, Web test types and contract preflight precede broad/build handoff. Current
+root lock remains bb0447a1dcc33073ac9f6be672eb7398d01964ccecd93bc04bd9648e67f04aaf
+until operator installation. Remaining Web/Nx/runtime cohorts, minimatch/deepmerge
+and release gates stay open; no security acceptance inferred from candidate tests.
+
+#### Final consumer closure before operator handoff
+
+Decorator census then traced363 parameter signatures/261 unique imported symbol
+bindings through actual TS6 symbols, finding five more interface-only consumers:
+apps/auth-service/src/auth/grpc/grpc-auth.service.ts;
+apps/blog-service/src/default-blog-taxonomy.initializer.ts and
+src/taxonomy/taxonomy.service.ts; apps/order-service/src/order/order.controller.ts
+and src/order/order.service.ts. Captured original bytes before edits; changed only
+ClientGrpc/Express Request imports to type-only. Constructor tokens, HTTP/RPC
+decorators and bodies unchanged. additional-focused-types.json confirms all five
+files' semantic diagnostics0/CommonJS; three separate owner lint processes pass0
+errors/warnings. Earlier five-file checks remain valid; aggregate10 semantic files
+and12 focused lint files. No unrelated unit suites rerun. Census details and
+before/after source hashes retained in decorator-symbol-review.json/applied-changes.json.
+
+Final source preparation:73 files versus compiler-slice baseline, including18
+manifests and one new DI test; all runtime dependencies, application commands,
+package module scopes, loader implementation and pnpm security/override policy
+unchanged. Source/runtime changes from earlier work preserved. Total51 focused
+tests passed (16 Product,4 Gateway,30 loader,1 exact root command case); not full
+test coverage or installed-cohort acceptance. preparation-receipt.json updated.
+No remaining known cheap preparation failure; full semantic/installed/native
+gates are explicitly pending rather than silently skipped. Source lock remains
+bb0447a1dcc33073ac9f6be672eb7398d01964ccecd93bc04bd9648e67f04aaf.
+
+Correction to initial five-name refresh: include Piscina as the sixth compatible
+transitive target (SWC ^4.3.1, fixes>=4.9.4); shell-quote's exact old pin instead
+requires the prepared upstream Concurrently10 parent. No new direct dependency
+or compatibility override added. Source diagnostics are clean; whole dependency
+security status remains OPEN until the operator's new graph/audit is reviewed.
+
+### November 14 installed compiler cohort - wrap checkpoint, peer gate open
+
+Reviewed complete operator receipts without rerunning installation/audit:
+install0 (2m43s), transitive update0, inventory0/all19 projects, valid audit1.
+Current6C/78H/101M/22L versus previous10C/109H/117M/23L; no newly introduced
+advisory IDs. All six remaining critical findings are Web-owned: Next16.0.7 four,
+CKEditor premium transitives fast-xml-parser4.4.1/protobufjs7.5.0 one each.
+This is progress, not complete dependency-security acceptance. See
+audit-delta-after-compiler.json and installed-compiler-checkpoint.json.
+
+Actual installed/source review passes54 selected target identities across19
+workspaces, all compiler identities6.0.3 and declared importer consistency.
+CLI12.0.13, SWC and formatter/dev launcher targets match. Jest parents keep
+Glob13.0.7; test-exclude now resolves10.5.0 and SWC Piscina4.9.4. Source lock SHA256
+ec3041dadfb20709f15807f8e5f0ea225cb913493f0ffebd9687df6909df7713.
+No installed semantic/lint/broad/build/CLI process proof claimed from identities.
+
+Confirmed compatibility gap: all11 Nest CLI12 instances resolve optional
+webpack5.100.2 against^5.105.4. Installed CLI package has no direct or optional
+dependency pin for webpack; lock retains the old automatic peer snapshot.
+Only actual peer consumers (CLI, checker/loader/terser/schema-utils) reference it;
+no direct workspace webpack dependency. No evidence requires an architecture,
+compiler, peer-policy or root dependency change. Captured in
+installed-peer-parent-review.json; compatible current webpack5.112.2/Node engine
+metadata in webpack-current-metadata.json. Official pnpm10.17.1 source captured
+in pnpm-update-source-10.17.1.ts shows named deep updateMatching and allowNew=false.
+
+Smallest next operator action: normal named webpack update within native ranges,
+--recursive --depth Infinity --ignore-scripts. Save webpack-peer-update.log and
+webpack-peer-update-exit.txt beside the compiler receipts. Require exit0; stop on
+failure. Agent must inspect all11 peer resolutions afterward; process exit0 alone
+does not establish compatibility. No reinstall, new override/root declaration,
+approve-builds, broad suite, Docker, native service or ClamAV operation requested.
+If the standard update cannot repair the snapshot, preserve evidence and review
+before proposing another mechanism; do not blindly repeat or force resolution.
+
+C1 remains OPEN for peer compatibility and installed semantic/lint/preflight/
+build acceptance. Web critical remediation remains next runtime-dependency
+priority after the current cohort gates; no package removal/replacement selected.
+D4 DEFERRED, D7 ACCEPTED, F4 DEFERRED; Docker management limitation and remaining
+B0/maintenance gates preserved. Stop further agent execution at this checkpoint.
+
+### November16 read-only container health checkpoint
+
+Requested by Salar before the pending webpack command. Docker ps exits0; corrected
+state inspection exits0. PostgreSQL18.6, both active Redis7.4.12 containers,
+Seaweed and ClamAV1.4.6 are running/healthy. All11 backend containers are exited255;
+all11 bounded readiness probes fail (0/11). Exit timestamps cluster at engine
+startup; no root cause established, no OOM flag or State.Error recorded. The old
+management timeout is not reproduced by these queries; its cause remains unresolved.
+Stopped MinIO and completed Seaweed initializer are outside backend startup scope.
+
+Evidence: .ci-evidence/backend-health-recovery/health-readonly-2026-11-16T07-30-10-441Z/
+receipt.json, docker-ps.json, readiness.json, container-state-corrected.txt.
+Initial inspect exit1 was a formatting error on the initializer without a Health
+key; preserve container-state.json. Corrected read-only State inspection exits0.
+Node24.22.2 and root TS6.0.3 verified; all11 CLI12 webpack peers remain5.100.2
+against^5.105.4. Lock SHA ec3041dadfb20709f15807f8e5f0ea225cb913493f0ffebd9687df6909df7713,
+unchanged from compiler receipt. No installed peer correction or image currency
+acceptance. No container mutation, scanner exec/update, volume access/change or
+dependency change performed. Operator may start only existing backend containers,
+wait for their health checks and run backend:health. Webpack refresh does not
+technically depend on running containers. D4/F4 remain deferred, D7 accepted,
+C1 and B0/remaining maintenance gates open.
+
+### November16 operator backend recovery follow-up
+
+Salar reports "no errors" after the exact backend-only docker start, bounded
+11-container health wait and Node24 backend:health handoff. Classified as
+operator-reported successful recovery, not independently captured exit-code or
+readiness output evidence. No repeat runtime check performed. Preserve the
+pre-recovery0/11 receipt as historical, not current health. The handoff excluded
+infrastructure/scanner starts and all volume/config changes; no signature
+freshness acceptance. D4/F4 deferred; D7 accepted; C1/B0 gates remain open.
+Compiler evidence review finds no webpack-peer-update.log or exit receipt yet.
+Next operator action remains the previously prepared named webpack update;
+subsequent agent verification must inspect actual11 CLI peer resolutions.
+
+### November16 webpack update receipt - command succeeds, peer gate fails
+
+Operator named deep update exited0,3m38.7s; saved webpack-peer-update.log and
+webpack-peer-update-exit.txt reviewed. Actual require resolution from all11
+owner CLI12.0.13 manifests remains webpack5.100.2; semver0/11 compatible with
+^5.105.4. This is a confirmed installed peer mismatch, not an installation exit
+failure. No broad checks or repeat updates authorized by this result.
+
+Verified73 prepared file hashes unchanged and54 installed target identities
+unchanged. Root lock changed from ec3041dadfb20709f15807f8e5f0ea225cb913493f0ffebd9687df6909df7713
+to3b5311d1f23c6f7e15e23894a9754841d7ebb434a93fdd98904e503f5d0fe5eb.
+Do not claim the command was a complete no-op or apply old audit totals as fresh
+verification of this lock. Full lock delta/security revalidation remains pending.
+
+Exact mechanism: installed CLI12 lists webpack only as optional peer. No root or
+11 backend manifest declares webpack directly; Auth/User declare ts-loader9.5.4.
+All11 nest-cli.json files retain their existing tsc/default configuration, with
+no explicit webpack builder. No builder migration proposed. Pnpm10.17.1
+resolveDependencies.ts resolveChildren traverses dependencies/optionalDependencies;
+hoistPeers.ts resolves optional peers from existing preferred-version candidates.
+The generic named update did not replace this peer binding. Do not describe
+webpack as an exact upstream CLI dependency pin or claim it is required for tsc.
+
+Primary sources reviewed: [pinned pnpm resolver](https://github.com/pnpm/pnpm/blob/v10.17.1/pkg-manager/resolve-dependencies/src/resolveDependencies.ts),
+[pinned optional-peer selector](https://github.com/pnpm/pnpm/blob/v10.17.1/pkg-manager/resolve-dependencies/src/hoistPeers.ts),
+[pinned CLI webpack loader](https://github.com/nestjs/nest-cli/blob/12.0.13/lib/compiler/defaults/webpack-defaults.ts),
+[root peer resolution](https://pnpm.io/10.x/settings#resolvepeersfromworkspaceroot).
+Current registry stablewebpack5.112.2, not deprecated, Node>=10.13.0; satisfies
+CLI and related installed webpack peer ranges on Node24. Functional/security
+acceptance after explicit binding is pending, not implied by version selection.
+
+Recommendation/decision pending: add exact webpack5.112.2 devDependency in all11
+backend owner manifests. This keeps existing tooling available with explicit
+compatible ownership in separately pruned graphs. Alternative: root-only dev
+dependency, fewer declarations but shared-root peer ownership requiring isolated
+build verification. No new runtime dependency, override/custom patch, suppressed
+peer warning, compiler/module-format change or package removal is proposed.
+Await the required user decision before manifest edits or another install handoff.
+
+| Proposed owner | Exact affected consumer | Disposition before approval |
+| --- | --- | --- |
+| apps/{user-service,auth-service,realm-auth-service,tenant-authority-service,settings-service,media-service,taxonomy-service,product-service,blog-service,order-service,gateway}/package.json devDependencies | Same owner @nestjs/cli12.0.13 webpack peer; Auth/User ts-loader9.5.4 | Proposed explicit compatible peer; unchanged until approval |
+| pnpm-lock.yaml and installed CLI snapshots | Eleven owner importers/webpack peer bindings | Operator resolution pending approved manifest edit; no manual lock editing |
+| apps/*/nest-cli.json, owner TS/Jest configs and source | Existing tsc/default compiler and runtime CommonJS | Unchanged; peer correction must not change builder/runtime architecture |
+| docker/backend.Dockerfile and scripts/docker/ graph workflows | Pruned selected-owner manifests and build graph | Unchanged; keep explicit dependency in owner graph; required image/build proofs remain operator-owned |
+| docs/current-focus.md, AI_CONTEXT.md, this report | Active handoff | Replace repeat-update instruction with decision gate |
+
+Evidence beside compiler receipts: webpack-peer-update-review.json,
+webpack-update-integrity-review.json, webpack-review-{webpack.json,pnpmResolver.ts,
+pnpmOptionalPeers.ts}. No tests repeated, dependencies edited, Docker operations
+or ClamAV work performed. D4/F4 deferred; D7 accepted; C1/B0 gates open.
+
+### November16 approved service-local webpack declarations - prepared, install pending
+
+User selected "Declare in all 11 backend services". Added exact webpack5.112.2
+only to devDependencies of apps/{user-service,auth-service,realm-auth-service,
+tenant-authority-service,settings-service,media-service,taxonomy-service,
+product-service,blog-service,order-service,gateway}/package.json. Actual webpack
+ownership is now explicit at each independently pruned owner. No root dependency,
+override/peer-policy change, builder/compiler/source/runtime change or custom patch.
+
+Before edits recorded complete11 manifest bytes/hashes, Git status and root/lock
+hashes. JSON equality against exactly one added development key passes11/11;
+33 installed CLI/fork-ts-checker/ts-loader parent ranges accept5.112.2 and Node24
+satisfies its published engine. Prettier3.10.1 --check on11 manifests exits0;
+git diff --check exits0. Agent changed neither root manifest nor lock; lock
+remains3b5311d1f23c6f7e15e23894a9754841d7ebb434a93fdd98904e503f5d0fe5eb.
+These are preparation results, not installed peer or security acceptance.
+
+Impact review: exact owner paths in webpack-explicit-peer/impact.md. Auth/User
+ts-loader peers accept target; existing11 nest-cli.json/TS/Jest configs unchanged.
+docker/backend.Dockerfile manifest COPY and scripts/docker/backend-build-graph.mjs
+generic owner graph consume the new dev declarations without source changes.
+scripts/docker/backend-build-graph.test.mjs uses actual manifests, no fixed
+webpack/dependency-count assertion updated. scripts/backend.mjs/.test.mjs
+manifest-based production attribution unchanged; no production dependency added.
+Application contracts, generated clients/protos, database/Prisma files, test
+fixtures and command registration remain unchanged. Existing focused evidence
+preserved; no broad suites or repeated behavior tests run for manifest-only edits.
+
+Operator handoff: Node24.22.2/pnpm10.17.1 from repo root, standard install with
+--no-frozen-lockfile --ignore-scripts. No Prisma/native lifecycle regeneration
+needed for this development-only addition; preserve existing build-script policy.
+Require install exit0 before capturing full-workspace audit JSON. Audit exit0/1
+must accompany valid vulnerability metadata; findings remain open, not waived.
+Save install.log, install-exit.txt, workspace-audit-after.json and audit-exit.txt
+under compiler evidence/webpack-explicit-peer/. No Docker/native/build command.
+Agent next verifies actual11 CLI webpack peer resolutions, importer/identity
+consistency and new audit before installed semantic/lint/preflight gates.
+
+Preparation receipt: compiler evidence/webpack-explicit-peer/
+{before.json,impact.md,parent-range-review.json,preparation-receipt.json,
+manifest-format.log,manifest-diff.patch}. All focused commands above exit0;
+no installation attempted by agent. D4/F4 deferred; D7 accepted; C1/B0 open.
+
+### November16 explicit webpack installed verification - peer gate passed
+
+Operator receipts reviewed: install --no-frozen-lockfile --ignore-scripts exit0,
+12.7s; audit exit1 with valid JSON. No lifecycle scripts run. Installed resolution
+from each of11 actual CLI12 manifests now gives webpack5.112.2, satisfying
+^5.105.4; each owner dev manifest/lock binding equals target. All19 workspace
+importers reviewed across554 declarations:0 mismatches, including ordinary pnpm
+deduplication of identical dependency/dev declarations.54 prior selected direct
+identities unchanged;62 other prepared source/config hashes unchanged and11
+manifests retain exactly the approved added devDependency.
+
+Current lock SHA44052dff729c1888302d23197f667c658f4977ce8443eaf6b9e09526a349a690.
+Audit6 critical/76 high/100 moderate/20 low, versus last available audit6/78/101/22.
+No new advisory IDs. Removed IDs1113041/1113042 (webpack,low),1153171/1153172
+(browserslist,high),1193686 (baseline-browser-mapping,moderate). Comparison spans
+the prior named refresh and explicit install; no intermediate audit isolates
+which operation removed each finding. Remaining six critical paths are all
+apps__web: Next four, CKEditor AI/fast-xml-parser one and collaboration/protobufjs
+one. Findings remain unresolved, not waived or dismissed as deferred UI features.
+
+Actual installed Node24.22.2/TS6.0.3/ESLint10.14.0 focused lint on12 changed code
+files passes across separate root/Product/Auth/Blog/Order processes, all exits0,
+0 warnings. Prettier3.10.1 check on73 prepared files exits0. All62 raw tracked TS
+configs parse with0 option errors; this includes the same61 workspace contexts
+plus untouched vendored apps/web/public/assets/libs/choices.js/src/tsconfig.json.
+Option parsing is not full semantic typechecking. Earlier51 focused behavior
+passes remain historical for their recorded inputs; none repeated here.
+
+First lint driver invocation failed before linting: explicit module-mode stdin
+combined require and top-level await (ERR_AMBIGUOUS_MODULE_SYNTAX,exit1).
+Preserved lint-launcher-initial-failure.json; corrected only the temporary driver
+to explicit CommonJS plus async IIFE. No application/module/config fix required;
+the subsequent actual lint results above are separate successful receipts.
+
+Prerequisites inspected:9 current generated Prisma client entry files and5 shared
+package main files exist. Existence does not prove their freshness; operator
+check-types:backend uses existing Turbo dependencies to build shared producers.
+No database, image or running-service acceptance inferred. Lock/importer/lint
+correction does not certify all latest dependencies or close C1.
+
+Next consolidated prerequisite handoff, Node24/pnpm10.17.1 from repo root:
+1. pnpm check-types:backend -> source-types.log, expected0; may build shared packages.
+2. node scripts/check-backend-test-types.mjs -> test-types.log, expected0/15 projects.
+3. pnpm test:preflight -> preflight.log, expected0, existing schema/client checks and
+   four focused Gateway contract suites; no generated artifact refresh authorized.
+Capture verification-exits.txt; stop at first nonzero and preserve first error.
+These prerequisite gates precede any broad behavior, image/live/native handoff.
+No reinstallation, Docker/scanner action or peer-policy change requested.
+
+Evidence under compiler/webpack-explicit-peer/: installed-review.json,
+installed-focused-lint.json and per-owner lint receipts,
+installed-config-options.json, installed-config-format-receipt.json,
+installed-format.log, handoff-prerequisites.json; original operator logs/exits
+preserved. D4/F4 deferred; D7 accepted; C1/D5/B0 and remaining gates OPEN.
+
+### November16 installed source gate corrections - shared decorator and lazy test import
+
+Actual source-types.log reviewed in full: wrapper exit1, underlying Turbo build
+child2. First compiler failure is TS1272 at packages/grpc-auth/src/grpc-token-auth.guard.ts:192
+for ClientGrpc in the @Inject(AUTH_SERVICE) constructor.7 tasks succeeded of9
+started; this is not completion of the backend source gate. Existing test-types.log
+also reports TS2307 in apps/tenant-authority-service/test/app-wiring.spec.ts:27
+for extensionless dynamic import. Later test/preflight receipts both record
+-1073741510 and incomplete output; no pass or full gate coverage claimed.
+Original logs/exits preserved, including source log SHA in correction/before.json.
+
+Preparation gap acknowledged: earlier decorator scan covered apps, missing shared
+source. Expanded AST/symbol census covers363 actual backend/shared source files,
+1234 decorated constructors/methods/properties; sole remaining imported interface
+candidate is ClientGrpc in this guard.233 test files census finds only the
+Authority wiring extensionless dynamic import. These are bounded pattern checks,
+not all semantic diagnostics or future compiler-proof guarantees.
+
+Corrections:
+- Guard imports ClientGrpc with type modifier, preserving RpcException runtime
+  import, explicit AUTH_SERVICE injection and runtime Reflector class. AST printer
+  comparison proves all non-import statements unchanged; current formatter also
+  adjusts indentation of two existing nullish-coalescing expressions.
+- Existing public-mode.security.spec.ts gains a metadata regression requiring
+  exact explicit Auth token/index and retained Reflector constructor metadata;
+  all existing health/private/public fail-closed assertions retained.
+- Authority wiring uses typed jest.requireActual after existing environment setup,
+  matching the established Gateway CJS test pattern. Real module compilation and
+  close remain; no mock, assertion removal, runtime module-format or F4 feature change.
+
+Focused lint uncovered an independent installed loader defect: all four
+packages/{clients,config,grpc-auth,migration-artifacts}/eslint.config.mjs resolve
+eslint-plugin-prettier/typescript-eslint through root where neither is declared.
+Root and Authority already reuse Auth's declared toolchain. Changed only these
+four createRequire anchors to ../../apps/auth-service/package.json, with required
+formatter normalization. AST-printed config comparison proves every preset/rule/
+typed-project setting otherwise unchanged. No dependency, override, policy or
+compiler setting changed. All four effective configs load parser8.72.2 and retain
+no-unsafe-assignment:error. Preserve first loader-failure receipt separately.
+
+| Changed owner | Affected consumer / disposition |
+| --- | --- |
+| packages/grpc-auth/src/grpc-token-auth.guard.ts | Same constructor, packages/grpc-auth/src/grpc-security.ts/index.ts and nine service AppModule guard registrations unchanged; emitted/injected package refresh belongs to operator source gate |
+| packages/grpc-auth/test/public-mode.security.spec.ts | Added metadata control and existing actor-context.security.spec.ts executed against actual source; no token/auth policy weakening |
+| apps/tenant-authority-service/test/app-wiring.spec.ts | Environment-before-load and real Test module compilation retained; existing jest.config.ts/tsconfig.spec.json unchanged |
+| Four shared eslint.config.mjs files named above | Shared package lint commands/tooling consumers; only existing dependency lookup repaired, no new installation required |
+| Other363 source/233 test scan subjects | No additional identified pattern candidate; unchanged, full source/test gates remain required |
+| Proto/OpenAPI/client/schema/migrations/seeds | No contract/data change; mandatory contract preflight pending before broader handoff |
+| docs/current-focus.md; AI_CONTEXT.md; this report | Record actual failures, focused fixes and pending owner gates; D7/F4 dispositions unchanged |
+
+Focused results, installed Node24.22.2/TS6.0.3/Jest30.5.2:
+- Semantic diagnostics on3 changed source/test files:0, exit0; no full-owner claim.
+- public-mode + actor-context security:2 suites/17 tests pass, exit0,24.614s.
+- Authority real wiring:1 suite/1 test pass, exit0,12.888s; no database operation,
+  service listener/start or remote RPC proof. Historical D7 proofs not repeated.
+- Typed lint3 changed source/test files:0 errors/warnings, exit0, using each actual
+  tsconfig.spec.json explicitly in focused driver; no rule disabled.
+- Four real ESLint configurations load and AST policy parity passes, exit0.
+- Seven-file format/diff checks0. Lock remains44052dff729c1888302d23197f667c658f4977ce8443eaf6b9e09526a349a690;
+  no manifest/lock/dependency/Docker/ClamAV change.
+
+Detailed evidence: compiler/grpc-auth-decorator-fix/{before.json,impact.md,
+decorator-sweep-before.json,dynamic-import-sweep-before.json,focused-types.json,
+guard-security-run.json,guard-security-results.json,authority-wiring-run.json,
+authority-wiring-results.json,lint-config-before.json,policy-and-body-parity.json,
+preparation-receipt.json,format.log,per-owner lint receipts}. Initial failed lint
+receipt preserved; corrected lint records have distinct filenames.
+
+Next operator action: same source-types,15-project semantic test-types and contract
+preflight gates, in a single PowerShell script block with immediate exit guards;
+interactive throws in separately pasted blocks did not prevent later invocations.
+Write new logs/exits under grpc-auth-decorator-fix/; do not overwrite first-failure
+evidence or reinstall. These prerequisite gates remain PENDING; no broad behavior,
+image/live/native handoff until applicable preparation passes. D4/F4 DEFERRED;
+D7 ACCEPTED; C1/D5/B0 and remaining maintenance gates OPEN.
+
+### November16 source/test/preflight and client-platform receipt reconciliation
+
+Saved operator-gates-review.json already records passing source/test/preflight
+receipts; tracking still contained the superseded rerun instruction. Reconciled
+current-focus/AI_CONTEXT against actual receipts, preserving failed first-run
+logs and all accepted history. No completed checks rerun by agent.
+
+Source gate exit0:21 successful tasks,21 cached, runner confirms11 backend owners.
+Accept existing Turbo results for recorded inputs, not fresh compilation.
+Semantic test types exit0:15 projects/231 files,0 diagnostics. Preflight exit0:
+OpenAPI --check and client-generation --check plus4 Gateway suites/24 passing
+tests. PowerShell NativeCommandError wraps PASS stderr; exact saved exit0 and
+full summary establish success. No pre/post schema-byte claim inferred. VPN
+being off does not invalidate installed local type/schema/test checks; no new
+registry/audit/CDN/security-download acceptance.
+
+Client operator receipt now reviewed: packages/api-client test exit0, actual
+tsc client build,50/50 Node tests,0 failures/skips/cancellations,347.6456ms Node
+test duration. Logged exact script matches current manifest: five explicit Node
+test files followed by browser and React Native tsc via &&. Overall exit0 proves
+both trailing compiler checks completed, although they do not print individual
+success banners. No live service/DB/image/scanner proof implied by fixture tests.
+client-platform-review.json records script, log hash and scope. Root lock remains
+44052dff729c1888302d23197f667c658f4977ce8443eaf6b9e09526a349a690.
+
+Next existing C1 gate batch: lint:backend, test:backend-tooling, test:backend-dev,
+test:build-graph. Preparation reuses actual installed peer/importer validation,
+source/test/preflight/client receipts and focused typed lint. Reviewed registered
+commands, backend quality/Turbo selection, shared ESLint anchors, tooling tests,
+dev/graph fixture launchers and pinned shared-cache restoration cases. No script,
+manifest or config change needed. Operator-owned broad commands use their real
+registered scripts, no assertions skipped or replacement fixtures. Dev/graph
+tests use owned local workspaces/local processes; no real Docker operation or
+ClamAV signature maintenance. Full source/test/preflight/client rerun unnecessary.
+Run serially, stop on first nonzero, save per-command logs/exits in compiler/
+tooling-regressions/. All four outcomes PENDING; preparation is not broad pass.
+Later app behavior/build/runtime/security gates remain open; six Web critical
+findings remain unresolved. D4/F4 deferred, D7 accepted, B0 unchanged.
+
+### November16 first backend lint failure - migration-artifacts compatibility correction
+
+Original tooling-regressions/operator-exits.txt contains only lint:backend_exit_code=1;
+fail-fast block correctly prevented the three later commands. Full lint log
+identifies5 errors in packages/migration-artifacts/src/index.ts: JsonValue union
+formatting and no-unnecessary-type-assertion at the four double-cast call sites
+in sealMigrationArtifact/openMigrationArtifact.7 successful tasks of9 started,
+5 cached; incomplete other owners are not accepted as lint-clean. First failure
+log SHA preserved in migration-artifacts-lint/before.json and rechecked unchanged.
+
+Narrow correction: remove exactly4 `as unknown as JsonValue` assertions and
+format existing union. Preserve canonicalMigrationJson's JsonValue parameter,
+remaining validated-unknown cast, exported types/constants, size/lifetime/record
+limits, destination binding, nonce handling, AES-GCM/HMAC, ordering and checks.
+No test/rule suppression, any casts, changed contract or new F4 capability.
+
+| Changed owner | Exact consumer and disposition |
+| --- | --- |
+| packages/migration-artifacts/src/index.ts JsonValue/sealMigrationArtifact/openMigrationArtifact | Type-only/assertion/format correction; actual package source lint and types0 |
+| packages/migration-artifacts/test/artifact.spec.ts | Existing3 tests executed unchanged, all pass; no new F4 test scope |
+| apps/user-service/src/migration/f4-r3-credential-export.ts; apps/user-service/prisma/export-f4-r3-credentials.ts; apps/user-service/test/f4-r3-credential-export.unit.spec.ts | No API/runtime change; unchanged, no deferred feature execution |
+| apps/auth-service/src/auth/migration/f4-r3-family-export.ts and export-f4-r3-families.ts; apps/auth-service/test/redis/f4-r3-family-export.spec.ts | Same artifact bytes/exports; unchanged |
+| apps/realm-auth-service/src/migration/f4-r3-shadow-import.ts; apps/realm-auth-service/prisma/import-f4-r3-shadow.ts; apps/realm-auth-service/test/f4-r3-shadow-import.spec.ts | Unchanged; no data/native/cross-tenant execution |
+| package scripts/Jest/TS/ESLint configs; docker/backend.Dockerfile; scripts/docker/backend-build-graph.test.mjs; scripts/backend.test.mjs | Generic package build/prune/shared-test registration unchanged; rebuild through operator Turbo only |
+| Gateway/OpenAPI/proto/client/schema/migrations/seeds | No affected public/runtime contract; preserve accepted prerequisite/client proofs |
+| current-focus/AI_CONTEXT/maintenance report | Record first lint failure, focused proof, other three unrun and exact retry ownership |
+
+Installed TS6.0.3 in-memory before/after emit compares exact runtime JS bytes:
+SHA25694cfbc2a470391b03c1ab358aaa3ef7291ec5f25aaf8d635ed80b99044f80f6c
+both sides. Actual compiler declaration-only emit intercepted in memory also
+identical: b7711b05951f1402802c0b481fa309f2a62d2bb11a0836a4a498990c940e14b9.
+No dist/image mutation by these parity checks. Both original and corrected source
+produce0 compiler diagnostics in the declaration comparison.
+
+Focused verification: actual tsc -p tsconfig.json --noEmit exit0; actual installed
+ESLint on src/index.ts exit0,0 errors/warnings; existing artifact Jest suite
+1/1,3/3 tests pass,exit0 (1.038s). Prettier and git diff --check exit0. Source,
+lint and test commands run as bounded independent checks, not backend broad suites.
+Root lock unchanged44052dff729c1888302d23197f667c658f4977ce8443eaf6b9e09526a349a690.
+
+Evidence compiler/migration-artifacts-lint/{before.json,impact.md,runtime-before.js,
+runtime-after.js,runtime-parity.json,declarations-before.d.ts,declarations-after.d.ts,
+declaration-parity-and-checks.json,source-types.json,source-lint.json,
+artifact-tests.json,artifact-results.json,focused-checks.json,format.log}.
+No package/config/dependency/security-policy/contract/database changes. F4 remains
+deferred; correction is compatibility of an already-present shared dependency.
+
+Next operator action: retry existing four-command lint/tooling batch serially,
+stop on first nonzero, save fresh per-command logs/operator-exits.txt under
+migration-artifacts-lint/. Do not overwrite first failed lint log or reinstall.
+Runtime JS/public declaration identity supports retaining passed source/test/
+preflight/client evidence; no repeated proof requested. Full lint, remaining
+tooling/dev/graph checks and later app/build/security gates still pending.
+D4/F4 deferred; D7 accepted; C1/D5/B0 open.
+
+### November16 second backend lint stop - grpc-auth source compatibility
+
+Full migration-artifacts-lint/lint-backend.log reviewed: exit1,8 successful tasks
+of10 started,6 cached, stopped at grpc-auth. Other three tooling commands did
+not execute. Four findings: redundant assertion in grpc-error.util.ts:61,
+effectiveRole union formatting in s2s-context.ts:150, two redundant assertions
+in s2s.transport.ts:28/55. No rule suppression or security behavior change chosen.
+
+Changed only these three sources. Error helper retains object/null guard and
+typed return. Context union is formatting only. Transport retains the same
+unique-symbol optional lookup and metadata assignment, using an explicitly typed
+local carrier instead of assertion for property access. Initial direct removal
+exposed TS7053 (Metadata does not declare that symbol); preserved initial checks,
+then corrected the local typing without changing public parameter/return types.
+
+Exact impact before edit is grpc-auth-lint/impact.md. Consumers inspected:
+grpc-error.util.spec.ts/grpc-validation.spec.ts, s2s-context.security.spec.ts,
+s2s.guard.security.spec.ts, package index, grpc-security.ts/s2s.guard.ts and
+generic package build commands. Existing all-backend exports, transports,
+signatures, authorization rules, context serialization/digest handling and
+OpenAPI/generated-client/database contracts remain unchanged. No F4 feature or
+data work; existing dormant context types are only formatted. Prior prerequisite,
+client and Prisma acceptance remains scoped to its unchanged behavior.
+
+Focused results on final source: actual package lint covers all20 registered
+source/index files,0 errors/warnings,exit0. Package tsc --noEmit exits0. Four
+focused error/validation/context/guard suites pass62/62,exit0 (2.971s). Existing
+security controls/assertions retained; no native service/container operation.
+Three public declaration outputs are byte-identical before/after, using actual
+package compiler options with intercepted in-memory output. Runtime emit for
+grpc-error.util.ts and s2s-context.ts is byte-identical; s2s.transport.ts matches
+exactly after inlining the sole immutable parameter alias. Do not describe all
+three runtime files as byte-identical. Formatting/diff checks0.
+
+Initial parity driver disabled incremental on a composite project and failed
+before declaration comparison; preserved declaration-driver-initial-failure.json.
+Final driver preserves actual composite/incremental settings and intercepts every
+write; both before/after package diagnostics0. No repository compiler change.
+Root lock unchanged44052dff729c1888302d23197f667c658f4977ce8443eaf6b9e09526a349a690;
+failed lint log hash verified intact.
+
+Evidence compiler/grpc-auth-lint/{before.json,impact.md,runtime-parity.json,
+preparation-receipt.json,corrected-package-types.json,corrected-package-lint.json,
+corrected-focused-tests.json,corrected-test-results.json,per-file declaration/
+runtime before-after files}. Initial failed candidate checks remain separate.
+No dependency, manifest, schema, security policy or lint-rule change. No broad
+backend lint pass claimed: operator retries same four tasks serially/fail-fast,
+NEW logs/operator-exits.txt under grpc-auth-lint/. Preserve earlier two failures.
+Later three tooling outcomes remain pending; no reinstall or passed-gate repeat.
+D4/F4 deferred; D7 accepted; C1/D5/B0 and security/image gates open.
+
+## Final stabilization and new-chat handoff - 2026-11-16
+
+This section is the current checkpoint. Older command blocks, registry targets,
+all19 modernization instructions and scanner work below earlier dates are
+historical/superseded where they conflict with this decision. Accepted evidence
+is preserved; no older task is reactivated by a command appearing in this report.
+
+### Scope and inspection
+
+Explicit user decision: existing apps/web is retired for future removal and
+replacement under its own plan. Exclude its source/manifests/configuration from
+inspection and its dependencies from active modernization/repair/testing.
+No file deletion, dependency removal or workspace/lock change was authorized.
+Physical membership still includes19; active scope is18: root,11 backend apps,
+6 shared packages. Prior Web dependency edits are preserved without reading them.
+Historical Web findings remain recorded replacement risks, not active repairs
+and not accepted vulnerabilities.
+
+Inspected AGENTS, AI_CONTEXT, current-focus, adopted TODO-ALTERNATIVE,
+pre-suite checklist, relevant boundary/development/environment ownership notes,
+current allowed-document diffs, in-scope manifests/lock/installed identities,
+bounded accepted/failure receipts and actual tooling command discovery.
+No installs/audits/builds/tests/generation, maintenance scripts, Docker/DB/volume/
+Prisma/scanner operations, network requests, env/secret reads, new evidence or
+helper files, deletion/moves or Git mutation. README describes long-term targets;
+the adopted roadmap/current checkpoint controls execution. Only the four
+authorized documentation files change in this closeout.
+
+Git at inspection: agent/f2-quality-reproducibility,
+HEAD e68ea24a529dad9a99104be9a75e038475786345,108 individual modified/untracked
+paths (porcelain with untracked-files=all). All existing work preserved.
+Lock SHA25644052dff729c1888302d23197f667c658f4977ce8443eaf6b9e09526a349a690.
+Read-only in-scope review:18 manifests/522 declarations,0 lock-importer mismatch.
+Actual11 CLI12.0.13 owners resolve webpack5.112.2 within ^5.105.4.
+No Web source/manifest/configuration read and no current upstream version claim.
+
+### Verified status and evidence provenance
+
+C1 evidence root, abbreviated C below:
+.ci-evidence/dependency-review/workspace-modernization/2026-11-11/inventory-d1e0378c-1076-4d64-b9fb-7e3f9b34e938/c1-compiler-2026-11-14-f32e70e0-64b3-4e01-a0d6-f8806cf8ac4e/
+
+| Task/check | Actual supported disposition |
+| --- | --- |
+| M1-M7, product D1/F5 Core/D2 | Historical acceptance retained via existing transition/exit reports; no latest-image/B0 claim. |
+| Maintenance D1 | ACCEPTED historical inventory; Nov2 host JSON records19 importers/516 declarations0 drift. Scope is now18 active projects. |
+| Maintenance D2 | ACCEPTED historical attribution/Joi input; Nov3 accepted-audit JSON runtime0/tooling0/unresolved0/deferredWeb47. Not current lock/image security acceptance. |
+| Maintenance D3 | ACCEPTED host: Nov3 native JSON Node24.22.2,12/12 observations.91 tooling/16 dev are operator-reported history, no fresh rerun. |
+| D4 | DEFERRED scanner investigation; local closeout JSON confirms demo28145/October6 and unresolved production freshness. Retained accepted infrastructure evidence does not waive this. |
+| D5/C1 | IN PROGRESS. Local gates/fixes below pass; complete backend lint and remaining tooling/functional/build/security gates pending. |
+| D6 | PENDING remaining non-Web framework/library cohorts; CLI12 tooling is not runtime framework12 acceptance. |
+| D7 | ACCEPTED source/host/native across9 owners; mixed raw/operator provenance preserved. Final runtime images remain D8. |
+| D8-D12 | PENDING packaging, remaining canonical docs/tooling ownership/retention and final closure. This closeout addresses active-document coherence only, not all D9 or cleanup. |
+| B0/B1-B6 | PENDING final requirement ledger, commerce/demo/recovery/current-CI/release evidence. F7/D3 and replacement Web need separate later plans. |
+
+Existing raw receipts reviewed, not regenerated:
+- D1: .ci-evidence/dependency-review/2026-11-02-host.json; D2:
+  2026-11-03-d2-accepted-audit.json; D3:2026-11-03-d3-native.json.
+- D7: d7-prisma/installed-product-native-result.json plus
+  {order,taxonomy,settings,blog,user,realm-auth,tenant-authority}/installed-native-result.json:
+  all eight report success=true/cleaned=true. Media candidate native/compiled
+  receipts and installed lint/type/unit logs exist; final installed clean/upgrade
+  proof acceptance is operator-reported in this report, not a uniform ninth JSON.
+  Tenant clean CLI log has eight migrations current, CREATED then ALREADY_CURRENT;
+  exit0 comes from accepted guarded operator flow, not a separate printed number.
+- C/grpc-auth-decorator-fix/verification-exits.txt and raw logs: source/test/
+  preflight0/0/0.21 cached source tasks/11 owners;15 test projects/231 files0 errors;
+ 4 Gateway suites24 tests and schema/client checks. No new compilation or
+ pre/post schema hash claim. PowerShell PASS stderr is corroborated by exit0.
+- C/grpc-auth-decorator-fix/client-platform-exit.txt/log:0,50/50 tests plus
+ existing && chain proves client build and browser/RN tsc consumers complete.
+- C/migration-artifacts-lint: source-types/source-lint exits0,3 artifact tests0;
+ runtime and declaration before/after pairs directly compared identical.
+- C/grpc-auth-lint: corrected-package-types0; raw corrected-package-lint20 files,
+ 0 errors/warnings; corrected-test-results4 suites62 tests pass0. Three declaration
+ pairs identical; two runtime pairs identical; transport matches after exact
+ local-alias inlining. No blanket three-file runtime-byte-identity claim.
+- Both older operator-exits.txt files contain only lint:backend=1; no
+ C/grpc-auth-lint/operator-exits.txt exists. Latest operator batch NOT RUN.
+ Full backend lint is not accepted; the later three tooling commands are pending.
+
+Long-path PowerShell reads initially gave apparent missing-file errors. Read-only
+long-path-capable filesystem inspection confirmed the referenced parity/summary
+receipts and compared saved pairs. No missing evidence was silently recreated.
+Older operator-supported acceptance stays distinct from independently saved logs.
+
+### Scope blocker and exact next action
+
+Confirmed implementation: scripts/docker/backend-build-graph.mjs selectedGraph
+enumerates every apps subdirectory and reads its package.json before filtering.
+scripts/docker/backend-build-graph.test.mjs invokes this helper against the real
+repo. Thus the old four-command handoff cannot be blindly reused under the
+explicit no-Web-manifest restriction. Turbo's workspace discovery also has not
+been certified to meet that strict boundary. Physical commands/CI may still
+reference the retired app; documentation exclusion is not implementation removal.
+
+Next Codex-owned action is read-only consumer tracing of that boundary without
+entering Web, followed by the smallest bounded proposal and required approval.
+No metadata exception, workaround, dependency-strategy choice or implementation
+is approved by this closeout. Do not silently drop assertions/tests or change
+workspace membership. New code/config work needs separate authorization.
+
+The pending Salar-owned command set remains recorded, not executable now:
+lint:backend -> test:backend-tooling -> test:backend-dev -> test:build-graph.
+After the scope blocker is explicitly resolved, implementation authorized and
+applicable preparation passes, use the conditional PowerShell block in
+docs/current-focus.md from D:\Salar\NebulaBackup\nebulaNV-main, Node24.22.2/
+pnpm10.17.1, new per-command logs/operator-exits under C/grpc-auth-lint/.
+Expected four exit0 results; stop on first nonzero, preserve first failure;
+no reinstall or accepted-gate repeat by default. Heavy builds/suites/runtime
+remain Salar-owned, source preparation/focused checks Codex-owned.
+
+### Unresolved obligations and limitations
+
+- Latest saved full-workspace audit6 critical/76 high/100 moderate/20 low is
+  historical; all six critical paths are excluded legacy Web. Preserve them for
+  replacement dependency planning. Do not subtract Web totals and claim a new
+  active-scope audit or accept remaining shared/tooling findings.
+- Glob13 bounded async proof ACCEPTED; Glob10 prototype BLOCKED/unintegrated,
+  no active debug/backport. In-scope minimatch/deepmerge and other vulnerabilities
+  require parent/consumer disposition; no custom dependency patch or waiver.
+- TS6 remains a recorded compatibility bridge. Current upstream/latest support
+  beyond inspected installed/dated metadata is UNVERIFIED; no network query.
+- D4 uses saved engine1.4.6/PONG/disk-loaded28145 observations. Retained cooldown
+  bytes SHA2560c3f723f0ef675760e75763e37bf769fb484fa6ff3524eeeb4aa2115a3f5d1a8;
+  recorded deadline2026-11-11T06:46:07Z. Neither elapsed time nor old health is
+  update authorization/freshness acceptance. No new scanner task.
+- Current container health, final image/lock/native parity and current hosted
+  CI are UNVERIFIED. Native Media installed final proofs and some old suite
+  counts are operator-supported history; unavailable standalone raw receipts
+  must not be invented or converted to independent observations.
+- Ignored evidence/private device setup does not automatically travel with Git.
+  Another device must verify availability before relying on local paths; no
+  automatic fresh install, recreation, blanket cleanup or testing is authorized.
+- Other documentation may retain old visionary or execution statements; this
+  closeout cannot edit it. D9 remains open for separately authorized review.
+  Original TODO.md is historical; do not rewrite its adopted alternative.
+- F4/cross-tenant, cloud/CDN, new frontend/admin features and speculative package/
+  env redesign remain deferred. D7 and prior feature acceptance remain intact.
+
+Reconciliation: compacted active current-focus/history duplication, retained its
+B1-B6 detailed checklist, preserved inbound historical anchors, replaced stale
+AI immediate instructions while retaining collaboration/architecture safeguards,
+and updated only the adopted roadmap's checkpoint/Web-shipping/rollback clauses.
+All earlier detailed report entries remain intact under this superseding section.
+The final handoff is documentation-stable, not an all-green runtime/release claim.
+
+## November 16 D5/C1 command-discovery trace - approval pending
+
+Requirement: resolve the command-discovery boundary before another broad C1
+handoff. Preserve the existing dirty tree, workspace membership, assertions and
+accepted proofs. The current request authorizes tracing and checkpoint updates;
+the proposed implementation and synthetic-tool proof require interactive approval.
+No implementation strategy or Web metadata exception has been accepted.
+
+Git observed: branch agent/f2-quality-reproducibility, HEAD
+e68ea24a529dad9a99104be9a75e038475786345;108 modified/untracked individual paths.
+No commit, push, reset, clean, deletion or installation. The ten reviewed command,
+graph, workspace/config/manifest/lock inputs were hashed before documentation
+edits. Lock SHA256 remains
+44052dff729c1888302d23197f667c658f4977ce8443eaf6b9e09526a349a690.
+
+### Findings and command eligibility
+
+**Confirmed defect against the current scope:** selectedGraph reads app manifests
+before filtering the selected dependency graph. Its real-repository callers
+include both graph tests and development planning. An output filter cannot undo
+an earlier read of an excluded manifest.
+
+**Unverified command boundary:** runBackendQualityTask dispatches root pnpm exec
+Turbo with eleven backend/dependency task filters; prepareGraph dispatches Turbo
+prune from its supplied root. Installed Turbo2.5.8's JavaScript entry dispatches a
+native binary; inspecting that entry does not certify the native discovery path.
+No root Turbo invocation or dry run was used to answer this question.
+
+Pinned pnpm source was inspected read-only at
+C:/Users/asus/AppData/Local/pnpm/.tools/pnpm/10.17.1/node_modules/pnpm/dist/pnpm.cjs:
+filterPackagesFromDir calls findWorkspacePackages before filterPackages. Thus a
+filtered pnpm command is not a no-Web-discovery guard. Nonrecursive root run/exec
+instead loads its own manifest, unless optional dependency verification adds
+work. verify-deps-before-run defaults false in this pinned source. Native launcher
+eligibility is still pending; no package-manager command was executed. The outer
+global shim/version-switch path is distinct from the cached pinned CLI inspected.
+The existing injected-dependency sync reads recorded target directories from
+.modules.yaml; it is not evidence of a new all-app manifest scan and is retained.
+
+| Pending operator command | Actual traced path and disposition |
+| --- | --- |
+| lint:backend | package.json -> scripts/backend.mjs main/quality -> runBackendQualityTask -> runPnpm -> pnpm exec turbo run lint with backend filters; turbo.json also schedules shared prerequisite builds. BLOCKED: strict native discovery/launcher eligibility is unproved. |
+| test:backend-tooling | scripts/backend.test.mjs imports scripts/register-tsconfig-paths.test.mjs and scripts/security/clamav-maintenance.test.mjs. Reviewed manifest reads name backend owners; quality/security subprocesses are mocked, including historical Web-attribution payloads. Actual child Node work uses owned fixtures/local sockets. No direct excluded-manifest reader found in this body; launcher proof pending, command NOT RUN. Existing scanner fixture coverage is preserved; no scanner operation is authorized. |
+| test:backend-dev | scripts/backend-dev.test.mjs real-inventory cases -> scripts/backend-dev.mjs developmentPlan -> selectedGraph. BLOCKED by confirmed reader. Actual pnpm/Turbo build/cache cases use owned synthetic workspaces. |
+| test:build-graph | scripts/docker/backend-build-graph.test.mjs -> selectedGraph(repositoryRoot, ...) and prepareGraph(repositoryRoot, ...) -> real Turbo prune. BLOCKED by confirmed reader plus native discovery boundary. All leaf/batch/all-owner, frozen-lock, special-input and injected-cache assertions remain required. |
+
+### Gate 1 consumer map and smallest proposed first correction
+
+Proposal, NOT IMPLEMENTED: replace apps-directory manifest enumeration with the
+directories already declared by loadBackendServices(root). Continue discovering
+shared packages, walking workspace dependencies in dependency order and rejecting
+unknown selections, duplicates, missing workspaces, cycles and sibling app
+implementation dependencies. Do not read an unregistered app to decide whether
+it belongs to the backend. No public application/transport contract changes.
+
+| Owner/symbol | Exact consumer and inspected evidence | Proposed action / unchanged or deferred reason | Check/result |
+| --- | --- | --- | --- |
+| scripts/docker/backend-build-graph.mjs selectedGraph | scripts/backend.mjs loadBackendServices; package.json nebula.backendServices | Use existing backend directories before app manifest I/O; retain inventory and public graph shape. No new workspace-membership authority. | Static trace complete; edit and focused proof pending approval. |
+| selectedGraph and prepareGraph/buildSelected/verifySelectedRuntimeImports/collectArtifacts | scripts/docker/backend-build-graph.test.mjs real-inventory calls and rejection/cache/prune cases | Add denied-access excluded-app regression. Register the second backend owner in the sibling-import fixture so its existing sibling_application_dependency assertion retains its exact meaning. Preserve every existing assertion and pinned-tool case. | Focused discovery/rejection cases pending; full graph suite operator-owned and blocked. |
+| selectedGraph | scripts/backend-dev.mjs developmentPlan/buildDevelopment; scripts/backend-dev.test.mjs real-inventory planning and fixture builds | Preserve the planner, incoming-caller inventory, watcher/process and injected-output behavior. Verify affected planning after authorized discovery correction; do not launch real services. | Static trace complete; relevant focused cases pending. |
+| Quality command/registration | scripts/backend.mjs buildBackendQualityArgs/runBackendQualityTask; scripts/backend.test.mjs exact-command/filter assertions; package.json; turbo.json; pnpm-workspace.yaml | Unchanged for this first correction. Filters test task selection, not filesystem access. No metadata waiver or root Turbo approval follows a graph-only pass. | Native synthetic pnpm/Turbo discovery proof proposed, not run. |
+| Selected-graph downstream packaging | scripts/docker/benchmark-runtime-packaging.mjs packagingInputs; scripts/docker/runtime-packaging.test.mjs; docker/backend.Dockerfile graph stages | Existing graph interface/closure retained. Additional CI packaging tests remain required; no build or image-parity claim. | Reviewed; native/image proofs remain D8. |
+| Native snapshot/context helpers | scripts/docker/benchmark-build-graph.mjs prepareSnapshot; scripts/docker/check-build-context.mjs localCopyInputs/contextProbeDockerfile; docker/backend.Dockerfile:41 | Docker input inventory still names apps/web/package.json in its legacy metadata stage. Actual repository snapshot/context operations are therefore not eligible under strict exclusion. The snapshot test uses its own synthetic Dockerfile. Preserve COPY/input assertions; do not silently omit this input or run these native helpers. | Separate D8 eligibility decision pending; no Dockerfile/context change proposed here. |
+| Dependency-audit wrapper | scripts/backend.mjs generateBackendDependencyReport; scripts/backend.test.mjs mocked attribution cases | Actual wrapper explicitly requests --filter=./apps/web and remains ineligible for current scope. Preserve attribution assertions and unresolved advisory ownership; no new audit. | Deferred to an explicitly approved D5 security-wrapper correction, not security clearance. |
+| CI and canonical command consumers | .github/workflows/ci.yml quality job; docs/architecture/testing-and-health.md command notes; docs/docker-configs.md selected-graph notes | Existing CI still includes Web checks; no hosted run authorized. Older backend-only wording describes task selection and is not certification of no manifest reads. Broader canonical/CI reconciliation remains D9/B5; no assertion removed. | Unchanged with these limitations recorded. |
+| Checkpoint/evidence | docs/current-focus.md; this report | Record trace, exact approval boundary and continued broad hold. AI_CONTEXT.md/TODO-ALTERNATIVE.md still correctly say boundary unresolved/approval needed; no phase/order change required. | Documentation-only update. |
+| Gateway/RPC/proto/OpenAPI/client/schema/SQL/scanner | Existing accepted contract/client/Prisma receipts | No changed producer/consumer inputs; retain source21 cached tasks, test15 projects/231 files, preflight24 tests, client50 plus platforms, migration-artifacts3 and grpc-auth62. No preflight or native rerun triggered by this proposal. | Earlier exits0 retained; no repeat checks. D4/F4 deferred. |
+
+After approval, use syntax/format checks and bounded discovery/rejection/planning
+regressions, plus a pinned-tool proof against an owned synthetic workspace with
+an inaccessible or invalid excluded fixture. Never point that proof at the real
+excluded tree. Distinguish task filtering, metadata enumeration and actual task
+execution in its result. No dependency download, root install, real root Turbo,
+full suite, Docker or live operation belongs to that agent-owned proof.
+
+A graph-only correction cannot authorize lint or real-root pruning. If the
+synthetic proof confirms root discovery, present the next concrete wrapper
+decision separately. A temporary backend workspace would add copying/dependency/
+cache-parity maintenance and requires its own reviewed design/approval; it has
+not been silently selected as a workaround. No metadata exception is proposed.
+
+### Search-boundary incident and preparation status
+
+One PowerShell native-argument quoting failure in a complex rg expression caused
+an unintended repository-wide search; output included excluded Web asset text.
+The command ended and its output is not used for findings or repair. This was a
+violation of the requested read boundary; this turn cannot claim no Web content
+was read. No Web file was edited. Subsequent searches use simple separate patterns,
+explicit file lists and Web exclusions. Do not repeat the malformed search.
+
+Current preparation status: documentation checkpoint only, implementation and
+synthetic native-tool proof awaiting interactive approval. Tests/builds/audits/
+installs/generation/runtime operations NOT RUN; no new behavioral exit0 claimed.
+Known discovery/eligibility failures block broad handoff. D5/C1 remains IN PROGRESS;
+full backend lint and the subsequent three operator commands remain unaccepted.
+Documentation verification: scoped git diff --check exits0. All ten hashed
+tooling/config/manifest/lock inputs match the pre-edit hashes; the108-path Git
+status inventory is unchanged. Only current-focus and this report were edited
+in this turn. Approval was requested interactively; no answer is inferred.
+D7 host/native acceptance, D4/F4 deferrals, Glob13's bounded acceptance, blocked
+Glob10 prototype, unresolved minimatch/deepmerge and remaining D6/D8-D12/B0 gates
+are preserved. The next operator action is the bounded implementation/proof
+approval decision, not the old four-command batch.
+
+### Approved minimal correction - implementation preparation
+
+Salar explicitly approved the first bounded correction: application manifests
+only from the authoritative backend inventory, all graph assertions/behavior
+preserved, and a focused regression proving no excluded-directory/manifest access.
+No generic exclusions, workspace abstraction, batch framework, workspace/Turbo/
+application-manifest/version changes or broad/root-Turbo execution is authorized.
+Prefer static pnpm/Turbo inspection; a disposable synthetic experiment is allowed
+only where static evidence cannot establish the native tool behavior.
+
+Before implementation, Git still reports the same branch/HEAD and108 paths.
+Both graph owner/test hashes still match the recorded baseline. Node selected
+through fnm is24.22.2, exit0. The consumer map above remains applicable, with
+these exact planned edits: scripts/docker/backend-build-graph.mjs selectedGraph
+uses inventory directories instead of apps enumeration; its existing
+scripts/docker/backend-build-graph.test.mjs gains an isolated-child access guard
+regression and registers Product in the sibling-app fixture's backend inventory.
+No test assertion is removed or relaxed. All other consumers remain unchanged
+for the reasons in the map; revisit them after focused verification.
+
+Cheap checks planned: Node syntax and installed Prettier on those two files,
+scoped diff hygiene, focused discovery/rejection/real-inventory planner/packaging
+cases under CI=true/GITHUB_ACTIONS=true. Focused Node tests receive the known
+pinned pnpm10.17.1 CLI path as npm_execpath; this is test-runner preparation, not
+proof of a root lifecycle/filtered command. Name filters precede the test file
+so unapproved root-Turbo and fixture-install cases cannot run accidentally.
+These are plain .mjs files; no TS project or application contract changes.
+Contract preflight, prior source/test/client/Prisma passes are not invalidated.
+
+### Minimal correction result - root Turbo still blocked
+
+The approved first correction is implemented and focused checks pass. D5/C1 is
+still IN PROGRESS; no full lint/tooling/build/runtime acceptance or broad command
+handoff follows. No workspace-management strategy has been adopted.
+
+Exact implementation: scripts/docker/backend-build-graph.mjs selectedGraph takes
+application directories only from loadBackendServices(root), normalizes their
+paths for the existing Windows graph representation, and retains package
+directory discovery. It no longer enumerates apps/. The lstat directory check
+runs before probing the manifest and retains the former Dirent.isDirectory
+exclusion of symbolic-link directories.
+Dependency-edge traversal, order, selected-owner/sibling/cycle/missing-workspace
+errors and every other graph helper are unchanged. No new options or abstraction.
+
+scripts/docker/backend-build-graph.test.mjs adds one focused regression in the
+existing suite. An isolated Node child intercepts existsSync/lstatSync/readdirSync/
+readFileSync, rejects enumeration of the synthetic apps parent or access to either
+unregistered application, and verifies exact owner/package order plus fail-closed
+references to excluded workspace dependencies. The guard's own denial controls
+pass before attempts are reset. The current implementation must leave its attempt
+log empty; invalid synthetic excluded manifests cannot accidentally be parsed.
+The unchanged original reader fails this regression with excluded_application_access
+(exit1); corrected final source passes (exit0). The existing sibling fixture now
+registers Product in its authoritative inventory before referencing its manifest;
+its sibling_application_dependency assertion and all other assertions are intact.
+
+#### Focused verification and retained receipts
+
+Evidence owner/retention: D5/C1, ignored local directory
+.ci-evidence/dependency-review/d5-command-discovery/2026-11-16/. Retain its small
+logs/JSON through C1/B0 review; later retention belongs to D11. No permanent
+investigation driver or framework was created. Synthetic workspaces were removed
+only after their resolved paths were checked against the owned temporary prefix.
+
+| Check | Observed result / evidence |
+| --- | --- |
+| New access regression on original implementation | exit1, expected excluded_application_access at apps enumeration; discovery-before.log and discovery-before-exit.txt retained. |
+| Focused graph dispatch/access/rejection cases | exit0,3/3; graph-focused.log/graph-focused-exit.txt. The existing rejection case uses its existing offline workspace-only temporary fixture install with scripts ignored; no repository dependency installation. |
+| Real-inventory dev planning | exit0,1/1; planner-focused.log/planner-focused-exit.txt. Reads registered backend source/inventory only; no native service start or Docker operation. |
+| Packaging graph consumers | exit0,2/2; packaging-focused.log/packaging-focused-exit.txt. Preserves exact accepted Dockerfile/pilot contracts and bounded comparison assertions; no image build. |
+| Final access regression after explicit URL builtin import | exit0,1/1; discovery-final.log/discovery-final-exit.txt. Six unique focused cases passed in total; this one bounded rerun is not a seventh case. |
+| Final focused run on final directory-check ordering | exit0,6/6 unique cases; focused-final.log/focused-final-exit.txt. Only the affected focused cases were rerun after the final source adjustment; no broad suite or prior application proof repeated. |
+| Source/test syntax | Both final Node --check commands exit0; syntax-final-exits.json. No TS output or changed TS project; source/test semantic-type gates retained for unchanged inputs. |
+| Scoped ESLint | exit0 on both final changed .mjs files,0 errors/0 warnings; scoped-lint-final.json/scoped-lint-final-exit.txt. Existing root eslint.config.mjs used; explicit URL import respects its JS globals without changing any rule/config. Earlier scoped-lint receipts retained. |
+| Formatting/diff hygiene | Final installed Prettier check on the two named files exit0; format-verified.log/format-verified-exit.txt. Scoped git diff --check exit0. No broad formatting or rule suppression. |
+
+All focused test executions used Node24.22.2 with CI=true/GITHUB_ACTIONS=true.
+The directly launched Node test runner was supplied the existing cached
+pnpm10.17.1 CLI path as npm_execpath, preserving its guard and fixture subprocess
+arguments. This is not evidence of root pnpm lifecycle or root Turbo eligibility.
+Nonselected cases remain pending in their full operator-owned suites; no test was
+removed, assertion relaxed or result reported as a complete suite pass.
+
+#### Separate workspace-discovery result
+
+Static pinned pnpm evidence is sufficient: CLI parsing makes --filter recursive
+(dist/pnpm.cjs:198559); recursive dispatch calls filterPackagesFromDir
+(:199650), which loads findWorkspacePackages before filtering (:112781).
+findWorkspacePackagesNoCheck uses the configured workspace patterns (:111599),
+and those patterns come from pnpm-workspace.yaml (:19190). Current root patterns
+remain apps/* and packages/*. Nonrecursive root run/exec follows a separate path;
+do not assert that every pnpm invocation necessarily scans all applications.
+Optional verify-deps-before-run and the outer launcher are still relevant to any
+future complete launch receipt. No pnpm discovery experiment was needed.
+
+Turbo's installed JavaScript wrapper delegates to its compiled native executable;
+the native discovery source was not available from that entry/config inspection.
+Therefore the necessary bounded experiment used the installed Windows2.5.8 binary
+directly in disposable synthetic workspaces, not the real repository as cwd.
+Binary SHA256fc7c903b3eb7f6bfc5a8a9b374403782cb2b350c88e0e1d3554a7b42e8d32958
+is identical across the receipts. CI flags and disabled telemetry were supplied;
+there was no task execution, repository install, dependency download or Docker.
+
+First experiment: filtered lint --dry=json and backend-only prune both succeed
+with valid metadata (exit0/0); the dry summary selects only @fixture/backend.
+Changing only the unselected apps/excluded/package.json to invalid JSON makes
+both commands exit1. The dry diagnostic names that excluded file. Prune emits
+only Unable to parse package.json, so the initial driver's additional filename
+assertion failed (driver exit1). Its turbo-discovery-receipt.json remains
+success=false, cleaned=true; none of those original logs/receipts was overwritten.
+That is an investigation-driver expectation failure, not a repository regression
+or an assertion removed from the graph suite.
+
+The follow-up, limited to the remaining prune attribution question, hashes all
+five other authored inputs and checks them before/after each invocation. With
+only the unselected manifest changed, prune exits0 ->1(parse failure) ->0 after
+restoring it. Both successful full/apps outputs contain only backend. The driver
+exits0, records success=true/cleaned=true in turbo-prune-causality-receipt.json,
+and retains prune-causality-{control,invalid,restored}.log. This establishes read
+versus output selection without assuming that prune prints a filename.
+
+**Confirmed unmet scope requirement:** these pinned root Turbo commands parse
+unselected application metadata before selecting tasks or pruning output. With
+unchanged root apps/* membership, they cannot certify the strict no-Web-read
+boundary. A backend task filter, including an added negative task filter, is not
+an established discovery guard. No actual Web metadata was used for this proof.
+
+#### Consumer closure and current handoff receipt
+
+| Consumer from the pre-edit map | Final disposition |
+| --- | --- |
+| selectedGraph owner and existing graph test file | Changed as approved;3 focused graph cases pass. Public graph shape, shared discovery, rejection assertions and real-cache/prune cases remain registered. Full graph suite is still blocked at its real-root Turbo prune case. |
+| scripts/backend-dev.mjs; scripts/backend-dev.test.mjs | Unchanged; affected real-inventory planning case passes. Full dev suite remains operator-owned/not run; its native build/cache cases use synthetic workspaces. No current app-health claim. |
+| scripts/docker/benchmark-runtime-packaging.mjs; scripts/docker/runtime-packaging.test.mjs | Unchanged; both actual-inventory graph consumers pass their2 focused cases. No runtime packaging strategy or Dockerfile change. |
+| scripts/backend.mjs; scripts/backend.test.mjs; package.json; turbo.json; pnpm-workspace.yaml; pnpm-lock.yaml | Unchanged. Root quality task filtering cannot satisfy the physical read boundary. Full backend-tooling body/launcher remains pending; historical mocked Web attribution assertions retained. Eight protected command/config/manifest/lock hashes match the prior slice baseline. |
+| Native snapshot/context/Docker graph inputs; dependency-audit wrapper; CI | Unchanged with explicit D8/D5-security/D9/B5 ownership from the map. Actual legacy Web COPY and explicit audit-Web selector remain ineligible; do not drop input/assertion coverage or run those operations. |
+| docs/current-focus.md; AI_CONTEXT.md; TODO-ALTERNATIVE.md; this report | Updated only active checkpoint/authority/result text to prevent reopening the corrected reader or restarting the blocked batch. Broader D9 canonical review remains open. Earlier analysis/failed receipts/search incident are preserved as history. |
+| Application contracts/types/client/SQL/scanner/deferred work | Unchanged. Previous source21 cached tasks, test15 projects/231 files, preflight24, client50/platforms, migration-artifacts3 and grpc-auth62 exits0 retained. No preflight/native/runtime/scanner rerun is required by this tooling-only edit. |
+
+Requirement/finding: inventory reader corrected; root Turbo discovery still
+violates the strict exclusion requirement under unchanged workspace membership.
+Changed files/consumers: two graph owner/test files; four active documentation
+consumers above. No application manifest, dependency/lock, Turbo or workspace edit.
+Format/syntax/lint/types: syntax/style/scoped lint pass0; no changed TS contract.
+Focused behavior: six unique cases pass0; original-reader negative control exit1
+is expected and retained. Synthetic Turbo discovery proof is metadata-only.
+SQL/seed/runtime: unaffected; no new operator/runtime evidence or health claim.
+Source/image drift: graph helper source changed for future Docker use; COPY
+inputs/configuration unchanged. No image handoff/rebuild now; final parity is D8.
+Limitations/deferrals: full backend lint unaccepted; three subsequent full tooling
+commands unrun; remaining root discovery/launcher decision unresolved. Preserve
+D7 host/native acceptance, D4/F4 deferrals, Glob13 bounded acceptance, blocked
+Glob10 prototype, unresolved minimatch/deepmerge and remaining D6/D8-D12/B0 gates.
+Next broad command(s): NONE eligible for handoff; retain all four on hold. Salar's
+next necessary action is a separate decision on the remaining root-discovery
+constraint after reviewing these results, not an install/build/runtime command.
+Readiness: BLOCKED BY ROOT-TURBO METADATA DISCOVERY; minimal correction verified.
+
+## November 16 approved automatic discovery - operator preparation
+
+Salar explicitly approved automatic, read-only workspace discovery by pinned
+pnpm/Turbo for the four existing backend checks. The later approval supersedes
+the earlier manifest-only proposal: package.json and necessary optional tooling
+metadata/configuration lookups are allowed automatically. Manual Web manifest/
+configuration inspection, frontend source reads/investigation/task execution,
+Web dependency auditing/installation/modification, workspace membership changes
+and general Web maintenance remain unauthorized. Future admin architecture and
+survival of existing Web components remain undecided. Stop if discovery needs
+broader access or selects a Web task; do not expand the exception silently.
+
+This changes the discovery permission, not workspace architecture, dependencies,
+task definitions or test assertions. No isolation infrastructure is needed for
+this preparation unless the bounded approach proves insufficient. Previous
+BLOCKED receipts describe the former strict no-read policy and remain preserved.
+The next receipt must separately establish eligible backend targets and launcher
+behavior before Salar's broad commands are handed over.
+
+### Preparation scope and consumers
+
+| Exact consumer/input | Required preparation / retained evidence |
+| --- | --- |
+| package.json scripts and nebula.backendServices; scripts/backend.mjs buildBackendQualityArgs/runBackendQualityTask | Preserve registered commands and eleven backend selectors. Verify the actual pinned Turbo graph contains only intended backend/shared tasks before any task hashing dry run or broad handoff. |
+| pnpm-workspace.yaml; turbo.json; pnpm-lock.yaml; pinned pnpm10.17.1/Turbo2.5.8 | Remain unchanged. Inspect native discovery/config-loading source for the exact pinned tag and record additional automatic metadata lookups. No Web contents will be read manually. |
+| scripts/backend.test.mjs; scripts/backend-dev.test.mjs; scripts/docker/backend-build-graph.test.mjs | Keep every existing case/assertion. Verify exact root script registrations and distinguish real backend inventory/prune operations from owned synthetic build/install fixtures. Complete suites remain Salar-owned. |
+| scripts/docker/backend-build-graph.mjs and its focused consumers | No new source change planned. Retain the six focused passes and lint/syntax/style evidence if code/input hashes still match; selectedGraph still has no exception to access excluded apps. |
+| Root pnpm lifecycle and pinned child launcher | Bound a disposable nonrecursive lifecycle probe with invalid unselected metadata, proving actual npm_execpath/runtime and the actual root hook registration while preserving host settings. This is not a real service/database/runtime proof. |
+| docs/current-focus.md; AI_CONTEXT.md; TODO-ALTERNATIVE.md; this report | Reconcile the approved exception, remaining preparation and eventual named-proof receipt. Keep current source/test/preflight/client/Prisma evidence, D4/F4 deferrals and remaining maintenance/B0 gates intact. |
+
+### Additional automatic metadata paths
+
+Pinned upstream source was read from the official v2.5.8 tag, with no local Web
+inspection. [Local discovery](https://github.com/vercel/turborepo/blob/v2.5.8/crates/turborepo-repository/src/discovery.rs#L127)
+enumerates workspace package.json paths and checks each adjacent turbo.json for
+existence; [graph construction](https://github.com/vercel/turborepo/blob/v2.5.8/crates/turborepo-repository/src/package_graph/builder.rs#L268)
+then loads those manifests before task selection. Thus root lint graph/prune
+discovery can automatically access apps/web/package.json and probe
+apps/web/turbo.json; configuration contents are not loaded by that existence check.
+
+The [run builder](https://github.com/vercel/turborepo/blob/v2.5.8/crates/turborepo-lib/src/run/builder.rs#L359)
+also [visits all package directories for microfrontend metadata](https://github.com/vercel/turborepo/blob/v2.5.8/crates/turborepo-lib/src/microfrontends.rs#L23)
+before filtering. The [config reader](https://github.com/vercel/turborepo/blob/v2.5.8/crates/turborepo-microfrontends/src/lib.rs#L139)
+attempts microfrontends.json, then microfrontends.jsonc if the first is absent.
+Record apps/web/microfrontends.json and the conditional .jsonc fallback for the
+root lint graph/dry-run operation. This is source-defined automatic access, not
+an OS syscall trace or a claim about either file's existence/contents here.
+No manual existence/content check is authorized or needed. The approved tooling
+exception covers these lookups; no frontend task or architecture is activated.
+
+Task-specific turbo.json loading is separate: the
+[loader](https://github.com/vercel/turborepo/blob/v2.5.8/crates/turborepo-lib/src/turbo_json/loader.rs#L161)
+loads configurations for requested packages, and the run builder constructs its
+engine using filtered packages. Preparation will inspect the metadata-only task
+graph first and stop on any unapproved task; only an accepted graph can proceed
+to a hashing dry run. [Pruning](https://github.com/vercel/turborepo/blob/v2.5.8/crates/turborepo-lib/src/commands/prune.rs#L118)
+copies the selected internal dependency closure, while retaining full workspace
+manifest discovery. Existing output-selection assertions remain mandatory.
+
+Status at this preparation entry: approval recorded, actual graph/launcher
+preparation PENDING. No root Turbo task, broad suite, install, build, Docker or
+service operation has been run in this continuation. Do not hand over the old
+batch until this section receives an eligible named-proof receipt.
+
+### Actual preparation result and named-proof receipt
+
+Preparation is READY FOR NAMED PROOF under the explicit automatic-discovery
+exception. This is eligibility/preparation acceptance, not a full lint/test pass.
+The four original registered command names, production helper, tests/assertions,
+workspace/Turbo configuration, manifests and dependency versions are unchanged
+by this continuation. Only the four active checkpoint/evidence documents changed.
+
+Current preparation evidence, abbreviated P:
+.ci-evidence/dependency-review/d5-command-discovery/2026-11-16/operator-preparation-YnzpqI/.
+Retain P and the two adjacent failed attempts through C1/B0 review, with later
+retention owned by D11. No permanent probe script or workspace isolation system
+was introduced; launcher fixtures were cleaned after resolved-prefix checks.
+
+| Preparation check | Actual result / evidence |
+| --- | --- |
+| Existing fnm/pnpm lifecycle | fnm exec --using=24.22.2 pnpm.cmd run proof in an owned synthetic root exits0. Probe observes Node24.22.2/pnpm10.17.1, lifecycle event and real npm_execpath; malformed unselected manifest remains irrelevant to nonrecursive root run. P/launcher.log and launcher-receipt.json, success/cleaned true. |
+| Actual pinned pnpm source | Observed npm_execpath is C:/Users/asus/AppData/Local/node/corepack/v1/pnpm/10.17.1/bin/pnpm.cjs. Both its bin and dist source SHA-256 match the previously inspected cached10.17.1 package; source tracing applies to the actual launcher. No package-manager version/dependency change. |
+| Exact root registrations/hooks | lint:backend and the three Node test commands match the preserved strings. All four have no declared pre/post root hooks. Host hook settings were preserved. |
+| Actual root lint graph | Actual pnpm exec turbo run lint with the eleven existing backend/dependency selectors, --graph and --no-daemon exits0. Exactly21 graph nodes match independent inventory expectations:11 backend app lint plus build/lint for5 shared packages.0 Web task. P/backend-task-selection-verified.json and backend-lint-emitted.dot. |
+| Scope of graph proof | Graph mode returns before task-input hashing or execution in the [pinned run implementation](https://github.com/vercel/turborepo/blob/v2.5.8/crates/turborepo-lib/src/run/mod.rs#L343). No hashing dry run or broad task needed; no frontend source hash was authorized or performed. |
+| Prior preparation inputs | All8 protected command/config/manifest/lock hashes plus both corrected graph source/test hashes match the previous receipt. Preserve the6 focused cases, syntax/style/scoped lint and earlier application type/preflight/client/Prisma evidence. No passed application proof rerun. |
+
+Preparation driver failures are retained, not reclassified as suite failures or
+erased: operator-preparation-ZjLqJO/ exits1 because the two proposed direct CLI
+flags are not accepted by pnpm run; those extra flags were dropped. The next
+operator-preparation-ZDJEI1/ exits1 because a synthetic forbidden pre-hook
+contradicted the host's enabled pre/post behavior. Inspection confirmed that all
+four actual root commands declare no such hooks; the final fixture matches that
+actual representation instead of changing host configuration. No repository
+assertion or required hook was removed or disabled.
+
+The actual Turbo graph command itself exits0. Graphviz is absent, so Turbo emits
+DOT to stdout instead of creating the requested file. The initial graph driver's
+file assumption fails; P/backend-task-selection-receipt.json preserves that
+success=false/underlying exit0 receipt. The emitted complete graph was then
+validated directly without rerunning Turbo, weakening scope checks or installing
+Graphviz. P/backend-task-selection-verified.json records success=true and the
+exact21 expected task IDs. This tooling warning does not block textual graph
+verification and does not authorize an installation.
+
+| Named operator check | Verified selection / remaining proof |
+| --- | --- |
+| lint:backend | Actual graph has only the11 registered backend lint owners and5 shared prerequisites. Full lint still PENDING/unaccepted until the operator returns exit0. Existing shared prerequisite builds/cache restoration remain part of this command. |
+| test:backend-tooling | Exact Node entrypoint scripts/backend.test.mjs; imports the preserved alias-loader and synthetic ClamAV fixture suites. Root registrations/static policies/backend inventories/local fixtures are exercised; historical Web-attribution mocks are not a Web audit. Full result PENDING. |
+| test:backend-dev | Exact Node entrypoint scripts/backend-dev.test.mjs; registered backend planning and owned native/watch/cache fixtures. Its affected real-inventory planning proof is retained; no Web task or real scanner operation is selected. Full result PENDING. |
+| test:build-graph | Exact Node entrypoint scripts/docker/backend-build-graph.test.mjs; selectedGraph remains inventory-only. Real root pruning uses backend selections and shared closure, with every leaf/batch/all-owner/source/metadata/frozen-lock/special-input assertion preserved. Native builds/install/cache tests use owned synthetic workspaces. Full result PENDING. |
+
+Consumer closure: all source/config/command/test consumers in the preparation map
+remain unchanged. The documented permission now covers necessary automatic
+discovery for these four checks; selectedGraph itself still cannot access excluded
+apps. Automatic Web metadata paths/conditional lookups are recorded above, with
+their source-defined operation and evidence limits. No manual Web contents or
+existence inspection was performed. Current-focus, AI_CONTEXT, adopted TODO and
+this report reflect current readiness while preserving older blocked history.
+Native Docker/context/snapshot and dependency-audit operations remain separately
+owned/ineligible where previously recorded; this exception grants no Web audit,
+image build, scanner activity or broader maintenance permission.
+
+Requirement/finding: resolve command eligibility before Salar's existing C1 proof;
+bounded automatic discovery explicitly approved and actual backend selection
+verified with no frontend task.
+Changed files/consumer table: documentation only in this continuation; prior
+minimal helper/test correction retained unchanged. No manifest/workspace/lock/
+Turbo/version edit, test omission or architecture replacement.
+Format/syntax/lint/types: prior affected-source gates remain valid; final scoped
+documentation diff hygiene and input identities are recorded in
+P/operator-handoff-receipt.json. No new TS/RPC/OpenAPI/SQL contract input changed,
+so no application type/preflight/client/native rerun is necessary.
+Focused behavior: six prior cases pass0; current actual launcher and21-node
+metadata graph pass0. Retained driver failures are distinguished above.
+SQL/seed/runtime: unaffected; no new service/image/health/security acceptance.
+Source/image drift: no new implementation since the accepted minimal graph fix;
+no image or COPY/context change, no rebuild handoff. D8 parity remains pending.
+Limitations/deferrals: all four full outcomes PENDING; D5/C1 overall OPEN. Preserve
+D7 host/native acceptance, D4/demo28145 and F4 deferrals, Glob13 bounded proof,
+blocked/unintegrated Glob10, unresolved minimatch/deepmerge and D6/D8-D12/B0.
+Next broad commands, in order: lint:backend -> test:backend-tooling ->
+test:backend-dev -> test:build-graph, using the exact guarded PowerShell block in
+current-focus. Validate the receipt/input hashes first; write fresh per-run logs
+and exits; stop on the first nonzero. Return the Evidence path, exits, test counts
+and first meaningful error if any. Do not repeat already-passing application
+checks or add installs/builds/Docker/runtime/audit work.
+Readiness: READY FOR NAMED PROOF - THE FOUR LISTED COMMANDS ONLY.
+
+## November 16 operator lint failure - Realm and Clients compatibility
+
+Salar's guarded run P/operator-0674428554224173b675b46e04c47e5c/ stopped
+correctly at lint:backend=1. operator-exits.txt contains only that command;
+test:backend-tooling, test:backend-dev and test:build-graph did not run. The full
+log confirms two defects: Realm Auth's object() returns an unnecessary type
+assertion at line102, and Clients' GrpcRequestInput mapped key has a Prettier
+layout error at line20. Nine tasks succeeded of sixteen started, with zero
+cached; this is not acceptance of the21-task planned graph or full backend lint.
+Both source files were unchanged relative to HEAD before this correction.
+
+Classification: confirmed lint compatibility defects under the installed typed
+ESLint/Prettier toolchain. The existing object/null/array/exact-key guard already
+narrows JsonValue to the declared record return type. Remove only its redundant
+assertion. Format only the mapped request type; retain its semantics, every
+validator, signing rule, inventory and test assertion. This is maintenance of
+existing tooling compatibility, not activation of deferred F4 migration work.
+
+Gate1 evidence was recorded before editing either source file. New evidence L:
+.ci-evidence/dependency-review/d5-command-discovery/2026-11-16/lint-compatibility-uOdJQ3/.
+L/before.json and the two .before.ts snapshots preserve source bytes/hashes and
+the original failure log SHA-256. The original operator run and prior preparation
+receipts remain unchanged. Git remains agent/f2-quality-reproducibility at
+e68ea24a529dad9a99104be9a75e038475786345; all pre-existing edits are preserved.
+
+| Changed owner/symbol | Exact consumers inspected | Required action / unchanged or deferred reason | Check and result |
+| --- | --- | --- | --- |
+| apps/realm-auth-service/src/migration/f4-r3-shadow-import.ts object() | Seven local object-validation calls in the same file: user record, identifier, credential, credential parameters, auth body, quarantine counts and family | Removed only the assertion; explicit return type, key checks and all failure paths preserved. No artifact/SQL/schema/transport change. | Configured source types0; runtime JS byte-identical; owner lint21 files0 errors/warnings;4 unit tests0. |
+| Realm shadow-import public exports | apps/realm-auth-service/prisma/import-f4-r3-shadow.ts; apps/realm-auth-service/prisma/rollback-f4-r3-shadow.ts; apps/realm-auth-service/test/f4-r3-shadow-import.spec.ts | Callers and four existing mocked/in-memory cases unchanged; exact artifact validation, frozen HMAC and Prisma P2034 retry assertions retained. No CLI migration/database/F4 native execution. | Direct focused Jest1 suite/4 tests0; tools no-emit types0. |
+| Realm registrations/docs | scripts/backend.mjs; scripts/backend.test.mjs; docs/services/realm-auth-service.md | Commands, selectors and documented behavior unchanged: actual JS bytes and explicit return/public signatures are unchanged. | Consumer closure complete; no graph/assertion/doc behavior edit required. |
+| packages/clients/src/s2s-metadata.ts GrpcRequestInput | packages/clients/index.ts; packages/clients/src/auth.client.ts; packages/clients/src/blog.client.ts; packages/clients/src/media.client.ts; packages/clients/src/order.client.ts; packages/clients/src/product.client.ts; packages/clients/src/settings.client.ts; packages/clients/src/taxonomy.client.ts; packages/clients/src/tenant-authority.client.ts; packages/clients/src/user.client.ts; packages/clients/src/dormant-v3.client.ts | Prettier layout only. Recursive mapping, $type omission, signing policy and exported signatures retained. | Configured source types0; owner lint19 files0 errors/warnings; actual JS/public declaration byte-identical. |
+| Clients request/signing consumers | packages/clients/test/signing-policy.spec.ts; packages/clients/test/service-wrappers.spec.ts; packages/clients/test/dormant-v3-wrappers.spec.ts; packages/grpc-auth/test/service-wiring.spec.ts; docs/packages/clients.md | All wrapper, codec/signature, dormant receiver/count and fail-closed assertions retained. Wiring/docs unchanged because actual runtime/public declaration bytes are identical. | Three existing Clients suites/23 tests0; no skips/todos/new mirror test or live dependency. |
+| Gateway typed consumers | apps/gateway/src/auth/gateway-auth-api.service.ts; apps/gateway/src/blog/gateway-blog-api.service.ts; apps/gateway/src/product/gateway-product-api.service.ts; apps/gateway/src/taxonomy/gateway-taxonomy-api.service.ts; apps/gateway/src/user/gateway-user-api.service.ts | No request/RPC/protobuf/OpenAPI/client shape change. Preserve earlier backend source/test types,4-suite/24-test preflight and API-client50-test evidence. | Actual configured JS/declaration identity and owner semantic types0 establish no changed contract input; no unrelated proof rerun. |
+| Affected configurations and command receipt | apps/realm-auth-service/eslint.config.mjs; apps/realm-auth-service/tsconfig.json; apps/realm-auth-service/tsconfig.build.json; apps/realm-auth-service/tsconfig.spec.json; apps/realm-auth-service/tsconfig.tools.json; apps/realm-auth-service/jest.config.ts; apps/realm-auth-service/package.json; packages/clients/eslint.config.mjs; packages/clients/tsconfig.json; packages/clients/tsconfig.spec.json; packages/clients/test/tsconfig.json; packages/clients/jest.config.ts; packages/clients/package.json; tsconfig.base.json; P/operator-handoff-receipt.json | Commands/configs unchanged; direct installed owner tools, no install/build/generation. Fresh L/operator-handoff-receipt.json adds both changed sources to the45 unchanged previous inputs. | All45 hashes match. Retain21-node graph/launcher and six graph/planner/packaging cases.47-input retry receipt follows the final cheap gates below. |
+| Current documentation/preparation ledger | docs/current-focus.md; AI_CONTEXT.md; TODO-ALTERNATIVE.md; docs/testing/pre-suite-checklist.md; this report | Updated actual failure, scoped checks and fresh retry readiness. Full lint/three complete suites remain unaccepted; all remaining maintenance/B0/deferred work preserved. | Consumer closure complete; final documentation diff/PowerShell syntax and receipt checks recorded in L. |
+
+Missed preparation boundary: prior focused package fixes and graph checks did not
+cover Realm Auth's existing typed lint or Clients' complete lint input. Earlier
+broad runs had stopped before establishing their acceptance. The corrective
+checks use the owners' actual configured typed ESLint file sets, actual TypeScript
+programs and unchanged existing unit cases, rather than weakening rules or
+adding a test that merely repeats the edit. Record the new failures in the
+preparation ledger and require these owner gates before another operator retry.
+
+The log also contains Node DEP0190 from the existing proto generator shell
+launcher. It is a nonfatal D5/D10 tooling warning, not the cause of this exit1;
+retain it for normal tooling review without expanding this correction.
+Readiness at this entry: BLOCKED BY NAMED PREPARATION FAILURE - the two owner
+lint findings and their applicable cheap checks. Broad outcomes remain pending.
+
+### Focused correction outcome and refreshed handoff
+
+The implementation diff is four replaced lines across the two sources: one
+removed assertion and three formatting lines. No test, rule, config, manifest,
+version, workspace member or generated output changed. All validators and
+existing graph/inventory/signature assertions remain intact.
+
+| Focused gate | Actual result / evidence under L |
+| --- | --- |
+| Actual configured source types and emit | check-emission.mjs uses installed TypeScript6.0.3 and each actual owner config/inherited inputs. Both before/after programs have0 diagnostics: Realm34 roots/708 source files; Clients16 roots/946 source files. Actual target emit is intercepted in memory, with copies written only to ignored evidence. emission-parity.json/log exits0. |
+| Runtime/public-contract parity | Realm's emitted JS SHA-256 d82c3f7775c67d97fc0695114a9d8997705505cfb044d9dd324fb0f42ccff886 is identical. Clients' JS1f2c4ed21dc7241113439a580d380104af3f2517bc9f418e480ea3f517f59169 and declaration b75c192a264e705912a680e29fbf7698c237dc146bb180fa32c22c4176b467fe are identical. Source maps are not claimed identical. No dist/build writes by Codex. |
+| Configured owner lint | Direct installed ESLint10.14.0 uses the unchanged registered file sets in each owner cwd. Realm21 files, Clients19 files, both exit0 with0 errors/0 warnings. Raw realm-lint.json/clients-lint.json and *-lint-verified.json retained. |
+| Realm tools consumer types | Direct installed tsc -p tsconfig.tools.json --noEmit --pretty false exits0; realm-tools-types.log and exit file. No migration/client CLI is run. |
+| Existing focused unit behavior | Realm1 suite/4 tests0; Clients3 suites/23 tests0. Zero failures/skips/todos/snapshots. realm-unit.json/log, clients-unit.json/log and exit files. Existing configs inspected before execution; no global service/database hook. These are mocked/in-memory checks, not F4/live proofs. |
+| Source format and final hygiene | Installed Prettier3.10.1 checks both sources0. Final git diff --check, guarded input identities and PowerShell AST syntax are recorded in final-handoff-checks.json. |
+| Retained previous preparation | retained-inputs-and-units.json verifies all45 old protected input hashes, prior receipt identity and actual test counts without rerunning the eligible21-node metadata graph, launcher or six focused graph cases. Both corrected sources join the refreshed47-input guard. |
+
+The first PowerShell lint-summary aggregation did not enumerate ConvertFrom-Json's
+array, producing files=1/null counts and Measure-Object errors despite both native
+ESLint exits0. Preserve those original *-lint-summary.json files. The independent
+JSON verifier reads every actual file record and establishes21/19 files and0/0
+findings in *-lint-verified.json; no lint run was repeated or finding concealed.
+Jest writes its summary to stderr, so Windows PowerShell adds NativeCommandError
+wrapping in the raw log; the captured native exits0 and structured success=true
+results establish the actual unit outcomes.
+
+The first receipt-builder attempt exited1 when it decoded PowerShell5's default
+UTF-16 output as UTF-8. No readiness receipt was written by that attempt. The
+corrected decoder accepts the actual BOM/encoding; the original check artifacts
+remain unchanged and no passing check is rerun for this evidence-driver error.
+
+Final Gate1 revisit: every consumer in the table is either checked or justified
+unchanged by actual semantic/emit identity. No contract/generated/SQL fixture,
+serializer, inventory/count/hash expectation, owner command or assertion needs
+an update. The receipt hashes record approved input bytes, not refreshed behavior
+snapshots. Both owner source gates and focused units were repeated because these
+two sources changed; prior broader source/test/preflight/client/Prisma evidence
+is retained. No backend full lint/test suite was rerun by Codex.
+
+Requirement/finding: resolve the two confirmed operator lint findings before
+another four-command handoff; preserve runtime/public contracts and exclusion
+boundaries.
+Changed files/consumer table: the two source paths and five checkpoint/ledger
+documents above; exact consumer closure complete. Preserve all pre-existing edits.
+Format/syntax/lint/types: source format0, owner typed lint0/0 with0 warnings,
+both configured source programs0, Realm tools types0; final diff and guarded
+PowerShell syntax checks in L/final-handoff-checks.json.
+Focused behavior:4 unchanged suites/27 tests0, no skips/todos; actual JS/public
+declaration parity0. Prior graph/launcher/preflight/client evidence retained.
+SQL/seed/runtime: no operational inputs changed; live/native/image proof is not
+claimed. Deferred F4 is not activated by the mocked unit check.
+Source/image drift: source edits have identical runtime JS; no Docker/COPY/context
+change or rebuild handoff. D7 final-image parity remains pending.
+Limitations/deferrals: full backend lint last exit1; all three complete tooling
+checks still unrun. D5/C1, D6/D8-D12/B0 remain open. D7 host/native acceptance,
+D4/demo28145 deferral, F4 deferral, Glob13 bounded acceptance, Glob10 blocked
+unintegrated state and unresolved minimatch/deepmerge are preserved. The proto
+generator's nonfatal DEP0190 warning remains visible under normal D5/D10 review.
+Next broad commands, Salar-owned: lint:backend -> test:backend-tooling ->
+test:backend-dev -> test:build-graph, using current-focus's updated guarded block
+and L/operator-handoff-receipt.json. Check47 prepared input hashes first, create a
+new unique operator directory and stop on first nonzero. Return evidence path,
+exits, suite counts and the first meaningful error. Do not repeat accepted
+unrelated proofs or add installs/builds/Docker/runtime/audit operations.
+Readiness after the recorded focused gates: READY FOR NAMED PROOF - THE FOUR
+LISTED COMMANDS ONLY; the original failed operator run and every older receipt
+remain unchanged. L's disposable scripts/artifact copies are evidence, not a
+permanent test/batch framework; retain through C1/B0 with D11 retention ownership.
+
+## November 17 operator lint failure - User and Authority compatibility
+
+Salar's next unique run, under the November16 L directory at
+operator-ad8e9301c0814667a038a53ec47227e9/, records lint:backend=1 and stops
+before all three tooling commands. The two pasted copies refer to the same run,
+not two executions. This is the fourth recorded full lint failure. Twelve tasks
+succeeded of21 total, zero cached,49.5s; full backend lint remains unaccepted.
+
+The complete raw log identifies four errors: an unnecessary RpcContextWithContext
+cast at apps/user-service/test/user-list.unit.spec.ts:92; unnecessary
+Prisma.InputJsonValue payload casts in Authority's two seeds at lines477/402;
+and a Prettier require.resolve layout error in Authority src/main.ts:24.
+The same log contains49 existing User test warnings and23 Settings test warnings.
+Do not suppress them, treat warnings as a new execution failure, or silently
+expand this correction into their cleanup. Other interrupted owners have no new
+full lint acceptance. The preceding Realm/Clients fixes and all earlier evidence
+remain valid for their unchanged inputs.
+
+Classification: confirmed lint compatibility defects in the current cohort.
+The receiving method/types already accept the original expressions. The minimal
+correction removes only these three casts and formats the bootstrap declaration;
+keep all negative-case assertions, payload fields/types, guards, seeds and
+runtime contracts. Prisma imports have other real type uses and must remain.
+No database/seed/migration/service operation or deferred F4 work is authorized
+by this unit/tooling maintenance correction.
+
+Gate1 recorded before editing the four source/test files. New evidence N:
+.ci-evidence/dependency-review/d5-command-discovery/2026-11-17/lint-compatibility-NN0MIH/.
+N/before.json and four .before snapshots preserve original bytes; all47 prior
+receipt input hashes match. Preserve both older handoff receipts and original
+operator logs, including the latest raw log SHA-256
+60c151749493e5b770f7482a2a60fb9352007e96fd322993f69daa566d21e0c3.
+Branch/HEAD remain agent/f2-quality-reproducibility /
+e68ea24a529dad9a99104be9a75e038475786345,113 existing modified/untracked paths;
+the four new target files have no pre-existing diff. No Git mutation is planned.
+
+| Changed owner/symbol | Exact consumer/input paths | Required action / unchanged or deferred reason | Check and result |
+| --- | --- | --- | --- |
+| apps/user-service/test/user-list.unit.spec.ts negative ListUsers actor cases | apps/user-service/src/user/grpc/user-grpc.controller.ts listUsers; apps/user-service/src/user/user.service.ts getAllUsers; packages/grpc-auth/src/s2s-context.ts RpcContextWithContext | Removed only the call argument cast. Undefined/non-admin rejection, exact RPC status/message, role metadata, projection and secret-field assertions retained; no production/RPC change. | Actual configured test-project types0 and test JS byte-identical; owner lint0. Existing unit exit1:4 pass/2 fail at the unchanged exception-class guard. Dependency correction decision required; never skip these cases. |
+| apps/tenant-authority-service/src/authority/default-development-authority.seed.ts seedDefaultDevelopmentAuthority | apps/tenant-authority-service/prisma/seed.ts; apps/tenant-authority-service/test/default-development-authority-seed.spec.ts; apps/tenant-authority-service/src/authority/default-development-authority.manifest.ts; apps/tenant-authority-service/prisma/schema.prisma AuthorityInvalidationOutbox | Removed only the payload cast; every field, revision conversion, create-only/transaction/audit/production-refusal behavior and used imports retained. Native seed proof unchanged, not rerun. | Source/test/tools types0, JS byte-identical, existing3 unit tests0. |
+| apps/tenant-authority-service/src/authority/identity-control-plane.seed.ts seedIdentityControlPlane | apps/tenant-authority-service/prisma/seed.ts; apps/tenant-authority-service/test/identity-control-plane-seed.spec.ts; apps/tenant-authority-service/src/authority/default-development-authority.manifest.ts; apps/tenant-authority-service/prisma/schema.prisma AuthorityInvalidationOutbox | Removed only the payload cast; payloadVersion, admitting:false and all field/count/opaque-ID/conflict/dormant-runtime assertions retained. No F4 activation. | Source/test/tools types0, JS byte-identical, existing4 unit tests0. |
+| apps/tenant-authority-service/src/main.ts TENANT_AUTHORITY_PROTO | scripts/backend.test.mjs backend bootstrap source assertions; scripts/backend.mjs backend registration; scripts/docker/verify-runtime-imports.mjs; apps/tenant-authority-service/package.json start/build entries; docs/services/tenant-authority-service.md | Formatter layout only; same package path/bootstrap/require.main guard. Caller commands/docs/packaging unchanged because emitted JS is identical. No app-wiring/native startup. | Configured types/actual JS parity0; existing inventory/bootstrap source assertion1 case0 with CI/GITHUB_ACTIONS=true. |
+| Changed-owner lint/type/unit configs | apps/user-service/eslint.config.mjs; apps/user-service/tsconfig.json; apps/user-service/tsconfig.test.json; apps/user-service/tsconfig.spec.json; apps/user-service/jest.unit.config.ts; apps/user-service/test/jest.env.ts; apps/user-service/package.json; apps/tenant-authority-service/eslint.config.mjs; apps/tenant-authority-service/tsconfig.json; apps/tenant-authority-service/tsconfig.build.json; apps/tenant-authority-service/tsconfig.spec.json; apps/tenant-authority-service/tsconfig.tools.json; apps/tenant-authority-service/jest.config.ts; apps/tenant-authority-service/package.json; tsconfig.base.json | All configs/globs unchanged. Existing unit configs selected after hook review; no network wait/DB/scanner/native operation. No mapper or typed-rule/test weakening. | User28-file lint0 errors/49 warnings; Authority43-file lint0 errors/warnings. Affected types0; Authority7 units0; User2 unit failures remain the named blocker. |
+| Shared contracts, discovery and handoff | package.json; pnpm-lock.yaml; pnpm-workspace.yaml; turbo.json; scripts/backend.mjs; scripts/backend.test.mjs; scripts/backend-dev.test.mjs; scripts/docker/backend-build-graph.mjs; scripts/docker/backend-build-graph.test.mjs; previous L/operator-handoff-receipt.json | No contract/manifest/version/discovery-input change. Retain21-node/0-Web graph/launcher/six focused cases and earlier source/test/preflight/client/D7 results for their unchanged inputs. They did not cover the newly exposed class-identity boundary. | All47 protected hashes match. Fresh51-input receipt is BLOCKED, superseding earlier READY receipts; no broad retry. |
+| Documentation and preparation defect owner | docs/current-focus.md; AI_CONTEXT.md; TODO-ALTERNATIVE.md; docs/testing/pre-suite-checklist.md; this report | Updated actual lint fixes/checks, User failure, peer tracing and blocked next decision. Preserve all remaining maintenance/B0 gates and deferrals. | Consumer closure complete for this correction; unresolved installed-peer compatibility explicitly blocks broader readiness. |
+
+Missed preparation boundary: earlier lint stopped at previous owners; complete
+User and Authority typed lint had not yet passed. The log tail concealed User's
+specific test error, so this correction uses the complete preserved log and
+checks both failing owners' full registered lint inputs before handoff. Existing
+unit/type/emit proofs preserve the negative cases and payload contracts; no new
+test merely duplicates type erasure or formatter behavior.
+Readiness at this entry: BLOCKED BY NAMED PREPARATION FAILURE - the four observed
+errors and applicable focused gates. Later complete tooling outcomes remain
+pending; do not repeat the old batch unprepared.
+
+### Focused result and newly established peer boundary
+
+The four-file implementation removes only three casts and changes the bootstrap
+declaration's layout (six old lines replaced with five). No assertion, payload
+field, type import, rule/config, manifest/lock, workspace member, version or
+generated output changed. All four actual emitted JS files are byte-identical.
+
+| Gate under N | Actual outcome and limit |
+| --- | --- |
+| Owner lint | Direct installed ESLint10.14.0 with each unchanged registered glob. User28 files exits0,0 errors/49 unchanged warnings in four existing helpers/live test files. Authority43 files exits0,0 errors/0 warnings. *-lint.json, *-lint-exit.json and *-lint-verified.json retain raw file-level data. Settings'23 warnings are operator-log evidence, not a fresh agent run. |
+| Configured semantic types and JS parity | emission-parity.json/log exits0 under TypeScript6.0.3. Actual User tsconfig.test.json:11 roots/1323 source files; Authority tsconfig.build.json:53 roots/1035 source files, both before/after0 diagnostics. For JS comparison only, emit is intercepted in memory with noEmit disabled and maps/declarations disabled; copies go to ignored N, never dist. All four JS SHA-256 pairs match exactly; no source-map/declaration-parity claim is needed or made. |
+| Authority test/tools types | Direct installed tsc no-emit checks of tsconfig.spec.json and tsconfig.tools.json both exit0. Actual seed CLI imports are type-checked without executing them. *-types.log/exit.json retain results. |
+| Existing Authority seed units | default-development-authority-seed.spec.ts3 cases and identity-control-plane-seed.spec.ts4 cases pass;2 suites/7 tests, exit0, no skips/todos. These are in-memory/static/mocked proofs, not SQL or F4 acceptance. authority-unit.json/log and exit.json. |
+| Existing bootstrap/tooling consumer | Exact existing runtime ports, healthchecks, dependencies, and database initialization match the inventory case passes1/1, exit0, CI=true/GITHUB_ACTIONS=true restored afterward. It reads existing sources/configuration; no Docker/database/scanner command. bootstrap-tooling.log/exit.json. No full tooling suite result. |
+| Existing User contract unit | user-list.unit.spec.ts exits1:1 failed suite,4 passed/2 failed of6 cases, no skips/todos. Both denial cases throw the expected Missing user context/admin_only producer errors, but rpcError rethrows them because its strict instanceof RpcException check fails. Exact class/status/message/role/projection assertions remain unchanged. user-unit.json/log and exit.json. |
+| Source format/final hygiene | Installed Prettier3.10.1 checks the four targets0; source-format.log/exit.json. Final git diff --check, read-only status snippet syntax, source/evidence identities and51 receipt inputs recorded in final-handoff-checks.json. Overall preparation stays BLOCKED. |
+
+The bootstrap tooling log also retains Node's MODULE_TYPELESS_PACKAGE_JSON
+warning while importing packages/config/src/clamav-maintenance.ts. This is a
+nonfatal D5/D10 module-loading warning; no type:module/config/scanner change is
+part of this correction. Preserve runtime CommonJS and the D4 deferral. Windows
+PowerShell's native stderr wrapping remains separate from captured command exits
+and structured Jest results.
+
+Read-only evidence establishes a confirmed installed compatibility gap, not a
+regression caused by the lint cast removal: identical actual test JS and
+rpc-exception-identity.json show the same physical boundary independently of Jest.
+User's @nestjs/microservices11.2.5 and injected grpc-auth's11.2.5 have distinct
+real paths/constructors despite identical rpc-exception.js bytes (SHA-256
+59857a24d8ef2a6f2642b6fe99826386c3d4f83689b824e401f33eb3046e5f6a).
+The producer's in-memory exception is instanceof its own class, false for User's
+class, while getError() retains the exact code/message. No running-service,
+transport outage or image-health claim follows from this local proof.
+
+microservices-peer-resolution.json observes the differing optional ioredis peer:
+5.11.1 in User/Authority versus5.9.2 in shared grpc-auth. Other observed resolved
+peer paths/versions match; reflect-metadata's package.json export restriction is
+recorded, not mistaken for an absent installed module. Nest declares this peer
+optional with range *. backend-peer-consumers.json follows only the authoritative
+eleven-backend inventory: ten directly consume grpc-auth, eight have the observed
+constructor mismatch. Auth/Gateway share grpc-auth's5.9.2 context and match today;
+Realm has no direct grpc-auth dependency. No Web path or root pnpm discovery was
+needed for these probes. Unchanged earlier proofs retain only their actual scope;
+none is retroactively treated as coverage of this missing identity boundary.
+
+### Consequential correction proposed for review, not implemented
+
+Current mechanism: injected workspace dependencies and native Node resolution
+provide per-peer Nest copies. grpc-auth legitimately uses ioredis directly in
+packages/grpc-auth/src/s2s-replay.store.ts; Auth/Gateway also declare ^5.9.2.
+Those three currently resolve5.9.2 while the eight other gRPC consumer contexts
+use installed5.11.1. Realm independently resolves5.9.2 and is not part of this
+exception-identity candidate. peer-correction-proposal.json records exact
+declarations, installed versions and the scope limit.
+
+Confirmed unmet requirement: current User denial tests cannot retain their
+existing strict Nest exception identity and pass with this installed graph.
+Removing the three casts/formatting cannot fix module identity. A Jest-only
+mapper, duck-typed helper or deleted class guard would conceal the actual Node
+boundary. Updating only shared grpc-auth would move the mismatch to Auth/Gateway.
+No such workaround, runtime redesign or dependency edit has been applied.
+
+Smallest candidate for a causal isolated proof: consistently resolve the existing
+ioredis5.11.1 for grpc-auth/Auth/Gateway within their unchanged ^5.9.2 declarations,
+and compare against the current mixed-context failure control. Preserve the exact
+exception/status/negative/S2S assertions. Verify every direct backend producer/
+consumer constructor, then affected package/consumer types and existing tests;
+audit the trial graph before any workspace promotion. This is a compatibility
+candidate, not a recommendation that5.11.1 is latest or currently security-cleared.
+The recorded historical security findings and maintenance ownership remain open.
+
+Cost/scope: three dependency resolutions, associated generated lock/peer contexts
+and injected copies would need consistent reconciliation if the proof succeeds.
+No declaration/workspace-membership/config redesign is proposed. Salar owns
+install/lock-generation operations; Codex prepares reviewable inputs and focused
+checks. First obtain approval for this bounded isolated follow-up. The existing
+four-command discovery exception does not grant new root install/update/Web
+access. The isolated proof must avoid Web entirely and use a disposable owned
+fixture, not a permanent framework. Workspace promotion and any newly required
+tool-discovery operation must be reviewed on actual proof/scope evidence first.
+
+Final Gate1 revisit: the four lint edits are complete and source/test/docs consumers
+are either checked or unchanged with reasons in the impact table. The newly
+observed dependency/negative-case consumer remains explicitly unresolved. All47
+old protected hashes and failed-log/old-receipt identities remain intact; the
+fresh51-input receipt includes the four targets and is BLOCKED. Earlier READY
+receipts are historical eligibility, not permission to bypass this known failure.
+
+Requirement/finding: correct the four reported lint errors while preserving all
+assertions; the focused negative tests additionally expose installed peer identity.
+Changed files/impact: four listed source/test paths plus five checkpoint/ledger
+documents; no dependency/manifest/lock/workspace or runtime change. Consumer review
+complete for the lint correction; peer correction requires the reviewed next slice.
+Format/syntax/lint/types: source format0; both owner lint exits0,71 files0 errors
+with49 retained warnings; configured User test/Authority source types0, Authority
+test/tools types0; final diff/status-snippet syntax evidence in N.
+Focused behavior: Authority2 suites/7 tests0 and existing bootstrap1 case0;
+User1 suite/6 tests exit1,4 pass/2 fail at unchanged class guard. No broad or
+affected unit failure is waived; semantic/byte-parity success is not a unit pass.
+SQL/seed/runtime: no operations; no F4/D4 activation or native/image acceptance.
+Source/image drift: all four JS outputs identical; no COPY/context/image change
+or rebuild handoff. D7 host/native accepted; final image parity still pending.
+Limitations/deferrals: fourth unique full lint exit1 and three tooling suites
+unrun; User failure blocks another handoff. Preserve D4/demo28145, F4 and all
+other deferrals, Glob13 bounded acceptance, Glob10 blocked/unintegrated,
+unresolved minimatch/deepmerge and remaining D5/D6/D8-D12/B0 work.
+Next action: interactive decision on the bounded isolated peer-consistency proof.
+No four-command retry, install/build/Docker/service/audit operation is handed over.
+Readiness: BLOCKED_BY_RPC_EXCEPTION_PEER_IDENTITY. Retain N and earlier evidence
+through C1/B0 with D11 retention ownership; no previous evidence is overwritten.
+
+## November 17 approved isolated peer proof - preparation
+
+Salar approved the isolated proof of a consistent existing ioredis5.11.1 peer
+context for grpc-auth/Auth/Gateway, retaining their declared ranges and every
+exception/status assertion. Codex prepares disposable inputs and focused checks;
+Salar runs installs. Production manifests/lockfile and Web access remain unchanged
+pending proof review. This does not reopen the four-command batch or authorize
+workspace promotion, root pnpm discovery, service/bootstrap/Redis/database/Docker
+operations or a permanent isolation/test framework.
+
+Gate1 is recorded before authoring the proof inputs. Evidence E:
+.ci-evidence/dependency-review/d5-command-discovery/2026-11-17/peer-proof-preparation-olOQqu/.
+Owned external lab: C:/Users/asus/AppData/Local/Temp/nebula-c1-peer-proof-yB1ZAq/.
+Both paths and ownership are recorded in E/location.json and lab/ownership.json.
+The lab is outside the repository; each case has its own nearest workspace file,
+so pinned pnpm need not discover any repository package, including Web.
+Git branch/HEAD and all117 pre-existing modified/untracked paths are preserved.
+
+| Exact input/consumer | Required preparation and boundary | Check/result |
+| --- | --- | --- |
+| packages/grpc-auth/src/grpc-error.util.ts; packages/grpc-auth/dist/src/grpc-error.util.js; injected grpc-auth's corresponding installed module resolved from apps/user-service/package.json | Copied actual installed error module after byte comparison with workspace output; source/module hashes retained. Synthetic package declares only this module's dependency/peer closure; no whole application clone. | Workspace/injected/copied module SHA-2567e97ec5f9a4ee25b034f7d6e316c11146fa87025aacc0d7333af747c86871fd6 matches; Node syntax0. Production source untouched. |
+| apps/user-service/test/user-list.unit.spec.ts rpcError and its two denial rows | Actual helper/matrix extracted with TypeScript6.0.3; original instanceof guard and exact status/message checks retained. No other User/controller assertion was deleted or advertised as covered. | Generated helper syntax/lint0; checker with current installed modules correctly observes two User failures/four Auth/Gateway passes. Existing full User unit remains exit1; fresh isolated installs PENDING. |
+| packages/grpc-auth/package.json; apps/auth-service/package.json; apps/gateway/package.json; apps/user-service/package.json | All three authored ioredis declarations remain ^5.9.2. Case-local parent selectors choose5.9.2 or5.11.1. Other framework versions are fixed to existing installed pins in both cases and asserted at runtime. Production manifests/config unchanged. | Case comparison0: exactly three resolver selections differ; same actual module/helper/rows/manifest bytes otherwise. Final inputs remove loose non-target framework ranges; only the target resolver context may vary. |
+| pnpm-workspace.yaml injection mechanism; pinned pnpm10.17.1 bin/dist; node_modules/.modules.yaml store location | Four explicit local members per case, injected workspaces and root peer resolution enabled. Offline/script-and-hook-disabled install creates each temporary lock, then frozen validation. No backend lifecycle/build/daemon/database/Redis/scanner task. | Pinned parent-parser/override/store-directory handling inspected; actual help exits0 and CLI hashes retained. Existing cache directory present; full cache completeness/native install/frozen/module results PENDING, Salar-owned. |
+| Prior ten-consumer matrix, User unit1 failure and shared grpc-auth tests/contracts | Control requires User's exact two guard failures plus Auth/Gateway's four passes; aligned requires six passes. No class mapper/duck typing. All-ten-consumer identity, actual User/controller/S2S/Redis behavior and security review remain promotion gates. | New-checker preparation controls0 against current installed modules. No current failure waived; production full lint/three tooling suites remain BLOCKED. |
+| External ownership/guards/logs and docs/current-focus.md; AI_CONTEXT.md; TODO-ALTERNATIVE.md; this report |83 guarded inputs include51 unchanged production inputs and21 authored external lab files. Recheck before/after each stage, use fresh logs, never delete/retry/download/copy back automatically. | Final syntax/lint/comparison/checker preparation0; isolated receipt READY_FOR_ISOLATED_PROOF_ONLY. The separate production receipt stays BLOCKED; all older evidence preserved. |
+
+Planned native scope is two small disposable workspaces, not a cloned monorepo:
+same source module/helper/matrix/manifests and injection settings in both, with
+only the three selected ioredis resolutions changed. Use existing offline cache;
+stop if required cached metadata/artifacts are absent. Temporary locks must be
+authored by pinned pnpm, then frozen validation must pass before module proof.
+Native compatibility does not establish current dependency security or full
+application correctness. No audit/build/runtime operation or workspace dependency
+change is implied; audit before any future promotion remains mandatory.
+
+### Preparation checks and isolated handoff receipt
+
+E/fixture-preparation.json records the exact installed framework pins, original
+helper/row source hashes, module provenance and actual CLI/cache paths. The lab
+has21 authored files: two root-plus-four-member cases and shared proof inputs.
+Each root deliberately provides installed ioredis5.11.1 to represent User's
+current optional-peer context; only the three parent-specific selectors change
+between cases. The manifests retain grpc-auth/Auth/Gateway's ^5.9.2 declarations.
+Existing framework versions are exact in both cases and the native checker must
+report them unchanged. No production override/configuration decision follows.
+
+The actual production error module is copied whole, not a rewritten toRpc.
+TypeScript extracts the current User rpcError function and two denial rows into
+a small generated wrapper that binds the actual consumer constructor/status enum.
+The guard is unchanged; each produced error must be the producer's real Nest
+exception and retain exact code/message. Every successful helper result is
+compared exactly. A class-rejected original producer error is recorded as an
+actual failed row; other failures abort rather than masquerade as the control.
+Original full User and shared-package tests remain untouched and unaccepted by
+this factory/helper-level experiment alone.
+
+| Actual preparation check | Result/evidence under E |
+| --- | --- |
+| Source/manifest closure | Original source/installed module, six real peer declarations and three Redis ranges traced. No app service/Prisma startup input is included. The two cases have byte-identical inputs except the three declared resolver selections; comparison exit0. |
+| Syntax | Six scripts/generated-module copies checked with pinned Node24.22.2, exit0. Production compiled module/generated helper bytes preserved rather than reformatted. |
+| Scoped lint/style | Three lab CJS files pass installed ESLint10.14.0 recommended Node rules,0 errors/0 warnings, exit0. Authored scripts formatted with Prettier3.10.1; no production ESLint config or rule changed. fixture-lint.json and focused-preparation-checks.json. |
+| New checker against current installed graph | checker-existing-control.json confirms original helper's two User failures and Auth/Gateway's four strict successes with exact16/Missing user context and7/admin_only payloads. Preparation verifier exits0 because this is the required existing failure/success control; no full unit rerun or fresh isolated result is claimed. |
+| CLI/launcher/cache | Actual10.17.1 install help exits0 from outside the repository. Parent selector/name matching, install booleans and store path ending in v10 are verified in the pinned bundle. Node24 entrypoint runs directly; no backend-runner npm_execpath assumption. Store D:/.pnpm-store/v10 exists; offline cache completeness remains part of the native install proof. |
+| Input identity/final hygiene | All51 previous production hashes, actual CLI/module source identities and21 authored lab files contribute to83 guarded inputs. input-identities-final.json, final-preparation-checks.json and isolated-handoff-receipt.json record current identity/diff/PowerShell checks. No install/build or production source/dependency edit by Codex. |
+
+Retained preparation-driver failures: first prepare-fixtures attempt exits1
+after native help0 because help spells the Boolean --[no-]frozen-lockfile, not
+the literal positive spelling checked by the driver. Normalize that documented
+spelling and reuse captured help/identical authored inputs; no install or passing
+help call repeated. The first validation attempt exits1 because js-yaml was
+resolved from Auth rather than its existing ESLint tool context. Correct only
+that tool resolver; original validate-preparation.log is retained. Final scoped
+validation exits0. A later pre-handoff review fixed all non-target framework
+selections to the observed exact pins and added runtime version assertions;
+initial metadata/identity previews are retained separately and the affected
+fixture checks were rerun0. No assertion was removed and no native case result
+was rewritten to obtain these preparation passes.
+
+Salar's fixed disposable run-proof.cjs validates Node/readiness/all83 inputs and
+fresh case directories, then records a unique E/operator-UUID directory. Each
+case gets pinned offline pnpm install --no-frozen-lockfile, followed by offline
+--frozen-lockfile validation with an unchanged lock hash; install scripts and
+pnpm hooks are disabled. Only then does native Node execute the strict checker.
+The mixed control must exit1 with exactly User2 failures/Auth+Gateway4 passes;
+the aligned case must exit0 with six passes. Every install/frozen step must exit0.
+The outer proof exits0 only if that entire expected pattern and all post-stage
+input hashes match. Its control exit1 remains explicit negative evidence.
+
+All child working directories are the two external roots with explicit four-member
+workspace files; runtime module paths must stay within their case. Pinned
+findWorkspaceDir also honors NPM_CONFIG_WORKSPACE_DIR ahead of directory lookup:
+the parent removes inherited case variants and explicitly pins this variable to
+each child case. The ambient override was absent during read-only help preparation;
+workspace-discovery-boundary.json records the source/config proof. The native
+commands request no repository workspace discovery or Web access. This is a
+prepared path/config boundary, not an OS syscall trace. No network fallback,
+cleanup, retry, postinstall, build, service operation or workspace promotion is
+performed. A missing offline artifact/metadata or unexpected result stops and
+preserves stdout/stderr, steps.json and proof-failure.json. Reusing an already
+started fixture is rejected so failures cannot be overwritten.
+
+Final consumer revisit: every applicable source/helper/config/tool/command/doc
+consumer in the table is checked or explicitly bounded. Production ABI, SQL,
+RPC/protobuf/OpenAPI, source/build context and workspace membership are unchanged;
+prior type/preflight/client/Prisma/graph evidence retains its actual input scope.
+No additional preflight/live/source build is required for this disposable CJS
+resolver experiment. Security audit and real application/consumer verification
+remain necessary before any reviewed promotion, not claims of this handoff.
+
+Requirement/finding: isolate the installed peer identity defect without changing
+production dependencies or weakening User's class/status assertions.
+Changed files/impact: external disposable cases/scripts and ignored E evidence;
+four existing checkpoint/evidence documents updated. No production implementation,
+manifest/lock/version/member change or permanent framework.
+Format/syntax/lint/types: scripts formatted; six syntax checks0, three scoped
+CJS lint files0 findings; no new typed source/contract input. Final diff/PowerShell
+and83 identity checks recorded in E/final-preparation-checks.json.
+Focused behavior: new-checker baseline control verification0, exact two-case
+comparison0; current User unit remains4 pass/2 fail, unchanged. Actual fresh
+offline install/frozen/control/aligned results PENDING and Salar-owned.
+SQL/seed/runtime: no service/Redis/database/scanner/native image proof; only
+in-memory exception construction in preparation. No D4/F4 activity.
+Source/image drift: no new production code/COPY/lock/config change; no rebuild.
+Limitations/deferrals: offline cache completeness, native resolver behavior and
+security pending. Full backend lint/three tooling suites remain BLOCKED. D7 final
+image parity, D4/demo28145, F4, Glob10, minimatch/deepmerge and remaining maintenance/
+B0 gates retain their previous status; no current security/health claim.
+Next named proof: Salar runs only the external run-proof.cjs command in
+current-focus. Return printed Evidence path, four install/frozen exits and
+control/aligned strict results or the first error. Inspect proof-receipt.json
+before considering any promotion; do not resume the original four-command batch.
+Readiness: READY_FOR_ISOLATED_PROOF_ONLY. Production stays
+BLOCKED_BY_RPC_EXCEPTION_PEER_IDENTITY. Retain disposable lab/E outputs through
+proof review/C1/B0 with D11 retention ownership; no automatic deletion.
+
+## November 17 status assessment - dependency identity and offline proof stop
+
+Salar requested a severity/status report before further work. Execution is held;
+only logs, current source and input identities were read, plus checkpoint recording.
+The external run operator-8aebce44-0c1b-4791-8dc5-36762c76bee0 reaches only control-install=1.
+Exact error: ERR_PNPM_NO_OFFLINE_TARBALL for @types/validator13.15.10, required
+by class-validator0.14.4. Downloads0; no frozen validation, strict control, aligned
+install or candidate proof executes. This is a fixture/cache availability failure,
+not a failed authentication or peer-alignment test. Keep the partial external
+install, started marker and all logs; no cleanup/retry/network fallback occurs.
+
+Post-failure read-only checks: all51 protected repository inputs and all83 prepared
+inputs still match. The operator assessment-receipt.json preserves exact status.
+No production manifest/lock/dependency/member change is observed in those guards.
+The isolated READY receipt is historical preparation; the current trial status is
+BLOCKED_BY_OFFLINE_CACHE_MISSING_ARCHIVE. Production remains
+BLOCKED_BY_RPC_EXCEPTION_PEER_IDENTITY; full lint unaccepted, three suites unrun.
+
+Classification: confirmed host dependency/exception-identity compatibility defect
+and C1 verification blocker. Recorded matrix: shared grpc-auth/Auth/Gateway use
+the checked Nest11.2.5 constructor in the ioredis5.9.2 peer context. User, Authority,
+Settings, Media, Taxonomy, Product, Blog and Order use another Nest11.2.5 copy in
+the5.11.1 context:8/10 direct consumers differ. Realm has no direct grpc-auth
+dependency in this matrix. Both RpcException implementations have identical bytes;
+physical module/class identity differs. These are Node Redis-client versions,
+not Redis server versions or replicated service/database state.
+
+Demonstrated behavior is narrow: User's existing6-case unit file has4 passes and
+2 failures at its local instanceof RpcException guard. The two controller denial
+paths produce Missing user context/admin_only errors, then the helper rejects
+their class. The remaining assertions in those failed cases do not complete.
+Source evidence matters: apps/user-service/src/user/grpc/user-grpc.controller.ts
+uses shared toRpc; apps/user-service/src/main.ts calls shared startSecuredGrpc;
+packages/grpc-auth/src/grpc-security.ts registers shared GrpcErrorFilter. Factory
+and filter thus originate in the same shared package. A targeted search of the
+eight affected source trees finds no app-owned new RpcException/instanceof
+RpcException occurrence. This narrows the demonstrated issue to the checked
+app/test-library identity boundary; it is not live proof or a guarantee about all
+framework/transport paths. An unrecognized cross-copy exception could affect error
+classification/status mapping; operational/security impact remains UNVERIFIED.
+
+No evidence from these checks establishes token/key/session/database drift or
+current runtime health. The installed host graph is not current-image parity;
+no running service/image was inspected. Earlier source/test/preflight/client and
+shared-package passes retain only their actual scope. The lint-only corrections
+have identical JS and did not change the tested denial logic. No auth rewrite or
+relaxed class/status assertion is justified by this evidence.
+
+Next work remains bounded: review the isolated cache/input gap, complete the
+unchanged class-identity experiment with a reviewed fresh handoff, then assess any
+workspace correction and affected consumer/security proofs. No new command or
+implementation is prepared in this assessment turn. Preserve D7 host/native
+acceptance and pending image parity, all D4/F4/Glob dispositions, unresolved
+minimatch/deepmerge and remaining maintenance/B0 gates.
+
+## November 17 unified backend dependency strategy - review only
+
+Salar requested counsel on a systematic backend dependency policy and one faster,
+durable alternative, preserving architecture/Web exclusion. Latest instruction
+holds all installs, dependency modifications and promotion until a proposed
+resolution is reviewed/approved. Prior isolated-proof approval is not an automatic
+resume instruction. No new installer/candidate/implementation operation ran.
+
+Read-only evidence U:
+.ci-evidence/dependency-review/d5-command-discovery/2026-11-17/backend-policy-review-hMiVFG/.
+dependency-policy-inventory.json records18 allowed manifests, declarations,
+installed tool peer metadata, actual app/library resolution paths and selected
+backend lock snapshots. policy-assessment.json is PROPOSED_NOT_APPROVED and
+records the candidate scope, both strategies and acceptance criteria. All21
+inspected manifest/workspace/config/lock input hashes match; read-only inspection
+exit0. Branch/HEAD and117 existing modified/untracked paths are preserved.
+
+### Verified causes and existing compliant mechanisms
+
+| Inspected area | Actual observation | Classification / implication |
+| --- | --- | --- |
+| Root/eleven backend/six shared manifests | All declared core Nest common/core/microservices/platform-express/testing entries are11.2.5. CLI/schematics12.0.13 are independently versioned tools. | Existing alignment to preserve; no evidence-backed need to upgrade or force all @nestjs packages to the same number. |
+| Main compiler/test/lint declarations | TS6.0.3, Jest30.5.2, ts-jest29.4.15, ESLint10.14.0, typescript-eslint/parser8.72.2, Prettier3.10.1 agree wherever declared. Installed ts-jest allows Jest29/30 and TS>=4.3<7; parser allows ESLint8/9/10 and TS>=4.8.4<6.1. | Declared peer-compatible existing cohort; preserve source/platform settings and prior scoped proofs. This does not close functional, optional SWC or remaining D5/B0 gates. |
+| Actual grpc-auth consumers | Ten direct backend consumers: common/core/platform-express/rxjs/grpc-js resolve identically between app and grpc-auth in every comparison. Only microservices differs for eight. | Confirmed narrow framework-identity defect with a broad consumer footprint; avoid treating every backend dependency as fragmented. |
+| Selected lock snapshots | Exactly two @nestjs/microservices11.2.5 snapshots. Normalizing/removing the ioredis5.9.2/5.11.1 difference leaves identical snapshot keys/dependency data. Root microservices already uses5.11.1; grpc-auth/Auth/Gateway use5.9.2. | Confirmed peer-context cause; the remaining native question is whether a compatible coupled alignment yields the required identities/behavior. |
+| Redis declarations/usage | grpc-auth/Auth/Gateway/Realm all declare ^5.9.2. Source consumers include grpc-auth/src/s2s-replay.store.ts; Auth auth/redis/{redis.module,auth-redis.service}.ts and type/legacy-export consumers; Gateway state/gateway-redis.service.ts; Realm realm-auth-redis.service.ts. | Same declared range already permits both installed versions. A catalog containing the same range alone cannot repair the lock/peer split. Client behavior needs appropriate tests; F4/legacy export native work is not reopened. |
+| Shared ownership | grpc-auth and clients already declare core Nest as peers. config declares four core Nest regular dependencies; inspected config runtime imports use common. Clients' inspected microservices imports are type-only. | Keep the correct existing peer pattern. Config ownership warrants a separate source/public-type/test/packaging review, not an automatic dependency-to-peer conversion or assertion that all regular dependencies are defects. |
+| Additional resolution observations | Gateway/clients microservices paths also differ. Realm/config microservices comparison differs, but Realm does not directly declare/consume grpc-auth or microservices; its app lookup falls back to root tooling. | Useful policy/ownership observations, not newly demonstrated production failures. Runtime identity checks must follow actual declared/runtime boundaries and avoid false failures for unused framework families. |
+
+The official [pnpm peer-resolution explanation](https://pnpm.io/10.x/how-peers-are-resolved)
+describes distinct dependency sets for the same published package version. The
+observed local lock/modules are that mechanism in practice. The
+[peer-dependent deduplication setting](https://pnpm.io/10.x/settings#dedupepeerdependents)
+does not merge incompatible peer resolutions merely because package version
+numbers match. Pinned10.17.1 source has this setting enabled by default; blindly
+toggling it or adding a broad override is not a causal fix.
+
+The [injected dependency mechanism](https://pnpm.io/10.x/package_json#dependenciesmeta-injected)
+supports consumer-specific peers. Current injectWorkspacePackages and
+syncInjectedDepsAfterScripts:build implement packaging/copy freshness deliberately.
+Keep them. Measure identity inside each app/library runtime boundary; independent
+service images remain self-contained and need not share a global physical module.
+Never hide a mismatch through source aliases, hoisting changes or a test mapper.
+
+### Proposed unified policy and smallest compatible C1 candidate
+
+Treat version-coupled Nest/runtime families and compiler/test/lint as approved
+cohorts with documented, reviewed exceptions. Use application-owned framework
+peers in reusable integration packages where their actual API requires it, and
+ordinary dependencies for genuinely private implementation needs. Matching version
+strings, compatible peer ranges and matching installed runtime identity are three
+separate checks. Do not convert every dependency to a peer or every range to an
+exact version without tracing consumers.
+
+The first candidate is one coupled resolution change for grpc-auth/Auth/Gateway
+to existing ioredis5.11.1, retaining their ^5.9.2 declarations initially. Keep
+Nest11.2.5 and the current main tooling cohort. Review a generated narrow lock/
+injected-peer-closure diff; no global override, lock deletion, membership change,
+framework upgrade or auth logic change is proposed. Root's5.11.1 peer context must
+remain compatible and app/clients/config paths must be inspected as applicable.
+5.11.1 is a candidate already present in the host graph, not a claim of latest
+upstream status, API compatibility or current security clearance.
+
+Realm is an independent Redis consumer. It is outside the direct C1 RpcException
+failure. Under the wider policy, review its compatible alignment or record a
+bounded exception with its actual Redis/Realm tests; do not silently include it
+in the C1 fix just to remove another version number. Likewise, any config peer/
+unused-metadata cleanup requires its own complete consumer review and approval.
+These are optional ownership/consistency hardening until a concrete defect or
+explicit policy requirement promotes their implementation; they are not hidden
+prerequisites for the smallest C1 repair.
+
+Acceptance must include actual constructor equality between every one of the ten
+consuming services and its injected grpc-auth, actual toRpc status/message/class
+checks, and the original User six-case unit file passing6/6. Keep every strict
+class/authorization/projection/status assertion, with no mapper/duck typing/skips.
+Exercise the real installed paths after install and build-copy refresh; a mocked
+or source-alias-only proof is insufficient. Required peers, frozen lock validation,
+affected source/test types/lint, S2S replay/Auth Redis/Gateway behavior and scoped
+audit must pass as applicable before promotion. Live/packaged/image evidence
+retains its separate owner/status; no previous runtime/health acceptance is inferred.
+
+### Centralized declaration option and one faster alternative
+
+One implementation of the unified policy is named backend-runtime and
+backend-tooling [pnpm catalogs](https://pnpm.io/10.x/catalogs), supported in the
+pinned10.17.1 catalog parser. Only the18 in-scope manifests would reference them;
+Web/membership stays unchanged. Catalogs centralize declared ranges and simplify
+batch edits. They do not guarantee one compatible peer context or runtime class.
+Because today's declarations already agree, catalog adoption alone does not fix C1.
+It also changes many manifest/lock specifiers and requires existing literal-version,
+lock-inventory, tooling, pruning, packaging and documentation consumers to resolve
+catalog values without deleting their assertions. This is optional declaration-
+management hardening with a larger initial review/maintenance surface.
+
+Recommended faster alternative: keep the existing manifests for this first change,
+apply one reviewed peer-closure alignment, and make the policy executable through
+the existing backend tooling/preparation gates. Add cohort declaration/lock and
+real installed-identity assertions using the authoritative backend/shared inventory;
+run the cheap identity check before broad verification and after injected copies
+refresh. CI must reject future incompatible drift across the whole consumer set.
+Use the real User regression as the functional check, not a new substitute test.
+This is a single backend-wide guarantee rather than individual service repairs.
+
+That alternative avoids a catalog syntax migration/new workspace abstraction while
+detecting the exact failure that matching manifest versions missed. It is faster
+to review/rollback and gives stronger regression protection than catalogs alone.
+Catalogs can be an optional later authoring convenience once the policy/guards are
+working. Both paths need the same actual C1 acceptance and audit; neither makes
+all remaining maintenance/B0 requirements disappear. No implementation, guard,
+dependency/manifest/lock/config change or candidate promotion is authorized by
+this counsel. Proposed guard home is existing scripts/backend.test.mjs and the
+existing preparation workflow; exact assertion/command/CI consumers must be traced
+before approved implementation.
+
+Web exclusion remains explicit: no manual source/manifest/config inspection,
+Web task/audit/install/modification or membership removal. Existing automatic
+discovery permission covers only the four earlier checks. Any future backend
+lock/install handoff needs its actual selection/discovery scope reviewed before
+execution; no additional Root/Web operation is inferred from this evaluation.
+The failed offline lab and missing @types/validator13.15.10 archive stay preserved;
+no automatic retry/download occurs. No new command is handed over.
+
+Review result: recommend the policy/guard-first alternative and a minimal coupled
+C1 candidate for approval, with catalog/ownership work explicitly separate.
+Status: PROPOSED_NOT_APPROVED. Native candidate/User regression outcomes remain
+unproved; four-command handoff remains BLOCKED. D7, D4/F4, Glob13/Glob10,
+minimatch/deepmerge and remaining maintenance/B0 dispositions are preserved.
+
+## November 17 approved dependency guard alternative - preparation
+
+Salar's instruction to proceed authorizes the policy/guard-first alternative:
+retain the existing manifests and compatible Nest/tool cohort, prepare one
+coordinated grpc-auth/Auth/Gateway ioredis5.11.1 resolution, and enforce backend
+declaration/lock/actual runtime identity in existing tooling. Catalog migration,
+framework upgrades, ownership conversions, general overrides and application
+logic changes remain outside this correction. Installs/lock generation remain
+operator-owned; the failed offline lab is preserved without retry or cleanup.
+
+Gate1 before implementation: branch agent/f2-quality-reproducibility, HEAD
+e68ea24a529dad9a99104be9a75e038475786345;117 pre-existing modified/untracked
+paths preserved. Confirmed defect remains eight mismatching RpcException
+consumer boundaries, despite identical Nest11.2.5 declarations and module bytes.
+This is not evidence of a live authentication failure or current image state.
+
+| Changed owner/symbol | Exact consumer/evidence | Required action or unchanged/deferred reason | Check/result |
+| --- | --- | --- | --- |
+| New focused dependency-policy checker | scripts/backend.mjs loadBackendServices; root package.json nebula.backendServices; packages/*/package.json; pnpm-lock.yaml | Reuse inventory; no apps enumeration or excluded Web access; enforce approved declarations, selected lock resolutions and real installed framework identity | Pending implementation |
+| Dependency guard integration | scripts/backend.test.mjs; .github/workflows/ci.yml existing test:backend-tooling step; package.json test:backend-tooling | Register real guard and focused synthetic boundary regressions in existing suite; command/workflow unchanged because CI already executes it before broad checks | Pending focused cases |
+| Shared framework ownership | packages/grpc-auth/package.json; packages/clients/package.json; packages/config/package.json | Preserve peers and injected copies; no dependency conversion. Config ownership review is separate optional hardening | Declaration/identity checks pending |
+| Candidate resolution | packages/grpc-auth/package.json; apps/auth-service/package.json; apps/gateway/package.json; pnpm-lock.yaml; pnpm-workspace.yaml; .npmrc | Preserve ^5.9.2 declarations, workspace configuration and versions. Prepare pinned package-manager-generated lock change; never hand-edit lock | Static pinned-tool command tracing pending; no install by agent |
+| Actual exception producer/consumer | packages/grpc-auth/src/grpc-error.util.ts; packages/grpc-auth/src/grpc-security.ts; apps/user-service/test/user-list.unit.spec.ts; apps/user-service/src/user/user-grpc.controller.ts; apps/user-service/src/main.ts | Unchanged source/assertions; actual installed constructor check across all ten direct grpc-auth consumers plus original User6/6 required after alignment | Current User4/6 and identity8 mismatches remain recorded failures |
+| Other direct grpc-auth consumers | apps/auth-service/package.json; apps/gateway/package.json; apps/tenant-authority-service/package.json; apps/settings-service/package.json; apps/media-service/package.json; apps/taxonomy-service/package.json; apps/product-service/package.json; apps/blog-service/package.json; apps/order-service/package.json | Include every direct consumer, not only User; installed framework family comparisons before/after refresh | Pending real guard baseline |
+| Redis behavior consumers | packages/grpc-auth/src/s2s-replay.store.ts; apps/auth-service/src/auth/redis/redis.module.ts; apps/auth-service/src/auth/redis/auth-redis.service.ts; apps/gateway/src/state/gateway-redis.service.ts | Source unchanged; affected focused behavior/types/audit required after operator-generated alignment | Pending candidate; prior unchanged-source evidence retained |
+| Independent Realm Redis | apps/realm-auth-service/package.json; apps/realm-auth-service/src/realm-auth-redis.service.ts | Explicit bounded existing5.9.2 exception; outside direct C1 class boundary; separate compatibility review before alignment | Deferred, no silent upgrade |
+| Documentation/preparation | docs/testing/pre-suite-checklist.md; docs/current-focus.md; AI_CONTEXT.md; TODO-ALTERNATIVE.md; this report | Record approved scope, early guard, actual baseline and pending operator proof; retain D1-D12/B0 dispositions | Pending checkpoint update |
+| Contracts/generated artifacts/images | scripts/docker/backend-build-graph.mjs; scripts/docker/backend-build-graph.test.mjs; docker/backend.Dockerfile; packages/protos/package.json; packages/api-client/package.json | No contract, source artifact or Docker input change; previous graph/preflight/client evidence retained. Host alignment never proves image parity | Unchanged; later dependency impact reviewed before broad handoff |
+| Excluded application | apps/web (paths only; no file inspection) | Existing automatic read-only pnpm/Turbo discovery exception applies only to four prior checks; no new install discovery authorization inferred | New root update/install scope must be reviewed before execution |
+
+Preparation is in progress. The existing production BLOCKED receipt remains
+authoritative; no four-command batch or dependency-install handoff is issued by
+this entry. All focused outcomes below must report real exits and limits.
+
+### Guard implementation and focused result
+
+Evidence:
+`.ci-evidence/dependency-review/d5-command-discovery/2026-11-17/backend-policy-implementation-1SpH6l/`.
+The new `scripts/check-backend-dependency-policy.mjs` reuses loadBackendServices,
+discovers shared packages only below packages/, checks21 reviewed runtime/tool
+declarations and their scoped lock importer resolutions, and retains framework
+peer ownership in grpc-auth/clients. It checks the actual installed Redis version
+for each direct owner and compares six framework module identities plus the
+actual RpcException constructor at every direct grpc-auth application boundary.
+Realm's existing independent5.9.2 resolution is an explicit bounded exception.
+Library metadata is resolved without loading an unbuilt dist entry, so the gate
+can run immediately after CI's existing frozen install. No new workflow, root
+command, dependency, catalog, workspace configuration or application code change.
+
+Existing scripts/backend.test.mjs now registers eight synthetic guard regressions
+and one actual installed-graph assertion. Cases cover aligned peers without dist,
+declaration/tool/lock drift, missing importers/peers, equal-version duplicate
+constructors, stale installed Redis/unavailable modules, the bounded Realm
+exception, forbidden application filesystem access, and inventory drift to Web.
+Synthetic lock data tests parsing only; it is not a native pnpm/frozen proof.
+The real-repository assertion retains the exact ten-consumer inventory and fails
+on the actual unresolved graph. Every previous tooling/graph/User assertion stays.
+
+| Gate/result | Exit and evidence |
+| --- | --- |
+| Node24.22.2 syntax, checker and existing test entrypoint |0/0; verified-syntax-checker.log, verified-syntax-tests.log |
+| Prettier, two changed JavaScript files |0; verified-format.log |
+| Scoped ESLint, two changed JavaScript files |0,0 errors/0 warnings; verified-lint.log |
+| Focused synthetic regressions with CI=true/GITHUB_ACTIONS=true |0;8/8,0 skipped; verified-synthetic-regressions.log |
+| Actual installed guard, registered test |1 as required for the unresolved baseline; verified-installed-gate.log, installed-graph.json |
+| Backend dependency inputs |21/21 prior manifest/config/lock hashes unchanged; verification-receipt.json |
+| Original User regression |Not repeated: dependency/application inputs unchanged; retained4 pass/2 fail, C1 requires6/6 after actual alignment |
+| Source/test/preflight/client/graph evidence |Retained for unchanged inputs; no contract/application/Docker input changed. New .mjs code uses syntax/lint/Node regressions rather than TypeScript emit |
+
+The actual guard inspected18 projects,10 direct grpc-auth service consumers and60
+framework module rows. It reports exactly eight microservices module mismatches
+and eight corresponding RpcException constructor mismatches, plus the three
+old ioredis lock versions, their three microservices peer contexts and three
+installed Redis versions in grpc-auth/Auth/Gateway. The other five framework
+families match at all ten boundaries. Realm remains5.9.2 as documented. No new
+declaration mismatch, other version drift or resolution failure was found.
+
+An initial disposable check driver exited1 with ERR_AMBIGUOUS_MODULE_SYNTAX before
+any checks ran. Wrapping its CommonJS orchestration in an async function corrected
+the driver; final real outcomes above are recorded separately. Existing backend
+test import registration emits a MODULE_TYPELESS_PACKAGE_JSON warning for config's
+ClamAV maintenance module. No scanner action or module-format change was made.
+
+### Pinned package-manager plan and remaining discovery decision
+
+`lock-generation-plan.json` records the exact proposed filters/arguments and
+hashed installed pnpm10.17.1 source evidence. Static source inspection establishes
+that workspace manifest discovery precedes selection (findWorkspacePackages,
+line111582), mutation importers come from selectedProjectsGraph (getImporters,
+line160329), and the workspace root is included as existing resolution context.
+`updatePackageManifest: opts.save !== false` and the manifest write guard preserve
+manifests under --no-save (lines162790/160114). Lock-only resolution passes dryRun
+and returns/writes the wanted lock before native linking (lines159244/159037).
+This is static pinned-tool evidence, not a run or a guarantee of a minimal diff.
+
+The concrete proposed operation filters exactly @nebula/grpc-auth,
+@nebula/auth-service and @nebula/gateway and requests update ioredis@5.11.1 with
+--no-save --lockfile-only --depth=0 --offline --ignore-scripts. A metadata-only
+selection proof must precede it; frozen install/build/native execution is not
+part of that handoff. Review all generated importer/snapshot changes and require
+the Web importer/dependency records unchanged before any install/refresh step.
+Stop on offline failure or unexpected scope/diff; preserve evidence and candidate,
+with no automatic retry, download, cleanup or revert. No such operation ran here.
+
+The earlier user exception expressly covers automatic Web metadata discovery only
+for the four existing checks. A new root lock-generation operation also discovers
+workspace manifests and needs a bounded extension before execution. Preparing the
+approved guard did not exercise that access. There has been no manual Web
+manifest/config/source inspection, Web task/audit/install/modification or
+membership change. Any additional actually accessed metadata paths and operation
+must be recorded after permission; this static plan is not a path-access receipt.
+
+Gate1 consumer review revisited: checker/test/preparation/docs consumers updated;
+existing CI/root command registration unchanged because the existing tooling step
+already runs early. All18 manifests and lock/config inputs are unchanged. All10
+direct grpc-auth consumers are included in the real identity gate. Exception
+producer, User helper, Redis owners and generated contract/Docker inputs remain
+unchanged for the reasons in the table. Realm/config ownership and every existing
+D4/F4/Glob10/minimatch/deepmerge/D7 image/B0 deferral retain their separate status.
+
+```text
+Requirement/finding: One backend policy and actual installed runtime identity;
+eight confirmed RpcException mismatches caused by the Redis peer context.
+Changed files/impact: New focused checker; existing backend.test integration;
+pre-suite checklist and current-focus/AI_CONTEXT/TODO/report checkpoint.
+Cheap checks: syntax0/0, scoped lint0 with no findings, formatting0;
+eight synthetic behavior/boundary cases0, no assertion waived.
+Actual native evidence: installed guard1, exact known C1 baseline retained.
+Candidate lock/frozen install/User6/6/behavior/types/audit: PENDING, operator-owned.
+Source/image drift: no app/runtime dependency input changed; no rebuild requested.
+Known limitation: new root discovery scope not covered by prior four-check exception.
+Next necessary operator action: named offline three-importer lock-only generation,
+only after bounded discovery approval and selection/preparation receipt.
+Readiness: PREPARED AWAITING DISCOVERY SCOPE APPROVAL; four-command batch BLOCKED.
+```
+
+## November 17 approved alignment discovery - lock-only preparation
+
+Salar approved the bounded metadata-discovery extension for this coordinated
+alignment: pinned pnpm10.17.1's three-target selection proof and lock-only update,
+plus a later separately prepared backend-only frozen install/refresh. This changes
+the discovery authorization, not the execution owner or C1 acceptance. No manual
+Web inspection, source reads, Web tasks/dependency install/modification or workspace
+membership change is authorized. Record actual metadata paths and stop on broader
+access. Salar still owns lock generation/install; Codex owns the read-only selection
+proof and cheap preparation. The old lab stays held without retry/download/cleanup.
+
+Gate1 before new preparation helpers: same branch/HEAD,118 modified/untracked
+paths preserved. The prior eight guard regressions, syntax/lint/format0 and real
+installed guard1 remain valid because their code/dependency inputs are unchanged.
+
+| Changed owner/symbol | Exact consumer/evidence | Action or unchanged/deferred reason | Check/result |
+| --- | --- | --- | --- |
+| Disposable alignment preparation inputs | backend-policy-implementation-1SpH6l/lock-generation-plan.json and preparation-handoff-receipt.json | Preserve historical receipts; fresh bounded operator receipt guards final inputs | Fresh receipt, earlier25 non-document hashes unchanged |
+| Disposable pnpm discovery tracer | Installed pnpm10.17.1 bin/pnpm.cjs and dist/pnpm.cjs; automatic filesystem metadata calls | Log Web metadata operations without contents; broader access/writes stop immediately | Five synthetic controls0 overall; final syntax/lint/format0 |
+| Actual three-target selection | Root package.json; packages/grpc-auth/package.json; apps/auth-service/package.json; apps/gateway/package.json; pnpm-workspace.yaml; .npmrc | Pinned read-only list/filter proof requires exact names AND paths | Native exit0, exact3/0 Web targets; access paths below |
+| Named lock-only handoff | pnpm-lock.yaml and scoped importer/injected peer closure | Operator-owned offline update5.11.1, no-save, depth0, ignore-scripts, lock-only; preserve initial lock/logs and stop on failure; no automatic install/retry | READY only for named proof; native candidate pending; four runner controls0 overall |
+| Existing backend guards/application contracts | scripts/check-backend-dependency-policy.mjs; scripts/backend.test.mjs; apps/user-service/test/user-list.unit.spec.ts; all ten direct grpc-auth consumers | Unchanged. Existing baseline failure is the named correction target, not permission for broad verification; actual identity/User6/6 remain pending | Retain prior evidence |
+| Current status documentation | docs/current-focus.md; AI_CONTEXT.md; TODO-ALTERNATIVE.md; this report | Granted scope, actual selection/metadata paths and precise next operator command recorded | Updated; original batch remains BLOCKED |
+
+No implementation/manifest/lock/dependency change or broad suite is included in
+this preparation step. A fresh READY receipt applies only to named lock generation;
+the four-command batch remains BLOCKED until actual alignment and focused proofs.
+
+### Actual selection and metadata access
+
+Fresh evidence:
+`.ci-evidence/dependency-review/d5-command-discovery/2026-11-17/alignment-lock-preparation-V6TdPS/`.
+The actual pinned Node24.22.2/pnpm10.17.1 selection exits0 under CI=true and
+GITHUB_ACTIONS=true. Exact names AND paths match packages/grpc-auth,
+apps/auth-service and apps/gateway. No Web target is selected. All25 protected
+non-document inputs from the prior preparation receipt remain unchanged.
+The final .mjs tracer was used for this native proof; final-selection-receipt.json
+and final-selection.stdout.json retain the actual output.
+
+Automatic access observed for this pnpm list/filter operation:
+
+| Path | Operation | Result/scope |
+| --- | --- | --- |
+| apps/web | readdir; realpath | Workspace directory metadata only |
+| apps/web/package.json | readFile | Native pnpm workspace manifest discovery only; no contents included in evidence logs/report |
+
+No other Web path was accessed through the instrumented filesystem operations;
+no Web source/config read, write, dependency install/audit or task ran. This is
+the observed list/filter access, not a claim that the future update has run.
+Its actual accesses will be logged separately and unexpected broader access
+terminates the child immediately. This Node filesystem instrumentation is a
+bounded evidence guard, not an OS sandbox or a new workspace-isolation framework.
+
+### Final preparation gates and named operator handoff
+
+The disposable run-lock-only.mjs checks Node, the fresh receipt/input hashes and
+one-attempt marker; it retains the current dirty lockfile before doing anything
+mutating. It repeats exact selection/path verification at execution time before
+the only mutating command: the pinned, filtered, offline lock-only update from the
+approved plan. No-save preserves declared ranges. No scripts/install/link/build
+or original four-command batch is run. A nonzero child exit or broader Web access
+stops the proof. There is no automatic retry, network fallback, cleanup or revert.
+
+On command success it preserves an after-lock copy, checks protected inputs and
+the opaque Web importer, rejects unexpected package-record/importer changes, and
+requires all three target ioredis lock entries5.11.1 with ^5.9.2 specifiers.
+Generated snapshot/importer deltas are recorded for agent review. A zero exit
+means LOCK_CANDIDATE_GENERATED_REVIEW_REQUIRED, not installation/C1 acceptance.
+Actual injection, all-ten-consumer identity, original User6/6, affected behavior/
+types/lint/security and final image parity remain pending under their owners.
+
+Cheap gates: final two .mjs helpers syntax0/0, scoped lint0 errors/0 warnings,
+Prettier0. Four synthetic runner cases prove valid candidate flow0, wrong-target
+stop1 before update, offline-command failure1 without retry, and changed-input
+stop1 before either child. Repeat attempt is rejected. Five synthetic tracer
+cases allow manifest/metadata reads0 and stop source sync/promise reads or writes
+with the deliberate boundary exit86, retaining the synthetic manifest unchanged.
+Combined focused proof exits0. These fake-command cases are orchestration evidence;
+they do not install dependencies or certify a native lock candidate.
+
+An initial helper lint attempt exited1 because the repository's lint configuration
+rejects CommonJS require imports. Its four behavior controls passed, but it was
+not accepted as prepared. The disposable helpers were converted to .mjs imports;
+the repository configuration/rules and application CommonJS remain unchanged.
+All final syntax/lint/format, nine focused controls and actual selection were
+rerun successfully. Historical .cjs evidence and its failure remain preserved;
+only the final .mjs helpers are included in the operator handoff.
+
+Prettier's API explicitly formats these ignored evidence paths. Two preliminary
+format-comparison drivers rejected layout/raw SourceFile.text before any write;
+the corrected structural comparison verifies identical ASTs. Final syntax/lint
+checks pass0 on the formatted bytes, so the already passing focused/native
+behavior evidence remains valid. final-format-proof.json retains this distinction.
+
+Consumer review complete: the approved plan, disposable tracer/runner and current
+status documents are updated; root/backend/shared manifests, workspace membership,
+lockfile and permanent guard/test sources are unchanged. Earlier eight guard
+regressions and the real known installed gate1 are retained without rerunning.
+No preflight/source/test/client or other preserved pass is invalidated yet.
+
+```text
+Requirement/finding: Generate the smallest compatible three-owner Redis peer
+alignment candidate through pinned pnpm; preserve every C1 assertion/architecture.
+Impact: Exact preparation-consumer table above; disposable evidence helpers/docs.
+Cheap checks: two final helpers syntax0/0, lint0 findings, format0; diff check0.
+Focused behavior: four runner/five tracer controls0 overall; deliberate stops
+1/86 tested; repeated attempt blocked. Native metadata selection0, exact3/0 Web.
+Actual lock candidate/frozen install/runtime: PENDING, Salar-owned; none run here.
+Source/image drift: dependency inputs unchanged; no rebuild/native operation.
+Limitations: installed identity gate1 and original User4/6 remain the correction
+target; no broad batch, current security/runtime health or image-parity clearance.
+Next command: Node24.22.2 executes alignment-lock-preparation-V6TdPS/run-lock-only.mjs.
+Expected return: evidence directory, selection and lock-generation exits, candidate
+summary or preserved first-error logs. Stop for review before frozen installation.
+Readiness: READY_FOR_NAMED_LOCK_ONLY_PROOF; four-command batch still BLOCKED.
+```
+
+## November 17 used proof marker - preserved attempt and narrow recovery
+
+Salar's latest invocation exits1 at the existing one-attempt guard. Read-only
+review finds an earlier marker at11:35:58.379Z, referring to
+alignment-lock-preparation-V6TdPS/operator-67d48d25-3cde-4016-95b9-c7c4124603df/.
+That directory contains only the before-lock backup and an empty selection access
+log, with no selection stdout/stderr/exit record or lock-generation record. No
+alignment-related Node process is observed at11:37:33UTC. The current lock equals
+the preserved before-lock and all66 prepared input hashes still match.
+
+The first attempt's termination cause is UNDETERMINED; an interruption is not a
+confirmed diagnosis. In the recorded runner flow lock generation was not reached.
+The reported invocation correctly stops before any child command. Preserve its
+marker, backup, empty log, old receipt and all source/worktree changes; do not
+delete/reset the marker or automatically rerun/download/install/clean anything.
+
+Subsequent user clarification: "I interrupted or closed it." The earlier unknown
+cause is now reconciled as an operator-interrupted invocation. The one-attempt
+guard behaved correctly. No missing offline archive, pnpm dependency failure or
+new service defect is inferred from this stop. The evidence-capture improvement
+below remains useful for interrupted or slow selections; it changes no resolution.
+
+Confirmed preparation gap: spawnSync buffered stdout/stderr until child return,
+and selection had no timeout. An interrupted runner can therefore leave no useful
+child output/result. Correct only this disposable evidence helper: write child
+output directly to log files, persist stage start/end metadata, and bound read-only
+selection to the same60 seconds already used in its native preparation probe.
+Retain the exact three targets/offline lock-only arguments, every hash/path/Web
+assertion, single-use stop, and mandatory review before installation. This does
+not diagnose the first interruption or repair the C1 dependency graph itself.
+
+Gate1 before helper changes: same branch agent/f2-quality-reproducibility and HEAD
+e68ea24a529dad9a99104be9a75e038475786345;118 existing modified/untracked paths,
+all66 prepared hashes unchanged at assessment. Existing permanent guards, tests,
+application/dependency/lock/config inputs remain unchanged.
+
+| Changed owner/symbol | Exact consumer/evidence | Action or unchanged/deferred reason | Check/result |
+| --- | --- | --- | --- |
+| Disposable run-lock-only.mjs execute | Previous alignment-lock-preparation-V6TdPS/run-lock-only.mjs; actual used attempt above | Fresh helper streams logs/stage results and bounds selection60s; old helper/evidence retained | Six focused controls0 overall; syntax/lint/format0 |
+| Disposable trace-discovery.mjs | Previous evidence's final tracer; native selection/path access receipt | Reused byte-identically; Web read/write stop assertions retained | Prior five controls retained; new native integration0 |
+| Operator receipt/approved plan | Previous66-input receipt and approved-plan.json | Fresh one-use receipt; same three names/paths and update arguments; no old-marker removal or automatic retry | READY only for new named lock-only proof |
+| Exact pnpm selection/lock candidate | packages/grpc-auth/package.json; apps/auth-service/package.json; apps/gateway/package.json; pnpm-lock.yaml; pinned pnpm10.17.1 | Native selection rechecked with direct log descriptors; update/install remain Salar-owned | Selection0, exact3/0 Web; candidate/install pending |
+| Original C1 acceptance | scripts/check-backend-dependency-policy.mjs; scripts/backend.test.mjs; apps/user-service/test/user-list.unit.spec.ts; all ten direct grpc-auth consumers | No source/dependency changes; retain known guard1/eight mismatches and original User4/6; no broad handoff | Prior focused evidence retained |
+| Current status | docs/current-focus.md; AI_CONTEXT.md; TODO-ALTERNATIVE.md; this report | Used attempt and fresh named-proof status reconciled; no production acceptance change | Updated |
+
+Fresh evidence:
+`.ci-evidence/dependency-review/d5-command-discovery/2026-11-17/alignment-lock-recovery-SxbtAQ/`.
+The copied runner changes only execute's evidence capture: direct stdout/stderr
+file descriptors, per-stage .started.json/.result.json, printed bounded failure
+output, and60s selection timeout. The lock-generation command itself has no added
+timeout, retry, install or alternate resolution. Original hash/selection/path/Web/
+lock assertions and the single-use guard remain. The old marker is untouched.
+
+Syntax0/0, actual Prettier formatting0 and scoped lint0 errors/0 warnings for both
+helpers. Six synthetic cases pass0 overall: valid flow; wrong target; offline
+failure; changed input; native selection timeout; and a pre-existing used marker.
+The timeout fixture shortens60s to1s only inside an owned synthetic copy and
+verifies ETIMEDOUT, partial stdout/stderr capture, persisted stage result and no
+update. The used-marker case retains the marker byte-for-byte and launches no
+child. These are fake-pnpm orchestration controls, not an actual candidate/install.
+The tracer is byte-identical to the prior helper; its five passing access controls
+remain valid without repetition.
+
+Actual pinned pnpm list/filter with the new direct-log launch handling exits0:
+exactly grpc-auth/Auth/Gateway names AND paths, no Web target. All62 non-status
+inputs inherited from the earlier receipt remain unchanged. Observed automatic
+Web operations remain readdir/realpath on apps/web and readFile on its package.json;
+no additional metadata path, Web source read, Web task/audit/install or write.
+No real pnpm update/install, broad suite, service, scanner or image operation ran.
+
+The user-confirmed interruption explains the used marker, and the fresh proof is
+prepared without resetting it. The operator must execute the fresh runner once;
+actual lock generation remains pending. Native candidate failure remains a stop
+for review, never grounds for automatic network retry, cleanup or assertion waiver.
+No application/dependency/contract input changed, so all prior passing evidence and
+the known real installed guard1/User4-of6 remain valid. C1 and the original four
+checks stay blocked until the coordinated graph and original acceptance pass.
+
+```text
+Requirement/finding: Recover from an operator-interrupted one-use proof while
+preserving evidence; improve child output/result capture and bound selection.
+Impact: Disposable runner execute and fresh receipt/status documents only.
+Cheap gates: syntax0/0, lint0 findings, formatting0; git diff check0.
+Focused behavior: six controls0 overall, including native timeout/partial logs
+and intact used-marker rejection; prior unchanged tracer5 controls retained.
+Native selection:0, exact3/0 Web, direct logs;62 non-status input hashes unchanged.
+Lock candidate/frozen install/C1: PENDING; no agent dependency/native operation.
+Next operator command: alignment-lock-recovery-SxbtAQ/run-lock-only.mjs, once.
+Readiness: READY_FOR_NAMED_LOCK_ONLY_PROOF; old V6TdPS attempt remains used;
+original four-command batch BLOCKED_BY_RPC_EXCEPTION_PEER_IDENTITY.
+```
+
+## November 17 pnpm project-directory metadata boundary
+
+Salar's fresh SxbtAQ run selects the three intended packages with exit0, then
+lock-generation exits86 at the tracer's realpath lookup of apps/web/node_modules.
+Preserved run: alignment-lock-recovery-SxbtAQ/
+operator-92ab4d46-13b1-4d2f-8d36-775557b93e82/. The pinned command reports Scope:3
+of19 workspace projects. All75 guarded input hashes and the dirty lockfile still
+match; no generated candidate/install, broad verification or C1 acceptance.
+
+Classification: confirmed preparation tracer mismatch, not a newly demonstrated
+backend or dependency-resolution defect. Pinned pnpm10.17.1 getContext calls
+readProjectsContext(opts.allProjects), which canonicalizes each project's modules
+directory through realpathMissing (bundle lines125649,125497,16758). This function
+uses fs.promises.realpath and returns the original path on ENOENT. It neither
+enumerates that directory nor reads its dependency files; readModulesManifest in
+this context targets the root modules directory. Selected mutation importers
+remain the already-traced selectedProjectsGraph. No manual Web lookup was used
+to establish this behavior; only installed pinned-tool source and attempt logs.
+
+The existing explicit approval covers required automatic read-only workspace
+metadata discovery for this alignment. The smallest correction is therefore a
+routine fix to the disposable tracer: permit only operation realpath on the exact
+relative node_modules directory. No readdir/stat/content/descendant/write access
+is implied, and any later unexpected access still stops. Record this additional
+directory metadata path/operation rather than silently broadening the rule.
+Preserve old attempts/markers/receipts; no automatic pnpm update retry or install.
+
+Gate1 before helper changes: same branch/HEAD,118 modified/untracked paths and75
+prepared hashes unchanged at assessment. Fresh evidence records the static cause
+and will hold a new one-use operator receipt after focused boundary checks.
+
+| Changed owner/symbol | Exact consumer/evidence | Action or unchanged/deferred reason | Check/result |
+| --- | --- | --- | --- |
+| Disposable trace-discovery.mjs inspect | SxbtAQ/trace-discovery.mjs; pinned pnpm readProjectsContext/realpathMissing; blocked native access log | Add only exact node_modules+realpath+metadata permission; preserve all prior boundaries |12 focused controls0 overall; final syntax/lint/format0 |
+| Disposable run-lock-only.mjs | SxbtAQ/run-lock-only.mjs; six existing stop/capture controls | Copy unchanged; retain direct logs,60s selection bound, all hash/path/lock/Web assertions and one-use stop | Byte-identical; six controls retained; native new-tracer selection0 |
+| Approved plan/new receipt | SxbtAQ/approved-plan.json and75-input operator receipt | Same targets/update arguments; fresh one-use proof after cheap gates; no used-marker removal | READY only for fresh named proof; actual candidate pending |
+| Actual pnpm metadata selection | Root/package and workspace configuration; three selected manifests; pinned pnpm10.17.1 | Names AND paths remain exact; record old and additional metadata operation | New native selection0/exact3/0 Web;71 non-status hashes unchanged |
+| Application/dependency/C1 consumers | scripts/check-backend-dependency-policy.mjs; scripts/backend.test.mjs; original User unit file; ten direct grpc-auth owners; pnpm-lock.yaml | Unchanged; original guard1/eight mismatches/User4-of6 and preserved passes retained | No repeat of unrelated proofs |
+| Current checkpoint | docs/current-focus.md; AI_CONTEXT.md; TODO-ALTERNATIVE.md; this report | Operator0/86 and new metadata path recorded; new READY applies only to fresh named lock-only proof | Updated |
+
+Fresh evidence:
+`.ci-evidence/dependency-review/d5-command-discovery/2026-11-17/alignment-directory-metadata-mNDkmr/`.
+The only tracer change permits kind=metadata, operation=realpath, exact relative
+path=node_modules. All other node_modules operations, descendants and contents
+remain denied. The runner is copied byte-identically; no permanent source/test,
+manifest/config/lock/version or workspace-member change. The approved three target
+names, paths and command arguments remain exactly the same. This is a correction
+within the existing automatic metadata approval, not new Web maintenance access.
+
+Cheap gates: syntax0/0, scoped lint0 errors/0 warnings, actual formatting0 for the
+two helpers. Twelve controls exit0 overall: all five prior read/write boundary
+cases retained; exact directory realpath succeeds for existing/missing directories;
+enumeration, stat, child realpath, installed dependency manifest read and directory
+write attempts retain deliberate86 stops. Tests execute the pinned realpathMissing
+function extracted without behavior changes except its CommonJS export binding,
+using synthetic files only. The missing directory is not created; fake dependency
+files and Web manifest remain unchanged. These are boundary/metadata proofs, not
+a real lock update or install. The unchanged runner's six controls remain valid.
+
+Actual pinned list/filter with the final tracer exits0, exact three names/paths,
+zero Web targets. Automatic access remains apps/web readdir/realpath and its
+package.json readFile in that list operation. The additional node_modules realpath
+was ATTEMPTED and blocked in Salar's update; the permitted production operation
+has not yet been retried. Its next actual access log must record it and any later
+unexpected path still stops. All71 inherited non-status input hashes match.
+No actual pnpm update/install retry or broad/native/image operation by Codex.
+
+The operator0/86 result, old markers and lock backup are preserved. Current lock
+bytes still equal the saved before-lock. C1 remains the original eight constructor
+mismatches/three old Redis resolutions and User4-of6, without a new application
+failure or a generated candidate from this stop. Keep all historical passing
+evidence and existing D4/F4/D7/Glob/minimatch/deepmerge/maintenance/B0 dispositions.
+
+```text
+Requirement/finding: Allow the pinned package manager's exact required directory
+canonicalization under the approved metadata scope; retain every exclusion.
+Impact: Disposable tracer's one path+operation condition; fresh receipt/docs.
+Cheap checks: two helpers syntax0/0, lint0 findings, format0; diff check0.
+Focused boundary:12 cases0 overall; deliberate forbidden cases86; pinned function
+existing/missing synthetic controls0. Unchanged runner's six controls retained.
+Native selection:0, exact3/0 Web;71 non-status inputs unchanged.
+Candidate/install/runtime: PENDING, operator-owned; original C1 graph still blocked.
+Next command: alignment-directory-metadata-mNDkmr/run-lock-only.mjs, once;
+offline lock-only generation, then stop for candidate review before install.
+Readiness: READY_FOR_NAMED_LOCK_ONLY_PROOF; old SxbtAQ attempt remains used;
+original four-command batch BLOCKED_BY_RPC_EXCEPTION_PEER_IDENTITY.
+```
+
+## November 17 shared-lock resolution scope - operator retries stopped
+
+Latest operator mNDkmr run selects0 and stops lock-generation86 at attempted
+readlink apps/web/node_modules/@next/eslint-plugin-next. Preserve
+alignment-directory-metadata-mNDkmr/
+operator-d8b41327-81f6-458b-b75e-d5ad104e74ba/. All84 prepared input hashes and
+the dirty lockfile equal their saved values at assessment. The allowed Web
+node_modules directory realpath completed; the installed dependency-link lookup
+was blocked before the actual read. No generated candidate/install/acceptance.
+
+The PC restart question has a scoped answer: exit86 is the tracer's intentional
+policy termination. A reboot will not change this rule. This is no general
+assessment of current PC, service, image, security or runtime health. The pnpm
+warning about node_modules being present is advisory for lock-only generation,
+not the cause of the86 exit; the lock still matches the before-copy.
+
+### Corrected discovery versus resolution finding
+
+The previous preparation established exact selected UPDATE targets, but did not
+establish the scope of shared-lock RESOLUTION. Earlier current assertions equating
+three selected targets with excluded Web dependency resolution were incomplete
+and must not authorize another run. The individual path allowances are no longer
+the proposed remedy. This missed preparation boundary caused repeated operator
+handoffs; do not diagnose a new application failure from those tracer stops.
+
+Pinned pnpm10.17.1 source completes the causal trace:
+
+- installInContext (bundle159570) adds unselected projects for nonfrozen shared-
+  lock resolution, with updatePackageManifest=false. This includes the unselected
+  workspace context despite the CLI's Scope:3 of19 selected update projects.
+- resolveDependencies (156028) passes all resolution importers to toResolveImporter
+  (155478); partitionLinkedPackages (155524) checks declared dependency links.
+- safeIsInnerLink (155402), is-inner-link and resolve-link-target (144444) read
+  installed link targets. The actual readlink attempt matches this source path.
+  lockfileOnly disables alien-module relocation; it does not skip link inspection.
+- getTopParents (156276) can additionally read installed package.json metadata.
+  Allowing just the one Next plugin link would not settle this complete boundary.
+- writeWantedLockfile (124860) uses atomic output, whose final rename (10709)
+  provides a possible validation boundary before replacing the current lock.
+
+No manual Web dependency/source/configuration inspection was performed. These
+facts come from the installed pinned-tool source and captured attempt paths/logs;
+the tool's remaining installed Web metadata reads have not been permitted/run.
+
+Read-only review evidence: shared-lock-resolution-review-h1y16N/assessment.json and
+proposal.json under the same November17 command-discovery evidence directory.
+Status: BLOCKED_BY_SHARED_LOCK_RESOLUTION_SCOPE. All existing READY receipts are
+historical/used. No new runnable command, widened tracer, retry or install is
+issued at this checkpoint. Permanent implementation/guard/test and dependency
+inputs remain unchanged; retained source/test/preflight/client evidence is valid.
+
+### Concrete scope proposal for review - not implemented
+
+Recommended bounded path: explicitly authorize pinned pnpm's automatic read-only
+installed dependency link/path and package.json metadata needed for shared-lock
+resolution, including unselected Web. This is broader than the discovery-only
+scope previously prepared and requires user review before implementation. No
+manual Web inspection, Web source/config investigation, frontend task, dependency
+audit/install/modification, workspace membership or dependency version change is
+proposed. Keep the existing three update targets and offline/no-save/lock-only
+arguments; no override, resolver-policy toggle or source alias workaround.
+
+Before another operator handoff, prepare a purpose-specific pre-replacement
+check that compares the opaque Web importer AND its reachable locked package/
+snapshot closure. Reject changed/missing/ambiguous references before the atomic
+rename can replace the current lock; preserve the owned temporary candidate and
+logs on failure. The existing post-write importer comparison alone does not prove
+the full transitive Web locked graph is preserved. This extra assertion must
+supplement every existing candidate/consumer assertion, not replace one.
+
+Required focused controls before handoff: permitted automatic link/package metadata;
+forbidden code/content/write access; backend-only candidate accepted; identical
+Web importer with changed transitive Web snapshot rejected before replacement;
+missing/unknown closure rejected; existing lock unchanged on failure; exact three
+selected targets and every current stop/hash/strict-class assertion retained.
+Actual C1 acceptance remains all-ten-consumer constructor identity and original
+User6/6 after separately prepared frozen installation/refresh and affected proofs.
+
+Alternative if the stricter installed-Web-metadata boundary is retained: root
+updates remain blocked and a separate isolated backend proof plan needs review.
+Do not start another isolation framework, remove workspace membership, hand-merge
+generated lock data or claim an isolated pass resolves the production graph.
+Neither path grants broader Web maintenance or current security/image acceptance.
+
+Consumer review for this read-only checkpoint: old marker/backup/logs/receipt
+preserved; installed pnpm resolver/link/atomic-writer callers traced; all84 inputs
+unchanged at assessment; current-focus/AI_CONTEXT/TODO/report updated. No source
+implementation change or new test/preflight/build is applicable before approval.
+The proposal's new tracer/prewrite validation remains pending, not tested/accepted.
+Keep all D1-D12/B0 and D4/F4/D7/Glob/minimatch/deepmerge dispositions visible.
+
+## November 17 approved resolver metadata and Web lock preservation
+
+Salar approved the bounded automatic installed-dependency link/package.json
+metadata exception and pre-replacement Web locked-graph preservation check. This
+supersedes the pending status of the preceding proposal only. No manual Web
+inspection, Web code/configuration investigation, frontend tasks, dependency
+audit/install/modification or membership change. Continue to reject unexpected
+content/write access and preserve every used proof. No automatic package-manager
+retry/install or broader verification is authorized by this preparation.
+
+Gate1 before implementation:80 non-status inputs from the last84-input receipt
+still match; current lock equals the saved before-lock. Only status documents
+changed in the read-only review. Same branch/HEAD and118 modified/untracked paths.
+
+| Changed owner/symbol | Exact consumer/evidence | Required action or unchanged reason | Check/result |
+| --- | --- | --- | --- |
+| Disposable preservation module | Pinned dependency-path ref/suffix semantics (bundle108313/108392), lock9 importer/snapshot format, root pnpm-lock.yaml | Opaque Web importer/reachable linked importers/packages/snapshots/global policy fingerprint; unknown/missing/ambiguous references reject | Current baseline0,2297 opaque records;14 semantic controls0 |
+| Disposable trace-discovery.mjs | Prior mNDkmr tracer; pinned readlink/getTopParents and write-file-atomic callers | Bounded automatic package-link/package.json metadata; code/enumeration/write exclusions retained. Validate before root rename; preserve candidate/log on rejection |17 boundary controls0; syntax/lint/format0 |
+| Disposable run-lock-only.mjs | Existing stage executor and approved three-target plan | Saved before-lock bound only to mutating child; successful candidate requires preservation acceptance; all old assertions retained |7 integration controls0, including all prior six stops/flows |
+| Native lock output | Pinned writeWantedLockfile/write-file-atomic (124860/10709) | Validate owned temporary candidate before atomic replacement; current lock unchanged if Web graph differs |6 native rename controls0 overall; failures retain original bytes; actual pnpm update pending |
+| Current C1 guard/applications | scripts/check-backend-dependency-policy.mjs; scripts/backend.test.mjs; original User unit; all ten grpc-auth consumers | Unchanged; original constructor/strict status/assertion acceptance remains; no unrelated suite repetition | Retain prior passes and known guard1/User4-of6 |
+| Handoff/docs | Fresh approved-plan/receipt; docs/current-focus.md; AI_CONTEXT.md; TODO-ALTERNATIVE.md; this report | Approved scope, opaque baseline and actual focused outcomes recorded; fresh receipt only for named proof | Updated; candidate/install/C1 still pending |
+
+Final evidence:
+`.ci-evidence/dependency-review/d5-command-discovery/2026-11-17/shared-lock-preservation-q7dbtC/`.
+Only disposable evidence code changes: web-lock-preservation.mjs, the tracer and
+the one-use runner, plus the focused proof script/status documents. No permanent
+guard/application/test, manifest/version/lock/workspace or package-manager config
+change. There is no pnpmfile/configuration checksum change or new isolation system.
+
+The opaque fingerprint includes the full Web importer, recursively linked
+workspace importers, every reachable registry/alias/file/peer-context snapshot and
+its package record, plus global lock policy. Required unknown/ambiguous/missing
+references reject rather than silently truncate the graph. Canonical key ordering
+avoids formatting-only false differences. Current baseline succeeds with2297
+opaque records; package names/versions are not emitted or manually inspected.
+
+The preloaded check intercepts the atomic writer's final callback/sync/promise
+rename before root pnpm-lock.yaml replacement. It preserves the temporary candidate
+in the operator evidence directory, compares against the saved before-lock's Web
+fingerprint, logs the opaque result, and stops87 if it changes or cannot be proved.
+Unexpected direct writes to the root lock also stop87. Candidate snapshots are
+retained even if the native atomic writer cleans up its own temporary file on exit.
+Successful command completion additionally requires an accepted preservation log;
+all previous input/importer/package/range/single-use/strict-class assertions stay.
+
+The tracer permits automatic metadata on direct installed package link paths and
+their package.json files only. Web directory enumeration, deeper code/source
+paths, source/configuration investigation and all Web writes/tasks remain denied.
+The prior direct-package-realpath denial changes to allow only the explicitly
+approved installed-link metadata class; a deeper-descendant denial preserves the
+source exclusion. This reviewed expectation change is recorded in the boundary
+proof, not silently removed. The tool instrumentation remains no OS sandbox.
+
+Verification under Node24.22.2, CI=true/GITHUB_ACTIONS=true where applicable:
+
+| Gate | Actual result/evidence |
+| --- | --- |
+| Four disposable implementation/proof files syntax, actual Prettier API and scoped ESLint |All0; lint0 errors/0 warnings; final-helper-checks.json |
+| Lock graph semantics |14 controls0: backend-only change, ordering, identical-importer transitive change, integrity, linked importers, optional/dev deps, policy, missing/ambiguous/outside references and cycles; preservation-proof.json |
+| Native rename/current-lock protection |6 controls0 overall; callback/promise/sync allowed cases0, forbidden transitive/missing/direct-write cases87. Original lock bytes unchanged on rejection; candidate retained |
+| Metadata boundaries |17 controls0 overall; required link/package metadata allowed0; source/code/enumeration/descendant/write attempts86; synthetic manifests unchanged |
+| Entire one-use runner |7 controls0 overall: success, wrong target, offline stop, input drift, timeout, used marker, and integrated Web graph change rejected before replacement. Prior six controls/assertions retained; stale inherited baseline variable cleared |
+| Actual native pnpm list/filter |0; exact grpc-auth/Auth/Gateway names AND paths,0 Web targets. Automatic Web directory/manifest metadata only in list mode. This proves update selection, not resolution exclusion |
+| Protected inputs |80 inherited non-status inputs unchanged; lock remains identical to operator before-copy; no real update retry/install by agent |
+| C1/application/contract proofs |Retained: no dependency/implementation input changed. Real installed guard1/eight constructor mismatches and original User4/6 remain the correction target; no unrelated repeat |
+
+All44 focused controls pass overall; deliberate86/87/failure statuses are asserted
+stops, not skipped cases. Native rename tests use synthetic JSON-as-YAML locks and
+the OS rename API matching the pinned writer's final operation. Full package-manager
+generation/frozen refresh and affected behavior/types/security remain unproved until
+Salar's actual run/review. This preparation has not inspected Web source/config or
+performed a dependency audit, frontend task, dependency install/modification or
+membership change. Required automatic installed metadata paths will be recorded
+by the next actual update, not inferred from synthetic results.
+
+```text
+Requirement/finding: Retain normal shared-lock resolution while bounding approved
+automatic metadata and preserving the complete locked Web graph before replacement.
+Impact: Disposable tracer/validator/runner/proof and status docs only.
+Cheap gates: four files syntax0/lint0/format0; git diff check0.
+Focused:14 graph +6 native rename +17 metadata +7 runner controls=44 pass overall.
+Native selection:0/exact3/0 Web. Opaque current baseline0;80 non-status hashes match.
+Actual update/candidate/frozen install/C1: PENDING, Salar-owned; no agent retry.
+Next command: shared-lock-preservation-q7dbtC/run-lock-only.mjs, once; offline
+lock-only generation, then stop for full candidate review before installation.
+Readiness: READY_FOR_NAMED_LOCK_ONLY_PROOF_WITH_WEB_GRAPH_PRESERVATION (runner
+receipt uses READY_FOR_NAMED_LOCK_ONLY_PROOF); no original four-command handoff.
+```
+
+## November 17 preserved candidate - peer annotations and authoring context
+
+Salar's q7dbtC run selects0, completes offline resolution to1858 packages with
+downloaded0/added0, and stops87 at the pre-replacement Web preservation check.
+The native resolver's candidate is preserved at q7dbtC/
+operator-33f146b6-8f32-4150-aa99-3d8646e80660/lock-candidate-1.yaml. Root lock bytes
+and all96 prepared input hashes match their before-state at assessment. The guard
+prevented replacement as intended. No installation, promotion, retry, baseline
+refresh or current service/image/security acceptance.
+
+Review evidence:
+`.ci-evidence/dependency-review/d5-command-discovery/2026-11-17/preserved-candidate-review-OtD2Sf/`.
+Only root lock/candidate metadata, the approved guard source, in-scope backend
+manifests and installed pnpm source were inspected. The temporary opaque probe
+adds record visibility internally without changing the actual preservation guard;
+no Web source/configuration/installed dependency files were manually inspected.
+No frontend dependency audit or version-remediation recommendation is performed.
+
+### Actual candidate differences
+
+The candidate changes exactly three importers, zero package records and30
+snapshots overall. The three direct ioredis resolutions become5.11.1 with their
+^5.9.2 specifiers retained. Realm stays5.9.2. Web's importer, package/integrity
+records, snapshot keys, policy and resolved dependency/optional/dev edges are
+unchanged. Its opaque closure still has2297 records; exactly27 snapshot bodies
+differ, solely in transitivePeerDependencies arrays. These are additions/removals
+of peer names, not array ordering or YAML formatting. No new/missing Web record
+or known shared-backend record is involved in those27 differences.
+
+Pinned pnpm builds those annotations from resolved/missing child peer names
+(bundle155098) and serializes sorted sets (155836). Consumers use them in later
+resolution/hoisting (152643/150131). Their modification must not be called harmless
+formatting or silently excluded from the approved full-record preservation check.
+Classification: confirmed candidate compatibility gap with that strict metadata
+freeze; no Web application defect or vulnerability is established. Current root
+data remains unchanged, and no extra per-path tracer exception is proposed.
+
+Backend matrix from the actual candidate:
+
+| Context | Before Redis peer | Candidate Redis peer | Meaning |
+| --- | --- | --- | --- |
+| Auth application microservices |5.9.2 |5.11.1 | Intended consuming-runtime alignment |
+| Gateway application microservices |5.9.2 |5.11.1 | Intended consuming-runtime alignment |
+| Injected grpc-auth microservices snapshot |5.9.2 |5.11.1 | Runtime snapshot aligns; actual installed constructor still unproved |
+| grpc-auth own authoring importer microservices |5.9.2 |5.9.2 | Remaining authoring/test policy gap; do not silently exempt it |
+
+The new direct Redis resolution alone therefore does not satisfy the entire
+backend authoring/runtime cohort. The permanent lock gate would still reject the
+grpc-auth authoring microservices peer entry. Its physical installed graph has
+not changed and retains the earlier eight constructor mismatches/User4-of6.
+
+### Smallest next candidate proposal - awaiting approval
+
+1. Add @nestjs/microservices11.2.5 only to grpc-auth devDependencies, keeping the
+   identical existing framework peer and every application manifest/range. This
+   makes the authoring/test dependency explicit; the injected runtime continues
+   to receive the consuming application's framework peer. No Nest/tool upgrade
+   or regular runtime dependency conversion. The unapplied one-line patch is
+   proposed-authoring-dependency.patch in the review evidence.
+2. Refresh that already selected framework version together with the approved
+   Redis resolution. Pinned update matching includes normal/dev/optional fields,
+   not peer-only declarations (93618/160266); this explains why an explicit
+   authoring declaration is a bounded way to make the peer refresh selectable.
+   Pinned add --no-save is rejected (160828), so no such command is proposed.
+   The new authoring context remains a native proof requirement, not assumed success.
+3. Recognize same-version peer+dev lock placement in the existing permanent gate
+   and add a focused regression. Pinned autoInstallPeers skips synthesizing a
+   runtime dependency when dev already declares the peer (156104); lock placement
+   may therefore be devDependencies. Preserve every version/ownership/runtime/
+   constructor assertion instead of dropping the peer check.
+4. If approved, allow only the27 observed annotation deltas through an immutable
+   one-run ledger of opaque record IDs and exact before/after record hashes.
+   proposed-peer-annotation-ledger.json is PROPOSED_NOT_APPROVED_NOT_USED. It is
+   provenance-bound to the saved candidate/baseline; no global field ignore or
+   blind baseline replacement. Every other Web record, reference, integrity,
+   policy and unreviewed annotation change remains rejected before root replacement.
+5. Before another operator handoff, require the corrected authoring peer in the
+   candidate and rerun focused ledger/peer+dev/preservation controls. No install
+   or promotion before full candidate review; all-ten-consumer actual constructor
+   identity, original User6/6 and affected behavior/types/audit remain mandatory.
+
+This is a proposed explicit authoring dependency and narrow metadata-policy
+exception, not an already authorized change. Cost: one shared manifest declaration,
+lock-slot handling/regression in existing tooling and a disposable exact-delta
+ledger. Current versions, application architecture, peer ownership and workspace
+membership remain. It avoids a catalog migration, blanket overrides, resolver
+toggles or further per-service logic patches. Compatibility must be proved.
+
+Alternative: retain the byte-for-byte annotation freeze. The candidate stays
+rejected; prepare a separate isolated backend proof plan for review, without
+claiming it can be copied into the root lock or introducing an isolation framework,
+workspace member removal, manual generated-lock merge or automatic installation.
+
+Consumer impact for proposed implementation, not yet edited:
+
+| Owner | Exact consumers | Proposed action/status |
+| --- | --- | --- |
+| packages/grpc-auth/package.json | Authoring compiler/Jest; injected apps/Auth/Gateway/User and other seven direct services | One dev declaration at existing11.2.5; peer/runtime behavior retained; approval pending |
+| scripts/check-backend-dependency-policy.mjs | scripts/backend.test.mjs fixture and actual gate; existing test:backend-tooling/CI | Handle peer+dev lock slot, preserve all assertions; approval pending |
+| pnpm-lock.yaml/importer and injected snapshots | Three target IO owners; ten runtime identities; original User strict unit | Operator-generated only; current candidate held; authoring context/native/frozen proof pending |
+| Disposable prewrite validator/ledger | q7dbtC provenance, strict Web graph comparator and all44 controls | Exact27 approved deltas only if user agrees; unapproved ledger not used; current guard unchanged |
+| Current documentation | current-focus, AI_CONTEXT, TODO and this report | Rejected candidate/actual findings/review gate recorded; earlier passes and all maintenance/B0 deferrals preserved |
+
+Readiness: BLOCKED_BY_PEER_ANNOTATION_REVIEW_AND_AUTHORING_CONTEXT. No new operator
+command or package install is issued. Only read-only analysis/status documentation
+changed; all earlier implementation/dependency evidence remains valid for its inputs.
+
+## November 17 backend-only continuation - Web gates retired
+
+Latest user direction: "skip everuthing regarding the web service"; existing Web
+is out of active work until the replacement admin panel, whose integration is now
+an urgent priority. Stop Web-specific analysis, preservation/annotation ledgers
+and further approval loops. This supersedes the prior temporary Web lock-freeze
+requirements. Preserve its files, prior modifications and workspace membership;
+no Web task, manual inspection, audit, installation, deletion or modernization.
+Normal pinned package-manager metadata resolution may happen incidentally while
+preparing the explicitly selected backend alignment; it is no longer a Web
+preservation gate. No new frontend architecture/reuse decision or implementation.
+
+Continue the already reviewed backend correction: grpc-auth retains its framework
+peer and adds the same existing Micro11.2.5 as an authoring dev dependency. No
+framework/tool upgrade, regular runtime ownership conversion or application
+manifest change. Explicitly refresh that version together with ioredis5.11.1 for
+the same grpc-auth/Auth/Gateway target set. The dev declaration makes this peer
+selectable by pinned update; native proof of the resulting context is still
+required. No installer, broad suite, build or runtime operation by the agent.
+
+Gate1 before implementation: same branch/HEAD and118 pre-existing modified/
+untracked paths. Existing root lock/candidate/old helpers/markers remain intact.
+The held candidate is not promoted because its authoring context is incomplete.
+
+| Changed owner/symbol | Exact consumer/evidence | Required action/reason | Check/result |
+| --- | --- | --- | --- |
+| packages/grpc-auth/package.json | Existing compiler/Jest scripts, peer-owned runtime, three alignment targets | Add only dev Micro11.2.5 identical to unchanged peer; normal targeted update can refresh authoring context | One declaration added; format0. Actual lock/install correction pending operator |
+| scripts/check-backend-dependency-policy.mjs | scripts/backend.test.mjs; existing test:backend-tooling/.github/workflows/ci.yml; new candidate prewrite caller | Reuse one lock-policy validator before replacement and in full installed gate. Peer+dev locks use dev slot; full runtime/constructor assertions remain unconditional | Syntax/lint/format0;10 focused cases0; actual baseline1 retained |
+| scripts/backend.test.mjs | Existing Node fixture helper, full actual graph assertion, excluded-directory regression | Add peer+dev and pre-install candidate controls; retain all graph/class/status assertions | Two new cases plus all eight prior policy cases pass0; original full installed assertion remains registered |
+| Disposable backend handoff | Same pinned pnpm10.17.1, original selected targets, source-policy module, before-lock backup | Remove Web-specific gates by explicit user direction; prewrite requires all in-scope backend lock policies. Keep input hashes, exact selection, offline/no-save/lock-only, single-use, direct logs and review stop |6 native prewrite/7 runner controls0; four helpers syntax/lint/format0; actual selection0/exact3 |
+| Current candidate/library consumers | Original User unit; all ten grpc-auth consumers; Auth/Gateway Redis and S2S replay owners | No auth/source/test semantics change; actual C1 constructor/User6/6 and affected behavior/types/audit pending after operator-owned refresh | Retain old passes and known failure |
+| Status documents | docs/current-focus.md, AI_CONTEXT.md, TODO-ALTERNATIVE.md, this report | Record latest scope and concrete next backend action; no Web preservation ledger or new Web investigation | Updated active checkpoint, D5 checklist and next action; historical evidence/other phase gates retained |
+| Preserved contracts/images/remaining phases | Existing graph/preflight/client/Prisma evidence; D1-D12/B0 checklist | No application/contract/image change. Reassess only affected dependency consumers after real install; remaining gates/deferrals stay visible | Unchanged/pending owners |
+
+**Gate2/consumer review after implementation.** grpc-auth's identical framework
+peer is retained; only its authoring dev declaration is new. The existing policy
+now separates metadata validation from installed validation without adding a CLI
+skip: inspectBackendLockPolicy is the disposable prewrite caller; the full
+inspectBackendDependencyPolicy/CLI and original installed tooling assertion still
+execute every declared/lock/Redis/framework/constructor check. Peer+dev declarations
+read the devDependencies importer slot, while both declared values must satisfy
+the reviewed cohort. All eight prior synthetic cases remain and two focused
+cases were added. Excluded-app graph/discovery assertions remain unchanged.
+No new workspace abstraction, catalog, override or permanent proof framework.
+
+Unchanged dependency-sensitive consumers, whose actual post-refresh acceptance
+remains pending: packages/grpc-auth/src/grpc-error.util.ts and its test;
+packages/grpc-auth/src/s2s-replay.store.ts and test/s2s-replay.store.spec.ts;
+apps/user-service/test/user-list.unit.spec.ts and jest.unit.config.ts;
+apps/auth-service/src/auth/redis/{redis.module,auth-redis.service}.ts and
+test/redis/{auth-redis.service,auth-redis.lifecycle}.spec.ts;
+apps/gateway/src/state/gateway-redis.service.ts. All ten inventory-derived direct
+grpc-auth consumers remain in the full guard. Their runtime sources, fixtures,
+error payloads, strict class/status/authorization assertions and app manifests are
+unchanged. CI/root command registration (.github/workflows/ci.yml and package.json)
+is unchanged because the full guard stays in scripts/backend.test.mjs. No Docker
+COPY/input, RPC/protobuf/OpenAPI/generated client/serializer or inventory count
+changed; no generator or contract preflight rerun is justified for this slice.
+Preserved graph/launcher/source/test/preflight/client/Prisma results retain their
+original scope. Installation invalidation is reassessed before further handoff.
+
+**Focused verification, locally observed:**
+
+- Node24.22.2: node --test --test-name-pattern="^backend dependency policy"
+  scripts/backend.test.mjs exits0:10/10 cases,0 skipped. The installed-cohort case
+  is separately assessed below, not represented as passing by this focused filter.
+- Native candidate rename controls (callback/promise/sync) exit0 on valid synthetic
+  backend metadata; old authoring peer, compiler drift and unexpected direct write
+  exit88 as expected, with the old fixture lock intact. Six controls, driver0.
+- Complete runner controls: success0; wrong target/offline failure/input drift/
+  selection timeout/used marker/old authoring peer stop1 as expected. Seven controls,
+  driver0. Failed old-peer stage is88 before fixture lock replacement. CI/GHA true,
+  exact selectors/flags, partial logs, one-use marker and no fallback retained.
+- Final source/helper syntax6 files0; scoped ESLint6 files0 errors/0 warnings;
+  Prettier API7 source/manifest/helper files0. Evidence fixture/proof formatting
+  changed whitespace only after behavior checks. No TypeScript source changed;
+  new declaration's actual types/behavior stay pending the operator-owned refresh.
+- Native pinned pnpm selection exits0; exactly packages/grpc-auth, apps/auth-service
+  and apps/gateway names/paths. It executes no application task. No Web-specific
+  trace, preservation baseline, annotation ledger or Web investigation is used.
+- Full actual installed policy exits1:18 projects,10 consumers,60 runtime rows.
+  Eight microservices module mismatches/eight constructor mismatches and three old
+  installed Redis resolutions remain. Metadata issues include the new dev slot
+  awaiting generation (lock-specifier2/lock-version5/microservices-Redis-peer4).
+  This is the authorized correction target, not broad readiness. The old saved
+  q7dbtC candidate also fails the backend authoring/dev-slot policy; not promoted.
+- Nonfatal MODULE_TYPELESS_PACKAGE_JSON warning remains from existing test-module
+  registration. No scanner/config/module-format operation follows. A receipt
+  drafting attempt used a nonexistent, unnecessary source-dist JS path; it stopped
+  before receipt creation. Corrected inputs use actual source/contract owners for
+  this metadata-only proof; no build, install or runtime evidence was invented.
+
+**Gate3-5 named handoff receipt.** Fresh evidence directory:
+.ci-evidence/dependency-review/d5-command-discovery/2026-11-17/backend-alignment-0uyPde/.
+approved-plan.json, final-code-checks.json, source-checks.json,
+backend-prewrite-proof.json, runner-proof.json, native-selection-receipt.json and
+baseline-assessment.json distinguish synthetic preparation from actual graph
+state. The operator receipt seals104 real backend/preparation/tooling inputs;
+there is no Web file hash or retired Web comparator input. Old receipts, partial
+labs/candidates and started markers remain unchanged. Final scoped diff check0.
+
+```text
+Requirement/finding: confirmed C1 peer-context split, plus stale grpc-auth authoring context.
+Changed owners: one grpc-auth dev declaration; existing policy/test modules; four status documents; disposable evidence helpers.
+Consumer review: all ten runtime consumers retained; exact unchanged/pending owners above and Gate1 table revisited.
+Format/syntax/lint/types: format7/syntax6/lint6 exit0; new installed types pending refresh; no TS implementation changed.
+Focused behavior: policy10/prewrite6/runner7 =23 controls, all expected outcomes; drivers exit0. Native exact-three selection0.
+Actual installed/runtime evidence: installed policy1; old original User4/6 failure retained. No install, broad suite or service operation by agent.
+Source/image drift: no image/build inputs changed; final image parity/current runtime unverified; no rebuild handoff.
+Known limits: candidate generation/frozen refresh/constructor identity/User6/6/affected behavior/types/audit pending; Web work/gates retired; D4/F4/Glob10/remaining maintenance/B0 dispositions retained.
+Next named operator proof: run fresh run-lock-only.mjs once. Pinned pnpm10.17.1 targets grpc-auth/Auth/Gateway and updates ioredis5.11.1 plus same Micro11.2.5, --no-save --lockfile-only --depth=0 --offline --ignore-scripts.
+Before replacement: shared backend lock policy must accept all18 project importers, including corrected authoring peer. No automatic download/retry/cleanup.
+After generation: return output/Evidence for backend candidate review. No installation or original four-command batch yet.
+Readiness: READY_FOR_NAMED_LOCK_ONLY_PROOF. Installation and original broad four-command batch remain BLOCKED.
+```
+
+The root lock SHA256 remains
+44052dff729c1888302d23197f667c658f4977ce8443eaf6b9e09526a349a690 before operator
+execution. This receipt does not certify dependency security, constructor equality,
+current service health, frozen reproducibility or image parity. D7 host/native
+acceptance remains scoped; final images pending. D4/ClamAV and F4/cross-tenant stay
+deferred; demo signatures28145, no scanner operation. Glob13's bounded proof stays
+accepted, Glob10 blocked/unintegrated, minimatch/deepmerge upstream work unresolved.
+D6/D8-D12 and B0 remain visible. Replacement admin is the next product priority;
+no architecture/reuse decision or frontend implementation is made by this slice.
+
+## November 17 end-of-day stop - pnpm worker failure after lock replacement
+
+Salar reported the named backend-alignment-0uyPde attempt and requested: "log it
+and wrap it. we're done for today". Work is stopped for today. This section
+supersedes the preceding prepared/READY next-action instructions; no new operator
+command, retry, install, cleanup, revert or further worker debugging is requested.
+
+Actual evidence, confirmed from stage receipts/logs and hashes:
+.ci-evidence/dependency-review/d5-command-discovery/2026-11-17/backend-alignment-0uyPde/
+operator-45213395-d0f6-4f19-8f64-0d17e51f451b/.
+
+- selection_exit_code=0; lock-generation_exit_code=1, no launch error/signal.
+- Candidate prewrite check: ok=true,18 backend/shared projects,0 issues. The
+  candidate passed and the root lockfile was replaced before the worker failed.
+- Resolution logged1858, downloaded0/added0, then a "+4" line and
+  "Worker pnpm#1 exited with code 1". The generic worker error is the observed
+  failure; its underlying cause and any installed/injected side effects remain
+  UNVERIFIED. No frozen installation, refresh or C1/runtime acceptance follows.
+- Current root lock equals saved backend-lock-candidate-1.yaml byte-for-byte:
+  SHA2561e0e263dffa2e58c70eabff8e5e4308d4637886cdb7525ccaa7e5ed6569a3f4d.
+  Pre-run pnpm-lock.before.yaml remains preserved:
+  SHA25644052dff729c1888302d23197f667c658f4977ce8443eaf6b9e09526a349a690.
+  Preserve both states; candidate remains UNACCEPTED despite metadata success.
+- Before closeout documentation edits,103 of104 protected inputs were unchanged;
+  only pnpm-lock.yaml differed. This does not prove node_modules/store/injected
+  contents unchanged. operator-failure-closeout.json records the assessment.
+- The one-use marker and original preparation receipt/logs/helpers remain intact.
+  The old READY receipt is consumed historical eligibility, not current readiness.
+- Raw logs preserve the deprecated dependency and excluded-Web peer warnings.
+  No Web investigation or causal conclusion is made; Web work/gates stay retired.
+
+Closeout changes only docs/current-focus.md, AI_CONTEXT.md, TODO-ALTERNATIVE.md
+and this report, plus ignored evidence documentation. Current-focus's D5 checklist
+records the actual attempt/partial lock state and end-of-day hold. All D1-D12/B0
+and existing D4/F4/Glob10/image/security deferrals remain visible. Earlier23 focused
+preparation controls/source checks retain their original scope; no tests or native
+runtime proofs were repeated for this documentation-only closeout. Scoped document
+diff check exits0. Branch/HEAD remain agent/f2-quality-reproducibility /
+e68ea24a529dad9a99104be9a75e038475786345; existing modifications preserved.
+
+On resume: read-only review of the saved backend candidate and worker failure
+stage, then establish actual partial installed/injected state before preparing a
+fresh bounded correction/handoff. No reuse of the consumed runner or silent lock
+rollback. C1 still requires all-ten-consumer constructor identity, original strict
+User6/6 and affected replay/Auth Redis/Gateway behavior/types/lint/audit. Last
+installed guard1/eight constructor mismatches and User4/6 are pre-attempt results;
+they were not rerun after the partial operation. The original four-command batch
+remains BLOCKED; the later three suites have not run. Admin replacement remains
+the next product priority; no frontend implementation/architecture decision today.
+
+Readiness: STOPPED_FOR_TODAY_BY_USER; BLOCKED_BY_PNPM_WORKER_FAILURE_AFTER_LOCK_REPLACEMENT.
+
+## November 18 resume - container status and partial host dependency review
+
+Salar resumed: "check the containers and continue". This ends the November17
+end-of-day hold; it does not authorize a retry of the consumed runner. Initial
+Git branch/HEAD remain agent/f2-quality-reproducibility /
+e68ea24a529dad9a99104be9a75e038475786345,118 existing modified/untracked paths.
+No commit/push/reset/clean. Evidence:
+.ci-evidence/dependency-review/d5-command-discovery/2026-11-18/resume-review-eaagXJ/.
+
+Docker status exits0:16 running containers all report healthy, including11 backend
+apps. Three older exited containers: completed Seaweed initializer0, legacy MinIO0,
+separate Seaweed proof255. No restart/exec/build/scanner operation. These are
+current Docker health reports, not source/lock/image parity or live workflow proof.
+
+The current root lock still matches yesterday's saved candidate SHA256
+1e0e263dffa2e58c70eabff8e5e4308d4637886cdb7525ccaa7e5ed6569a3f4d. All99 other
+protected non-status inputs remain unchanged relative to the old104-input receipt.
+Read-only backend metadata policy passes18 projects/0 issues. Actual installed
+guard exits1:48 of60 runtime rows; eight constructor/module mismatches persist,
+plus five resolution failures: Redis unavailable for grpc-auth/Auth/Gateway and
+grpc-auth package metadata unavailable to Auth/Gateway. Thus host links are partial;
+no successful install or current runtime acceptance is inferred from containers.
+
+Pinned-source finding: pnpm10.17.1 installInContext159570-159624 first resolves
+unselected shared-lock projects with lockfileOnly:true, then unconditionally calls
+headlessInstall for selected projects. This explains why the filtered lock-only
+command could proceed to package linking after root lock replacement. The worker
+pool98965-98968 supplies no execArgv override. The old preload unconditionally
+compares the current lock with its before-lock at module load; an inherited worker
+preload may therefore reject its own parent's accepted replacement. A disposable
+native worker control is required before classifying that cause as reproduced.
+
+Gate1 before any correction/proof-input preparation:
+
+| Owner/symbol | Exact consumers | Action or unchanged reason | Status |
+| --- | --- | --- | --- |
+| Preserved backend-lock-preflight.mjs baseline check | Consumed backend-alignment-0uyPde/run-lock-only.mjs; pinned pnpm worker pool/worker.js | Do not edit/reuse old evidence; reproduce inherited preload before/after atomic replacement on owned synthetic backend metadata only | Native proof pending |
+| pnpm-lock.yaml/current backend candidate | Existing policy,18 backend/shared importers, injected grpc-auth snapshots and ten app consumers | Review exact backend changes; no generated-lock edit, new resolution/install or Web comparison | Cohort metadata0; closure review pending |
+| Host partial links | packages/grpc-auth/package.json; apps/auth-service/package.json; apps/gateway/package.json; original User test and full installed guard | Read-only state observed; correction/install remains operator-owned and separately prepared | Guard1; C1 acceptance blocked |
+| Proposed later frozen refresh | Existing pinned pnpm install/frozen code, backend inventory and same18 project targets | Prefer already generated candidate and genuine frozen install after review; avoid another filtered lock-generation operation or permanent isolation framework | Preparation/review pending; no command yet |
+| Current documentation and retained consumers | docs/current-focus.md, AI_CONTEXT.md, TODO-ALTERNATIVE.md; unchanged RPC/client/Docker/Prisma/graph inputs | Update at meaningful checkpoint; earlier proofs retain recorded scope; no contract-source or runtime implementation change | Status update pending |
+
+A quoted tooling-source rg query unexpectedly expanded beyond its intended file.
+Its output is discarded; no finding uses it and no follow-up frontend inspection
+or mutation is performed. Exact file reads/argument arrays replace that search.
+The retired Web gates and all other exclusions/deferrals remain unchanged.
+
+### Reproduced worker defect and backend candidate review
+
+Native Node24 worker controls reproduce the old preload defect on owned temporary
+backend metadata: worker before replacement0; inherited preload after an accepted
+atomic replacement1 with exact error "STOP: current lock changed before resolution";
+same worker without inherited preload0. Three controls, driver0. The real run did
+not retain the worker's internal exception, so the exact historical exception is
+inferred from this reproduction and pinned startup/code ordering. The wrapper
+defect itself is reproduced. No actual pnpm update/install was rerun.
+
+The earlier assumption that this filtered command was a pure lock-only operation
+was incorrect: pnpm's shared-lock branch performs a selected headless linking pass
+after resolution. Together with inherited --import, this explains the late worker
+failure and partial links. Keep old runner/helpers/markers immutable and consumed.
+There is no reason to generate the existing lock again or add another preload.
+
+Backend review of current candidate (backend-candidate-review.json and delta/closure
+artifacts): Redis5.11.1 for grpc-auth/Auth/Gateway, original ^5.9.2 ranges retained;
+Nest11.2.5 retained, grpc-auth authoring Micro now in the intended dev slot with
+Redis5.11.1 peer. Core/tool cohort passes18-project metadata policy. Realm remains
+the reviewed independent Redis5.9.2 exception. No other application manifest edit.
+
+Thirteen backend importers differ. Twelve root/app/shared grpc-auth edges become
+source links rather than separate injected snapshots. The initial packaging concern
+was premature and is withdrawn: pinned pnpm dedupeInjectedDeps defaults true157695;
+its subset comparison154637 and link conversion154655 intentionally deduplicate
+an injected dependency once its authoring/runtime dependency contexts agree.
+Existing docker/backend.Dockerfile copies the shared runtime package tree284 and
+explicitly handles absent injected slots286 onward. Graph pruning preserves
+selected workspace sources and policy. No config/architecture change or forced
+dedupe override is justified. Native image/build parity still requires D8 proofs;
+static inspection is not a fresh image acceptance claim.
+
+Complete backend-reachable before/after closure:18 importers each, unknown refs0;
+1202/1201 dependency snapshots;1190 registry package records each, with0 new
+registry records and0 changed records/integrity. Workspace deduplication and
+reviewed peer-context changes account for the backend delta. No Web importer or
+Web dependency-graph comparison/audit is performed. This is compatibility/provenance
+review, not current security clearance or runtime certification.
+
+### Prepared frozen repair - approval pending
+
+Use the current generated candidate, not another update. One operator-owned
+install selects exactly the existing18 backend/root/shared projects, with
+--frozen-lockfile --offline --ignore-scripts --child-concurrency=1. Restore the
+whole backend cohort because all ten grpc-auth consumers must adopt the aligned
+context and currently selected links are partial. No version/range/workspace
+configuration change, lifecycle script, Web task/install, build, scanner operation
+or network fallback. Direct pinned pnpm invocation carries no --import preload.
+
+Disposable run-frozen-repair.mjs checks approval readiness, input hashes and a
+single-use marker; revalidates exact project names/paths before install; saves
+direct stage logs/results and checks every protected input after each stage,
+including failure. The wanted lock and manifests must remain unchanged; unexpected
+write/nonzero stops and preserves state without retry/revert. Success means only
+FROZEN_INSTALL_COMPLETED_ACCEPTANCE_PENDING, not C1 completion. Agent then runs
+the full installed identity guard and original User unit before affected
+behavior/types/lint/audit or a new broad four-command receipt.
+
+Cheap preparation: actual pinned selection exits0 with exact18 names/paths;
+new helper syntax/lint/Prettier exits0,0 errors/warnings. Eight synthetic runner
+controls pass0 as a group: success0; wrong target/path, stale input/used marker,
+install failure and unexpected lock/manifest writes stop1. Fake children assert
+the exact frozen/offline/ignore-scripts arguments, CI/GHA true and no inherited
+execArgv. These are orchestration controls, not an actual frozen install. First
+proof-driver attempt failed while splitting fake JSONL records; corrected before
+the full pass, with old evidence retained. No actual install by the agent.
+
+Impact review: packages/grpc-auth/package.json, all app/shared manifests, existing
+policy/tests/graph/Docker/configuration, RPC/protobuf/OpenAPI/client/generated
+artifacts, class/status/authorization assertions and dependency versions are
+unchanged by this resume. Only disposable proof inputs and the four status owners
+change. No TypeScript source change or new type/build result; known host resolution
+failure is explicitly the named correction target allowed by preparation Gate3.
+Earlier passing proofs retain their recorded input scope; reassess affected
+dependency consumers after install. D4/F4/Glob10/remaining maintenance/B0 unchanged.
+
+```text
+Requirement: finish approved backend alignment and repair partial host dependency links.
+Confirmed defects: filtered lock-only path links packages; inherited baseline preload breaks workers; host guard1 with five unresolved boundaries/eight constructor mismatches.
+Candidate review:18-project metadata policy0;1190 registry records unchanged, no unknown backend refs; compatible default deduplication preserved.
+Cheap checks: native worker3 and fake frozen-runner8 controls pass; helper syntax/lint/format0; native exact18 selection0. Scoped documentation diff check0, checkpoint validation retained.
+Actual install/runtime: PENDING operator. No current C1/source-image/security parity claim.
+Next action: interactive review/approval of this candidate and one backend-only frozen offline repair. User's existing instruction forbids install/promotion until reviewed and approved.
+After approval: seal fresh receipt, hand over one-use frozen repair; stop for installed-policy/User6/6 review. Original four-command batch stays BLOCKED.
+Readiness: PREPARED_AWAITING_CANDIDATE_AND_FROZEN_REPAIR_REVIEW; no install authorization inferred from synthetic passes.
+```
+
+### November 18 conditional approval - one total repair attempt
+
+Salar replied to the candidate/frozen-repair approval request: "if the retries
+will provoke a timeout then no. make the retries cap at 1 so we can check the logs
+and prevent further fails". Proceed under the stricter cap of one total install
+invocation, zero automatic reruns. Explicit --fetch-retries=0 supplements --offline
+to prevent pnpm network retry delays. Any failure or timeout preserves logs/state
+and stops for review; no automatic download, cleanup, rollback or second attempt.
+The existing60s read-only selection bound remains; no new install deadline is added.
+
+Gate1 before preparation edits: all81 proposal input hashes still match, current
+lock unchanged and frozen marker absent. Save the old proposed receipt/plan/helper
+as before-retry-cap artifacts. Consumers: disposable run-frozen-repair.mjs,
+frozen-repair-plan/receipt installArguments, its fake-runner argument assertions,
+and docs/current-focus.md/AI_CONTEXT.md/TODO-ALTERNATIVE.md/this report. Update only
+these owners; all18 project targets, source/dependency/configuration/architecture,
+existing assertions and acceptance conditions remain unchanged. Retain previous
+native exact18 selection/worker controls because their inputs do not change.
+
+Pinned pnpm install option accepts fetch-retries as Number and passes fetchRetries
+directly into retry.retries (bundle161062/109843). The first read-only config-get
+probe rejected offline/fetch-retries as unsupported options for the config command;
+logs retained, no install invoked. Verify the installation option/config override
+through supported read-only syntax before final handoff; focused updated-runner
+controls and final syntax/lint/format/diff checks pending.
+
+Preparation result: supported --config.fetch-retries=0 config get fetch-retries
+exits0/value0; --config.offline=true config get offline exits0/true. Native install
+--help accepts the exact --offline --fetch-retries=0 options, exit0; it performs
+no installation. No persistent pnpm setting or workspace configuration is changed.
+Updated helper requires the offline/zero-fetch-retry flags and records attempt1,
+automaticReruns0 in each stage receipt; existing one-use marker controls remain.
+
+Nine updated synthetic controls pass, driver0: previous eight cases plus rejecting
+--fetch-retries=1 before any launch. The failure case additionally invokes the
+runner again and proves zero new install launches (exactly one install in total),
+with failure/used-marker logs preserved. This is an owned fake-pnpm proof, not an
+actual installation. Helper final syntax/scoped lint/Prettier0,0 errors/warnings;
+document diff0. Prior exact18 native selection/three worker controls retained;
+their relevant inputs are unchanged. All previous evidence/backups are preserved.
+
+Gate1 table revisited: only the unused disposable helper/plan/receipt, its focused
+controls and four status owners change for this cap. No application/manifest/lock/
+dependency version, class/status/graph assertion, Docker, contract or generated
+artifact changed. The host installed guard1 is still the named correction target;
+full installed/User6/6/affected consumer proofs remain pending after Salar's install.
+
+```text
+Authorization: reviewed current candidate and one Salar-run frozen backend repair, subject to cap1; implemented as one total install attempt, no automatic rerun and fetch-retries0/offline.
+Targets: same exact18 root/backend/shared projects; scripts disabled, no preload, Web task/install, lock generation, versions/config changes, build or fallback.
+Changed preparation consumers: run-frozen-repair.mjs/plan/receipt, updated fake controls, four status documents; old proposal snapshots retained.
+Cheap results: updated runner9 controls0, supported native retry/offline config and install-option help0, syntax/lint/format/diff0; native exact18 selection retained.
+Actual frozen install: PENDING Salar; no install by agent. Current candidate hash remains1e0e263dffa2e58c70eabff8e5e4308d4637886cdb7525ccaa7e5ed6569a3f4d.
+Stop: any failure/timeout/protected write; preserve current state and logs for review. Do not rerun, download, clean or revert automatically.
+Next: run one-use run-frozen-repair.mjs once; return output/Evidence. Then full installed identity/original strict User6/6 and affected proofs; broad four commands remain BLOCKED.
+Readiness: READY_FOR_BACKEND_FROZEN_REPAIR; one total install attempt only.
+```
+
+## November 18 frozen repair result - installed identity and User regression
+
+Salar's one approved frozen repair completed: frozen-operator-58935a71-8108-4e2b-
+bb2e-426e0d8470ee, selection0/frozen-install0. Actual logs: Scope18 of19 workspace
+projects, resolution skipped, downloaded0, reused4/added3, done18.7s. All85 prepared
+input hashes and root lock remain unchanged at assessment; install stderr empty.
+The preceding pasted November17 operator-45213395 history is the already recorded
+attempt, not a new retry. Preserve both consumed markers/receipts and all logs.
+
+Agent post-repair evidence:
+.ci-evidence/dependency-review/d5-command-discovery/2026-11-18/resume-review-eaagXJ/
+post-repair-LQ15o0/.
+
+- Full actual installed policy exits0:18 projects,10 direct grpc-auth consumers,
+  all60 framework module identities match, all10 RpcException constructors match,
+  issues0. Earlier five missing resolutions/eight mismatches are cleared.
+- Original apps/user-service/test/user-list.unit.spec.ts passes6/6,0 skipped,
+  exit0 using existing jest.unit.config.ts. Its strict instanceof, exact status/
+  message, private-role metadata, projection and service-enforcement assertions
+  remain unchanged. Unit config has no globalSetup; source imports/tests are
+  original, no mapper/duck typing/replacement assertion. No live service ran.
+
+The named host C1 identity/User failure is VERIFIED FIXED. This is not complete
+D5 toolchain/broad lint, security, live Redis, image or release acceptance.
+
+Affected-consumer preparation map before further handoff (no implementation edit):
+
+| Owner | Exact paths | Action/reason | Status |
+| --- | --- | --- | --- |
+| Shared producer/Redis peer | packages/grpc-auth/{tsconfig.json,tsconfig.spec.json}; src/{grpc-error.util,s2s-replay.store}.ts; test/{grpc-error.util,s2s-replay.store}.spec.ts | Source/test types, scoped lint and existing pure/memory unit cases under new peer graph | Two type projects0; scoped lint2 files0;2 suites23 tests0 |
+| Auth Redis consumer | apps/auth-service/{tsconfig.build.json,tsconfig.spec.json,jest.config.ts}; src/auth/redis/{auth-redis.service,redis.module}.ts; test/redis/auth-redis.lifecycle.spec.ts | Types/lint and three existing mocked lifecycle cases; no global startup hook | Two type projects0; scoped lint2 files0;3 mocked lifecycle tests0 |
+| Gateway Redis consumer | apps/gateway/{tsconfig.build.json,tsconfig.spec.json,jest.config.ts}; src/state/gateway-redis.service.ts; test/gateway-readiness.spec.ts | Types/scoped lint and existing mocked readiness consumer; preserve lazy connection/timeouts | Two type projects0; scoped lint1 file0;2 mocked readiness tests0 |
+| User consumer | apps/user-service/{tsconfig.build.json,tsconfig.test.json,jest.unit.config.ts}; test/user-list.unit.spec.ts | Actual original6/6 passed; revisit source/test types after dependency refresh | Two type projects0; scoped lint1 file0; original6/6 tests0 |
+| Native Redis coverage | apps/auth-service/test/redis/auth-redis.service.spec.ts | Native suite calls flushdb on default DB15; do not execute against unowned live data. Separate D6/native compatibility proof needs reviewed disposable target, remains pending | Not run; explicit native deferral |
+| Audit/remaining gates | Existing1190 backend registry records; D2/D6/D8-D12/B0 | Candidate introduces/changes no registry records; no current security clearance inferred. Existing scoped advisories/normal upstream ownership and final images remain open | Retain prior evidence; no Web audit |
+| Commands/contracts/deployment | Four root scripts, backend inventory, selectedGraph assertions, Docker/Prisma/RPC/protobuf/OpenAPI/client sources | No source/config/contract change or new target/member. Reuse recorded launcher/contract/client/Prisma evidence for unchanged inputs; all broad commands stay operator-owned | Current actual lint graph0/exact21/0 Web; fnm pnpm version0/10.17.1; fresh named broad handoff prepared |
+
+No install/retry/Docker/scanner/runtime operation by the agent. The broader cohort
+acceptance requires actual four-command exits; no earlier READY receipt is reused.
+
+### Focused completion and fresh four-command handoff
+
+Affected no-emit types: eight actual configured invocations across grpc-auth/Auth/
+Gateway/User, all exit0. Scoped native owner ESLint: six affected files,0 errors/
+warnings, all four invocations exit0. The initial combined ESLint API driver
+reported a fatal mixed-project tsconfigRootDir ambiguity for Gateway; separate
+owner CLI contexts (matching Turbo's commands) pass without any source/config
+change. Keep the failed driver output; it is not a repository lint pass or a
+reason to modify configuration. No implementation correction was needed.
+
+Existing behavior results: shared error/replay2 suites23 tests0, Auth mocked
+lifecycle3 tests0, Gateway mocked readiness2 tests0, original User6/6 tests0:
+five suites34 tests,0 skipped. Full actual installed policy0/18 projects/60 matching
+modules/10 matching constructors. Canonical post-repair-receipt.json aggregates
+these results and the real owner lint, retaining the earlier driver failure.
+
+Current pinned Turbo graph uses actual buildBackendQualityArgs("lint") plus
+--graph. Exit0, exact21 tasks:11 backend app lints and build/lint for5 shared
+packages;0 Web tasks. Graph-only mode executes no task/source hashing. Existing
+fnm/pnpm shim version probe0/10.17.1; root script/launcher sources remain unchanged.
+Root contract/protobuf/OpenAPI/client/Prisma inputs were not edited or regenerated;
+reuse their recorded preflight/client/native evidence, not a fresh acceptance claim.
+Native Auth Redis data tests remain explicitly pending D6 with a reviewed owned
+target (their current default suite flushes DB15); no live Redis/Docker operation
+by the agent. Current advisory clearance remains D2/D6 work, not inferred from
+unchanged registry records. These are not prerequisites for the four functional
+tooling commands and do not close D6/D8-D12/B0, image parity or runtime acceptance.
+
+Fresh evidence/receipt:
+.ci-evidence/dependency-review/d5-command-discovery/2026-11-18/operator-ready-AgZ0tX/.
+Reuse the original guarded four-command PowerShell loop, with fresh hashes and a
+single-use marker. Each distinct command is called once, serially; first nonzero
+preserves its log and stops. No automatic retries or second batch invocation.
+Operator snippet parse/marker controls0; duplicate marker creation is rejected
+without changing the first marker. A draft builder initially interpolated a
+PowerShell task variable as JavaScript and stopped before writing/running the
+snippet; fixed with literal PowerShell concatenation, old empty draft preserved.
+
+Only status documents and ignored evidence changed in this turn. All source/
+manifest/dependency/configuration, original class/status/authorization/graph
+assertions and existing workspace membership remain. Root lock remains
+1e0e263dffa2e58c70eabff8e5e4308d4637886cdb7525ccaa7e5ed6569a3f4d. Current-focus
+D5 checklist/AI_CONTEXT/TODO/report are reconciled; final scoped document diff0.
+
+```text
+Requirement: clear D5/C1 command-discovery/installed-class preparation boundary and resume the original operator checks.
+Actual repair: Salar selection0/frozen install0,18 projects, one install invocation; all85 protected inputs unchanged at assessment, resolution skipped/downloaded0.
+Host acceptance: full installed policy0,60/60 modules and10/10 RpcException constructors; original strict User6/6 exit0. No assertions changed.
+Affected preparation:8 source/test type projects0;6-file native owner lint0 errors/warnings;5 suites34 tests0/0 skipped. Combined lint-driver error corrected through real owner contexts, no source/config edit.
+Command eligibility: real current Turbo metadata graph0/exact21/0 Web; fnm/pnpm shim version0/10.17.1. Existing four registrations/launcher/contract consumers retained.
+Preserved/deferred: source/test/preflight/client/Prisma history stays scoped; native Redis data proof D6 and current scoped security D2/D6 pending; D4/F4/Glob10/remaining maintenance/B0/image parity unchanged.
+Next operator commands: lint:backend, test:backend-tooling, test:backend-dev, test:build-graph. One guarded serial pass; stop/log first nonzero; no rerun.
+Expected result: all four exit0 with full logs; complete backend lint and three tooling outcomes remain unaccepted until actual results reviewed.
+Readiness: READY_FOR_NAMED_PROOF for these four functional commands only. No release/security/image/runtime acceptance.
+```
+
+## November 18 operator lint stop - Auth typed-test project alignment
+
+Operator c2198f2e88ee4228a9192a1a53856775 stopped correctly at lint:backend1:
+14/21 tasks successful,0 cached,62.862s, Auth failing. Only lint-backend.log and
+operator-exits.txt exist; the subsequent three tooling commands did not run.
+All99 prepared input hashes/root lock match at assessment. This is the fifth
+distinct full backend lint stop; the prior frozen install/core C1 passes remain
+evidence, not another install or a reason to undo the aligned dependency graph.
+
+Exact Auth findings: prettier union formatting in src/auth/migration/
+legacy-family-evidence.ts285; redundant as-any fallback at test/e2e/
+auth.http-grpc.flow.e2e.spec.ts119; a reported unnecessary fixture type assertion
+at test/redis/auth.service.security.spec.ts165. Auth also reports991 warnings,
+many from unresolved Jest types; User49/Settings23 warnings remain visible.
+
+Read-only tracing confirms Auth's existing eslint.config.mjs alone still uses
+allowDefaultProject for typed backend tests, with a20-file cap and source-only
+default types. Nine other local typed backend owners already have explicit test
+projects; Gateway uses the separate root syntax config and its existing type gate.
+No sibling config edits are required. Auth already has tsconfig.spec.json with
+Node/Jest types and all source/test files. In-memory full-owner preview using
+that project:41 files,2 errors/85 warnings,0 unresolved-type warnings. The security
+fixture assertion is necessary under correct types and its false error disappears;
+retain it byte-for-byte. This is confirmed lint-project misalignment, not a new
+Auth runtime or dependency-resolution defect. No rule severity change is proposed.
+
+Gate1 before implementation, evidence auth-lint-review-NqAfKb:
+
+| Owner/symbol | Exact consumers | Narrow action/unchanged reason | Check/status |
+| --- | --- | --- | --- |
+| apps/auth-service/eslint.config.mjs | Existing Auth package lint command,41 source/test files, tsconfig.spec.json; sibling inventory | Source projectService:true; existing test block selects existing tsconfig.spec.json with projectService:false. Remove unused default fallback/cap, raise no limit and keep all rules/severities | Final owner41 files0 errors/84 warnings; unresolved-type warnings0 |
+| src/auth/migration/legacy-family-evidence.ts generationSource type | test/redis/legacy-family-evidence.spec.ts and existing Auth source/type consumers | Prettier-only union layout; preserve returned fields/values/validation and F4 deferral | Configured JS byte-identical/types0; existing isolated Redis native suite not run; no F4 operation |
+| test/e2e/auth.http-grpc.flow.e2e.spec.ts adminTokens fallback | test/utils/http.ts LoginResp; existing HTTP/gRPC integration suite | Remove only erased as-any cast; keep identical empty-token values, tests, conditional behavior and assertions | Test types0/JS byte-identical; live account-mutating suite not run |
+| test/redis/auth.service.security.spec.ts getUserWithHash fixture | Real GrpcAuthService return type; mocked Auth security suite | Preserve existing necessary cast and all security/status/session assertions; correct lint context instead | Hash unchanged;15 mocked tests0/0 skipped |
+| Existing host proof and command scope | Installed policy, original User unit, root/inventory/graph/launcher; previous post-repair evidence | Dependencies/membership/contracts unchanged. Recheck core after operator shared builds; no new install or batch retry | Actual guard0/60 modules/10 constructors, User6/6 exit0; full lint unaccepted/three suites unrun |
+| Status/evidence owners | current-focus, AI_CONTEXT, TODO, this report; new handoff receipt | Record consumed batch and correction; replace handoff after applicable cheap gates pass | Reconciled; final syntax/diff/hash seal retained in replacement evidence |
+
+No Web investigation, dependency/configuration-framework redesign, Docker/Compose,
+scanner, native Redis/data or F4 feature work. Scope is the existing Auth lint/test
+cohort and two erased TypeScript/style corrections. No behavioral assertion removed.
+
+### Auth correction result and replacement handoff
+
+Three files changed, no dependency/manifest/lock edit:
+
+- apps/auth-service/eslint.config.mjs: replace the unused test fallback/20-file cap
+  with source projectService:true and the existing test block's explicit
+  projectService:false/project:tsconfig.spec.json. All files stay covered; every
+  rule/severity remains unchanged. Auth now follows the nine other local typed
+  backend owner mappings; Gateway's unmodified root lint/type checks remain separate.
+- src/auth/migration/legacy-family-evidence.ts: only union type formatting.
+- test/e2e/auth.http-grpc.flow.e2e.spec.ts: only erase redundant as-any from the
+  existing empty-token fallback. Its values, conditional flow and assertions stay.
+
+The necessary getUserWithHash fixture cast/security test remains byte-identical.
+The false lint finding disappears with correct Jest types instead of removing
+that cast. Full actual Auth owner lint41 files exits0:0 errors/84 warnings,
+0 unresolved-type warnings (operator before:3 errors/991 warnings; preview:2/85).
+Warnings are resolved through proper type context and one erased cast, not by
+disabling checks. Native source/test compiler invocations both exit0. Configured
+test-project semantic diagnostics0 and actual emitted JavaScript for both modified
+TS files matches before bytes exactly. Source/test format and config syntax pass0.
+
+Existing mocked Auth security suite passes15/15,0 skipped, exit0. After operator
+shared-package builds, actual installed policy is rechecked0:60 matching modules/
+10 matching constructors/0 issues; original strict User6/6 passes0 again. No test
+mapper or weakened status/authorization/session/assertion. No live Auth E2E or
+isolated-Redis legacy suite was run: the former mutates accounts/passwords and the
+latter requires AUTH_MIGRATION_TEST_REDIS_PORT. JS parity/type checks cover the
+two erased edits; native F4/Redis work remains deferred/owned by its existing phase.
+
+Gate1 impact table revisited: owner lint/types/mocked fixture proof and JS parity
+are complete; security fixture unchanged; siblings/inventory/command registrations/
+contracts/serializers/generated client/workspace/dependencies remain unchanged.
+Earlier graph21/0-Web, launcher, preflight/client/Prisma and unaffected type/mock
+passes retain their scope; no gratuitous repeat. No install, broad suite, Docker,
+scanner or native data operation by the agent. D2/D6 native/security and all other
+maintenance/B0/image deferrals remain visible, not accepted by these results.
+
+Fresh original four-command receipt/snippet:
+.ci-evidence/dependency-review/d5-command-discovery/2026-11-18/operator-ready-21sd4p/.
+The previous AgZ0tX batch marker is consumed. Replacement uses fresh hashes and
+the same checked one-use/serial/first-error-stop protocol. Include the new Auth
+config/source/test and all backend lint-config owners in protected inputs. No
+automatic retry; no new source assertion or command omission. All three tooling
+commands still await their first actual run after a successful full backend lint.
+
+```text
+Confirmed finding: Auth typed-test fallback lacked Jest context, producing a false cast error and unresolved-type warnings; two genuine formatting/type-erasure findings remained.
+Correction:3 Auth files, existing test tsconfig mapping, one union format, one redundant as-any removal. Needed fixture cast and all behavioral assertions preserved.
+Preparation: full owner lint0/41 files/84 warnings/0 errors; source+test types0; config syntax/3-file format0;2 configured JS outputs byte-identical; source/spec diagnostics0.
+Behavior/core: mocked Auth security15/15 exit0; original User6/6 exit0; full installed identity0/60 modules/10 constructors after shared builds. Native data/E2E/F4 operations not run.
+Scope/retained evidence: root task graph21/0 Web and registration/launcher inputs unchanged; contracts/client/Prisma/other unaffected evidence retained. No dependency or workspace change.
+Known pending: complete backend lint plus3 tooling suites, native Redis/D6, current scoped advisory work/D2-D6, remaining maintenance/B0 and final image parity.
+Next: fresh guarded serial lint:backend, test:backend-tooling, test:backend-dev, test:build-graph. One batch attempt/one call each, stop first nonzero and preserve logs.
+Readiness: READY_FOR_NAMED_PROOF after final hash/syntax/diff seal. No install/runtime/security/image acceptance added.
+```
+
+## November 18 operator lint stop - Blog and Taxonomy compatibility
+
+Operator-ready-21sd4p/operator-039f55cb528a47e7b231bab02b16c746 stopped at
+lint:backend1:16/21 tasks successful,14 cached,41.041s. Full log inspection finds
+Blog2 errors and Taxonomy4 errors. Auth now reports0 errors/84 warnings. All120
+prepared input hashes still match; only lint-backend.log/operator-exits.txt exist.
+The three later tooling commands did not run. This sixth distinct lint stop
+consumes that marker; do not rerun it or any earlier install/generation script.
+
+Confirmed findings: one unnecessary Blog status assertion; duplicate initial null
+assignments in the two HTTP helpers; Taxonomy's type-union formatting and initial
+depth/path values overwritten by both branches before use. No new dependency or
+framework identity defect is demonstrated. Evidence owner:
+.ci-evidence/dependency-review/d5-command-discovery/2026-11-18/blog-taxonomy-lint-uLU16V/.
+Git remains agent/f2-quality-reproducibility/e68ea24a529dad9a99104be9a75e038475786345;
+121 modified/untracked paths existed before this correction. Preserve all work.
+
+Gate1 map before implementation:
+
+| Changed owner/symbol | Exact consumer paths inspected | Narrow action or unchanged/deferred reason | Check/status |
+| --- | --- | --- | --- |
+| apps/blog-service/src/blog/blog.types.ts toPrismaBlogPostStatus | src/blog/{blog.service.ts,blog.mapper.ts,dto/post.dto.ts}; test/{blog.http-validation.unit.spec.ts,blog.grpc-validation.unit.spec.ts} | Remove only erased assertion; retain allowed-status set, fallback and Prisma/DTO values; create/update callers and mapping unchanged | Configured types0, emitted JS byte-identical; existing Blog5 suites28 tests0 |
+| apps/taxonomy-service/src/taxonomy/taxonomy.service.ts update/TaxonomyMetaInput | src/taxonomy/{taxonomy.controller.ts,grpc/taxonomy-grpc.controller.ts,dto/update-taxonomy.dto.ts}; test/{taxonomy.ensure-system.unit.spec.ts,taxonomy.http-validation.unit.spec.ts,http/taxonomy.http.e2e.spec.ts,grpc/taxonomy.e2e.spec.ts} | Format type; declare depth:number/path:string without dead initial values. Retain both branch assignments, cycle/parent checks, patch omission/null/false/zero, DTO and proto mapping | Source/test types0, existing3 suites19 tests0;10 actual compiled before/after mocked update scenarios0; live DB/E2E not run |
+| apps/{blog-service,taxonomy-service}/test/utils/http.ts httpJson | Blog test/http/{blog.http.e2e.spec.ts,taxonomy.http.e2e.spec.ts},test/grpc/{blog.e2e.spec.ts,taxonomy.e2e.spec.ts}; Taxonomy test/{http/taxonomy.http.e2e.spec.ts,grpc/taxonomy.e2e.spec.ts} | Remove initial null only; preserve catch assignment/null return, message/error/status fallback and fetch arguments |8 mock-fetch scenarios per owner before/after0; configured types0; no live accounts/data touched |
+| Backend sibling HTTP helpers | apps/{auth-service,user-service,settings-service,product-service,order-service}/test/utils/http.ts; media-service helper inventory | Siblings' catch blocks retain/use initial null, unlike these two helpers; unchanged. No shared-helper redesign or copied correction required | Exact backend-inventory-only comparison recorded in baseline.json |
+| Owner lint/type/test selection | apps/{blog-service,taxonomy-service}/{eslint.config.mjs,tsconfig.build.json,tsconfig.test.json,jest.config.ts,jest.unit.config.ts,test/jest.env.ts}; existing package scripts | Both typed test projects already explicit; no rule/config/test-list change. Unit configs have no live globalSetup; ordinary configs wait for services and will not run | Full owner lint37+24 files0 errors/101+55 warnings,4 no-emit projects0,8 existing unit suites47 tests0/no skips |
+| Contracts/inventories/dependencies/deployment | Existing RPC/DTO/proto serializers above; root four scripts/backend inventory/graph assertions and prior C1 proof | No field/schema/route/registration/hash assertion or dependency change. Retain preflight/client/Prisma/graph/installed identity/User proofs for unchanged inputs; final images/security/native Redis remain under their existing phases | No new contract generation/preflight, install, Docker or live operation planned; compare actual behavior before handoff |
+| Documentation/handoff | docs/current-focus.md, AI_CONTEXT.md, TODO-ALTERNATIVE.md, this report; replacement receipt | Record actual failure, focused results and a fresh one-use original four-command handoff only after cheap gates pass | Updated current-focus including all12 D tasks; fresh operator-ready-sgneir; full backend lint/three tooling outcomes unaccepted |
+
+All six findings have a bounded correction without a rule change, assertion
+removal, dependency update or architecture decision. Initializers that remain
+used in siblings stay intact. No manual Web work or special Web gate is resumed.
+
+### Blog and Taxonomy correction result and replacement handoff
+
+Only4 implementation/helper paths changed. Existing full owner lint commands
+exit0: Blog37 files/101 warnings and Taxonomy24 files/55 warnings,0 errors. Actual
+source/test compiler invocations (four configured no-emit projects) all exit0.
+Unit configs inspected first, no live globalSetup: Blog5 suites28 tests and
+Taxonomy3 suites19 tests pass0,0 skipped. Every existing test remains registered.
+No rule/severity/config/test/assertion update was required.
+
+Actual configured compiler emission before/after has0 diagnostics for the4 files.
+Blog's status-converter JS is byte-identical. The other3 JS files differ only by
+the reviewed removal of4 dead initial assignments; exact residual bytes match.
+Disposable mocked checks load those actual emitted modules, without Prisma or
+fetch connections:8 HTTP scenarios per owner before/after cover JSON/null/invalid
+JSON, message/error/status fallback, fetch rejection and exact headers/body.
+Ten Taxonomy scenarios before/after independently assert root/retained/attached/
+detached parent depth/path, parent-field fallbacks, null/false/zero and exact
+self/missing/mismatched/cyclic-parent rejections; response, write and read traces
+also match. Behavior driver exits0. This does not certify native DB/image behavior.
+Disposable proof scripts/logs remain under the existing ignored evidence owner;
+no permanent test framework or workspace infrastructure was added.
+
+Gate1 revisited: all affected callers/mappers/DTOs/transport fields remain;
+unchanged test files retain every assertion and registration. Sibling helpers'
+catch paths use their initial values and need no edit. No route/profile/RPC
+inventory, generated artifact/hash pin, schema or serialization contract changed;
+retain earlier preflight/client evidence rather than regenerate or repeat it.
+No relevant dependency/framework/guard/User inputs changed, so prior actual
+60-module/10-constructor identity and original strict User6/6 remain valid without
+a gratuitous rerun. Earlier Auth/Prisma/graph21-task/launcher evidence retains its
+scope. Current root lock stays1e0e263dffa2e58c70eabff8e5e4308d4637886cdb7525ccaa7e5ed6569a3f4d.
+Source and images may differ; no rebuild/runtime/security acceptance is claimed.
+
+Current-focus/AI_CONTEXT/adopted TODO are reconciled, including the sixth stop
+and intact reconstructed D1-D12 checklist. The previous21sd4p receipt/marker/logs
+stay immutable. Fresh operator-ready-sgneir contains the same original guarded
+four-command snippet, changing only its evidence path; new hashes cover affected
+source/helper/config/test consumers. PowerShell parse0/errors0; the snippet
+differs only in its evidence path, so the existing duplicate-marker proof is
+retained. Four-file source format0 and scoped diff0; the final receipt seals these
+results and exact prepared hashes before handoff.
+No broad command/install/Docker/Compose/scanner/native data operation by agent.
+
+```text
+Requirement/finding: sixth operator lint stop exposed6 Blog/Taxonomy lint compatibility errors; no new dependency-class split evidenced.
+Changed files/consumers:4 source/helper paths and4 canonical status documents; Gate1 table revisited above. No assertions, rules, registrations, dependencies or workspace changes.
+Format/syntax/lint/types:4-file format0; Blog lint0/37 files/101 warnings; Taxonomy lint0/24 files/55 warnings;4 no-emit source/test projects0. Configured emit diagnostics0; only reviewed dead-init deltas/Blog parity.
+Focused behavior:8 existing unit suites47 tests pass0,0 skipped; HTTP8 scenarios per owner and Taxonomy10 scenarios both before/after exit0. Mocked only, no live HTTP/DB.
+Retained evidence: actual installed policy0/60 module identities/10 constructors and original User6/6, Auth correction and unchanged contract/client/Prisma/graph/launcher proofs. Not rerun for unrelated changes.
+Actual SQL/runtime/images/security: no new proof; no rebuild requested. D6 native Redis/D2-D6 advisory work, D7 final image parity, remaining maintenance/B0 and D4/F4/Glob10 deferrals remain.
+Next commands: original lint:backend, test:backend-tooling, test:backend-dev, test:build-graph via fresh operator-ready-sgneir/operator-commands.ps1. One total batch attempt, each command once, serial/first-error stop; no automatic retries or install.
+Expected operator report: actual exits and full evidence logs; successful full lint and all3 tooling outcomes remain PENDING until returned.
+Readiness: READY_FOR_NAMED_PROOF for these four functional commands; final syntax/format/diff0 and input hashes sealed in operator-handoff-receipt.json. No release/security/image/runtime acceptance.
+```
+
+## November 18 operator lint stop - Product and Order test compatibility
+
+Salar's sgneir/operator-8ba8b4397b014ee6855b979af838f438 stops at lint:backend1:
+18/21 tasks successful,16 cached,50.204s. All160 prepared hashes match. Product
+reports1 error/170 warnings; Order5 errors/122 warnings. Blog and Taxonomy now
+report0 errors with101/55 warnings; Auth retains84 warnings/0 errors. Only the
+lint log and exit file exist; three later commands did not run. This seventh
+full lint stop consumes sgneir. Preserve its marker/logs; no installation or retry.
+
+Read-only tracing confirms all6 errors lie in3 test files: one Product import
+format, four formatter findings in one Order Object.assign layout, and a redundant
+OrderCancellation assertion on a typed fixture assignment. Values/defaults and
+assertions remain. Media lint started but has neither a success receipt nor an
+error before Turbo stopped; complete that single owner's static lint preparation
+before another handoff, without running Media/scanner/native operations.
+
+Evidence owner: .ci-evidence/dependency-review/d5-command-discovery/2026-11-18/
+product-order-lint-W6rMWl/. Branch/HEAD unchanged;125 pre-existing modified/
+untracked paths preserved. Gate1 before implementation:
+
+| Owner/symbol | Exact consumers inspected | Narrow action/unchanged reason | Check/status |
+| --- | --- | --- | --- |
+| apps/product-service/test/product-read-visibility.unit.spec.ts enum import | Existing same-file public/admin visibility, lifecycle/currency/reference/role checks; src/product/{product.service.ts,product.controller.ts,grpc/product-grpc.controller.ts} imported unchanged | Format import only; all names, fixture inputs, roles and assertions stay | Product lint0/67 files/170 warnings, test types0, configured JS byte-identical; original11 cases0 |
+| apps/order-service/test/cart-mutations.unit.spec.ts cartItem.update fixture | Existing same-file9 cart mutation cases and test/utils/cart.fixture.ts; imported src/order/order.service.ts unchanged | Format Object.assign only; retain selection/stock/owner/price/expiry/rollback checks, values and callbacks | Order lint0/50 files/122 warnings, test types0, configured JS byte-identical; original cart9 cases0 |
+| apps/order-service/test/order-cancellation.unit.spec.ts cancellation.create fixture | Same-file durable cancellation/lease/replay/context/status/proto cases; test/utils/order.fixture.ts; prisma/schema.prisma OrderCancellation; imported src/order/order-cancellation.ts unchanged | Remove only erased as-OrderCancellation on row assignment. Keep row's declared type and every default/strict assertion; other necessary casts retained | Configured diagnostics0/JS identical; original cancellation15 cases0; no DB/stock work |
+| Test/lint registrations | apps/{product-service,order-service}/{package.json,eslint.config.mjs,tsconfig.test.json,jest.config.ts,jest.unit.config.ts,test/jest.env.ts}; scripts/backend.test.mjs/.github/workflows/ci.yml searches | No command/config/test list changes. Product existing unit glob includes its file; Order explicitly registers both. Ordinary configs use live wait hooks; use unit-only configs for focused3 files | Existing selections/assertions preserved; no added tests/framework or new fixture values |
+| Interrupted static lint | apps/media-service/{package.json,eslint.config.mjs}; last operator log | Existing root-owned remaining task had no completed result; run only its existing owner lint statically and retain findings. D4 scanner work remains deferred | Initial Media lint1/4 errors retained; corrected full owner lint0/58 files/467 warnings, details below; no service/scanner operation |
+| Contracts/graph/dependencies and prior proofs | Existing C1 installed/User/Auth/Blog/Taxonomy proofs; root4 commands, backend inventory/selectedGraph | Only test formatting/type erasure; no production code/schema/DTO/serializer/route/hash/test inventory or dependency changes. Retain preflight/client/Prisma/graph21/launcher evidence for unchanged inputs | No new install/build/preflight/native proof planned; full backend lint/three tooling outcomes pending |
+| Canonical status/handoff | current-focus (all12 D tasks), AI_CONTEXT, TODO-ALTERNATIVE, this report, fresh receipt | Record consumed seventh stop and results; fresh original4-command handoff only after cheap gates pass | Four type projects0,51 tests0,6 JS outputs identical; fresh operator-ready-oToRLf; no used receipt reused |
+
+### Interrupted Media task - preparation finding before correction
+
+Static Media owner lint exits1:58 files,4 errors/467 warnings. This is an agent
+focused preparation result, not an eighth broad attempt. Full Product/Order
+owner lint already exits0 (67/50 files,170/122 warnings); both test type projects0,
+original3 suites35 tests0/no skips. Configured JS for all3 edited test files is
+byte-identical with0 diagnostics. Preserve initial focused-exits.json and Media's
+failed JSON; corrected Media checks will use new output names.
+
+Additional Gate1 map before Media implementation:
+
+| Owner/symbol | Exact consumers inspected | Narrow action/unchanged reason | Check/status |
+| --- | --- | --- | --- |
+| apps/media-service/src/media.service.ts create/finalizeUpload | resolveAccessClass/deriveSensitiveLibraryMetadata in same file; src/media.controller.ts and src/grpc/media-grpc.controller.ts call sites; test/media.service.access.spec.ts createInput and access cases | In both non-PUBLIC ternary branches, narrowing already gives SensitiveAccessClass. Remove only2 erased casts; retain access/owner/context/storage-lane checks and metadata | Full Media lint0/source+test types0, configured JS identical; mocked access16/16 exit0 |
+| apps/media-service/src/processing/media-derivative.worker.ts catch formatting | Same-file ProcessingError classifier/fail call; test/media-derivative-worker.unit.spec.ts existing failure/publication checks | Indentation only; unchanged exceptions, retry flag, fence/storage/checksum behavior. Worker unit invokes native Sharp; do not rerun for formatting-only byte parity | Configured source diagnostics0/JS identical; no native render/storage/scanner run |
+| apps/media-service/test/media.service.access.spec.ts createInput | Same-file public/protected/strict ownership/reference/read tests, MockPrisma and mocked signed-url helper | Remove only erased return assertion; keep declared CreateMediaInput return type, defaults/override spread and every assertion | Actual test project0, access suite16/16 exit0; configured JS identical, no real HTTP/S3/DB |
+| Media test/command/contracts | apps/media-service/{jest.config.ts,jest.unit.config.ts,tsconfig.build.json,tsconfig.test.json,test/jest.env.ts}; existing HTTP/gRPC call sites above | Unit-only config already includes access.spec.ts and has no live wait hook. No config/contract/serializer/proto/inventory/assertion change; reuse preflight/client evidence if configured JS parity holds | No service/scanner/ClamAV operation or new feature work; D4 stays deferred |
+
+These four findings are type-erasure/formatting compatibility only. No dependency,
+scanner behavior, framework policy or architectural decision is introduced.
+
+### Product, Order and Media correction result and replacement handoff
+
+Six paths change: Product enum-import formatting; Order cart Object.assign
+formatting/cancellation fixture cast removal; Media create/finalize2 narrowed
+cast removals, derivative-worker indentation and access-fixture cast removal.
+Four test files/two source files. All6 actual configured JavaScript outputs are
+byte-identical before/after, with0 configured source diagnostics. No fixture
+default/return value, runtime branch, role/status/checksum/lease/replay assertion,
+test registration, rule/severity, dependency or architecture change.
+
+Final focused results, all exit0:
+
+- Full native owner ESLint: Product67 files/170 warnings; Order50/122; Media58/467.
+  Total175 files,0 errors,759 existing warnings. Initial Media lint1/4 errors and
+  the first driver1 are retained; corrected Media uses separate logs/exits.
+- Product/Order test projects and Media source/test projects:4 no-emit checks0.
+  Source-only Product/Order checks are retained because only tests changed there.
+- Existing unit-only configs: Product public/admin visibility11, Order cart9/
+  cancellation15, mocked Media access16:4 suites51 tests,0 skipped. Preserve every
+  authorization, owner, concurrency-model, stock identity, lease/replay, status,
+  transport-codec and failure case. These mocks do not certify native PostgreSQL.
+- Six-file formatting0; configured emission6 files0 diagnostics/identical JS.
+  No permanent tests/framework added. The worker's native Sharp suite was not
+  repeated for JS-identical indentation; no native processing/storage/scanner run.
+
+Gate1 table revisited above. Existing Media HTTP/gRPC consumers and metadata/error
+mapping stay unchanged; no transport/DTO/proto/OpenAPI/generated-client/route/
+profile inventory/hash fixture changed. Root preflight registration and scoped
+consumer search show no changed source-hash consumer; retain recorded preflight/
+client evidence. Full installed60-module/10-constructor guard and original strict
+User6/6, Auth/Blog/Taxonomy/Prisma/graph21-task/launcher results retain their scope
+because relevant inputs did not change. No repeated installs, broad suites,
+Docker/Compose, native runtime or ClamAV operations. Current lock remains
+1e0e263dffa2e58c70eabff8e5e4308d4637886cdb7525ccaa7e5ed6569a3f4d.
+No current security clearance or source/image/runtime parity inferred.
+
+Current-focus including all12 D tasks, AI_CONTEXT and adopted TODO are reconciled.
+Fresh operator-ready-oToRLf preserves the original guarded4-command PowerShell
+protocol, changing only the evidence path and prepared hashes. Consumed sgneir/
+earlier receipts/markers/logs are untouched. Syntax, scoped diff and final hash
+seal are recorded in the replacement receipt; full backend lint plus all3 tooling
+outcomes remain unaccepted until Salar's actual result. No known cheap lint
+failure remains in the affected or interrupted owners.
+
+```text
+Requirement/finding: seventh broad lint stop exposed6 Product/Order test errors; interrupted Media static preparation found4 further type/format errors. Broad exit1/18-of21/16 cached/160 hashes unchanged; later3 commands unrun.
+Changed files/consumers:6 formatting/type-erasure source/test paths plus4 canonical status documents, exact Gate1 tables above. Every assertion/value/guard/registration retained; no dependency/rule/workspace/scanner behavior change.
+Format/syntax/lint/types:6-file format0; full owner lint175 files0 errors/759 warnings;4 applicable type projects0;6 configured JS outputs byte-identical/0 diagnostics. PowerShell parse/scoped diff/hash seal0 in replacement receipt.
+Focused behavior:4 existing selected suites51 tests exit0,0 skipped: Product11, Order24, mocked Media16. No test removed or mapper/assertion weakened.
+Runtime/contracts/images/security: no new native proof; no rebuild requested. Byte parity/unchanged contracts preserve earlier preflight/client/Prisma/C1/User/Auth/Blog/Taxonomy/graph evidence. D2/D6 native/security, final images, remaining maintenance/B0 and D4/F4/Glob10 deferrals stay visible.
+Next: Salar runs fresh operator-ready-oToRLf/operator-commands.ps1 once: lint:backend, test:backend-tooling, test:backend-dev, test:build-graph. Same original serial/one-use/first-error-stop protocol; no automatic retries/install.
+Expected report: actual exits/full printed output and evidence path; full lint/three tooling outcomes PENDING until reviewed.
+Readiness: READY_FOR_NAMED_PROOF for those4 functional commands after sealed checks. No release/security/image/runtime acceptance.
+```
+
+## November 18 operator formatting autocorrection
+
+Salar requests formatting autocorrection in the next command. The unused
+operator-ready-oToRLf preparation still has all220 inputs unchanged; no new broad
+run/result. Its four checks remain pending. Root format scans the entire repo;
+backend quality lint rejects extra flags. Neither is suitable for this addition.
+Existing package lint scripts all run ESLint. Pinned ESLint10.14.0 supports
+--fix-type=layout; eslint-plugin-prettier classifies formatting as layout, while
+no-unnecessary-type-assertion is suggestion. Use layout-only fixes, then the
+original four checks. No global --fix, root format or changed rule/severity.
+
+Gate1 before implementation, evidence formatting-preparation-EuCvGh:
+
+| Owner | Exact consumers inspected | Action/reason | Proof/status |
+| --- | --- | --- | --- |
+| New disposable operator-commands.ps1/receipt | Unused oToRLf script/220 hashes, existing single-use/serial/first-error policy | Add one formatting pass before the unchanged four checks; stop on any failure, no retry. Capture backend-only before/after diffs and protected-input changes without replacing the original hashes | PowerShell controls/native argument proof pending |
+| Formatting targets | Existing post-repair-LQ15o0/lint-task-graph-receipt.json; root package.json backendServices; apps/{auth-service,blog-service,gateway,media-service,order-service,product-service,realm-auth-service,settings-service,taxonomy-service,tenant-authority-service,user-service}/package.json; packages/{clients,grpc-auth,migration-artifacts,protos,config}/package.json | Exact16 existing lint targets (11 apps/5 shared); same local lint patterns/configs. All16 have ESLint lint scripts and no prelint/postlint hook. Use pnpm --dir TARGET run lint --fix --fix-type=layout once each; no builds/task-cache bypass | Scope16 equals saved actual21-task graph's lint set; no API-client/Web task or new workspace discovery abstraction |
+| Pinned fix behavior/launcher | Installed eslint/lib/options.js, eslint-plugin-prettier rule metadata, typescript-eslint plugin metadata; prior fnm lifecycle proof | Native synthetic argument pass and layout-only fixture must fix formatting while retaining a redundant cast/error | Focused owned proof pending; no install or backend suite by agent |
+| Existing wrappers/config/assertions | scripts/backend.mjs quality builder/parser; scripts/backend.test.mjs quality assertions; turbo.json and package scripts | Leave all unchanged. Adding root fix flags would require wrapper/cache changes; keep the existing broad assertions and read-only validation command | No implementation/package/Turbo/workspace/dependency change |
+| Contracts/status | Prior C1/User/owner/preflight/client/Prisma/graph/launcher proofs; current-focus/AI_CONTEXT/TODO/report | No application/transport/contract/assertion change. Retain passing evidence; update active operator path and explain formatting mutation/validation separation | Canonical status and replacement handoff pending after focused controls |
+
+The user authorizes formatting writes through this request. Record those writes
+and preserve pre-existing work. Native/structural lint errors still stop; no
+assertion removal, automatic dependency change, scanner operation or Web work.
+
+### Formatting command preparation result
+
+Only the disposable operator snippet/receipt and4 status documents change; no
+application, package script, root wrapper, Turbo configuration, workspace member,
+dependency or lint rule changes. New operator-ready-vurO6S supersedes unused
+oToRLf without modifying its evidence. It creates the existing one-use marker,
+captures the tracked backend diff, calls each exact16 owner's existing lint once
+with --fix --fix-type=layout, records protected TS input changes without updating
+the receipt hashes, captures the after diff even on failure, then executes the
+original4 validation commands. Any failed formatting/structural check or unexpected
+protected non-TS/out-of-owner write stops. No task omission or cache bypass/build.
+
+Native fnm24.22.2/pnpm10.17.1 --dir/run argument proof exits0: both fix flags arrive
+unchanged in the owned script. Actual pinned ESLint fixture exits1 intentionally:
+formatting is corrected,0 prettier errors remain, but the redundant type assertion
+and its error survive. Its JavaScript AST is identical; emitted whitespace differs.
+Two draft comparison-driver failures (byte comparison, then including source text
+in AST) are recorded and corrected; the fixture command was not retried and no
+backend source/command was run. Native-layout-proof.json is the final result0.
+
+Five owned PowerShell scenarios pass0:16 formatting calls then exact original4;
+first format failure stops with partial diff preserved; changed input launches
+nothing; unexpected manifest write blocks validation; first ordinary lint failure
+blocks the remaining3. An attempted second success-case invocation launches no
+new commands; existing duplicate-marker protocol remains. These use fake fnm/git
+in owned temporary workspaces, with no real backend/broad operation. Successful
+format changes are recorded and the original receipt hash remains unchanged.
+
+Gate1 revisited: selected16 manifest scripts/patterns/configs remain exact and
+prelint/postlint absent; no API-client or Web task. Existing root quality/graph/
+command/test/assertion/contract consumers stay unchanged. Prior175-file owner lint,
+four types/51 tests/six JS parity, C1/User/Auth/Blog/Taxonomy/preflight/client/Prisma/
+graph21/launcher proofs remain valid for unchanged inputs. No new application
+verification or security/image/runtime acceptance. Current-focus's all12 D tasks,
+AI_CONTEXT/TODO/report now name formatting plus original4 validation, preserving
+D2/D6/native/security/final-image/remaining maintenance/B0 and D4/F4/Glob10 limits.
+
+```text
+Requirement: automatically correct formatting in Salar's prepared command.
+Change: disposable operator-ready-vurO6S adds --fix --fix-type=layout to existing16 owner lint commands before the unchanged original4 checks. No root/package/Turbo/config/dependency changes.
+Preparation: native pinned argument proof0; owned layout fixture proof0 with structural lint1 intentionally retained/format errors0/JS AST unchanged;5 PowerShell scenarios and repeat block0. Syntax/scoped diff/hash seal0 recorded in replacement receipt.
+Preservation: backend tracked before/after diffs and protected TS hash changes recorded; original receipt baseline never reset. Unexpected protected writes/any command failure stop; no retry/cleanup/revert.
+Actual execution: formatting and original4 broad outcomes PENDING Salar. No backend fix/broad/native/install/scanner operation by agent.
+Next: run fresh operator-ready-vurO6S/operator-commands.ps1 once; return actual exits and evidence. Earlier unused oToRLf receipt is superseded, historical markers/logs intact.
+Readiness: READY_FOR_NAMED_PROOF for formatting+the original4 functional checks after final seal; no release/security/image/runtime acceptance.
+```
+
+## November 18 D5/C1 four-command functional gate verified
+
+Salar reports no errors and returns the final build-graph tail. Read-only review
+of the complete operator evidence independently confirms all20 recorded exits0:
+16 layout-only owner passes followed by the original4 commands, once each, in
+the prepared order. Operator-ready-vurO6S/operator-9e40892921b3447cacb2f354121701fe
+is now consumed successfully; do not rerun it. Earlier failed/unused evidence is
+preserved. Branch/HEAD unchanged and131 existing modified/untracked paths retained.
+
+| Command | Actual exit | Result and scope |
+| --- | --- | --- |
+|16 existing owner lint/layout passes |0 each | Exact11 backend apps/5 shared targets;0 protected input changes recorded, tracked before/after diffs identical |
+| lint:backend |0 |21/21 successful tasks,18 cached,29.491s; complete selected host lint,1071 existing warnings/0 errors |
+| test:backend-tooling |0 |168/168 tests;0 failed/skipped/cancelled/todo;38.53327s |
+| test:backend-dev |0 |16/16 tests;0 failed/skipped/cancelled/todo;23.1481825s |
+| test:build-graph |0 |11/11 tests;0 failed/skipped/cancelled/todo;41.883685s, including excluded-app no-access and compiler/cache/injected-consumer regressions |
+
+All231 prepared input hashes still match at assessment, including source,
+manifests/lock/config and earlier evidence. No protected formatter mutation or
+tracked-diff change requires a new source/type/contract/User proof. Retain actual
+C1 installed60 module identities/10 RpcException constructors and original strict
+User6/6, previous source/test/preflight/client/Prisma and owner-focused results
+for their unchanged inputs. No blanket skip, assertion removal, failed-count
+suppression or warning-threshold change. Baseline warnings stay visible.
+
+Detailed assessment and immutable raw-log hashes:
+.ci-evidence/dependency-review/d5-command-discovery/2026-11-18/
+four-command-acceptance-Pgy7Cu/{operator-review.json,accepted-inputs.json,operator-file-hashes.json}.
+The user-facing11-test tail alone was insufficient for all4 claims; the actual
+four log files and exit ledger supply them. These are functional tooling proofs,
+including owned synthetic/native compiler/cache cases, not live SQL/scanner/
+container/image/security or full application-suite acceptance.
+
+Documentation-only Gate1/reconciliation map:
+
+| Owner | Consumer | Required update or unchanged reason | Verification |
+| --- | --- | --- | --- |
+| docs/current-focus.md | Active status, verified table, exact next action, D5 ledger/checkboxes and all12 D tasks | Close the named4-command gate, retire READY/retry instructions; retain remaining D5 compatibility/security/per-owner evidence dispositions and D6-D12/B0 | Final document checks/diff and retained checklist12 |
+| AI_CONTEXT.md | Resume checkpoint and historical evidence pointers | Record actual20 exits/195 tooling tests/hash preservation; next agent work is bounded read-only D5 review, no new operator run | Match operator-review.json; no source edit |
+| TODO-ALTERNATIVE.md | Adopted maintenance-to-B0 order/current status | Record functional gate verified without marking all D5/maintenance/release complete | Scope/order/deferrals unchanged |
+| This report/ignored acceptance receipt | Raw evidence and distinction between prior/actual/new acceptance | Preserve consumed operator files; record exact counts, cache/warning limits and next ownership | Read-only raw-file hashes; agent runs no suite/install/runtime operation |
+
+The command-discovery/host functional handoff boundary is VERIFIED. D5 as a whole
+remains IN PROGRESS: retained Helmet-stub, optional SWC peer/helper, deprecated/
+vulnerable transitive/override/support and any required remaining per-owner proof
+dispositions must be reviewed before claiming cohort closure. Those are named
+remaining work, not new defects inferred from the passing suite. D6 native Redis
+data coverage/current scoped security, D7 final image parity/D8, D9-D12 and B0
+stay open. D4/ClamAV, F4/cross-tenant, Glob10 and existing Web exclusions remain;
+no scanner/native/image/release clearance or admin architecture decision.
+
+```text
+Status: VERIFIED_FUNCTIONAL_FOUR_COMMAND_GATE; not complete D5/maintenance/B0.
+Operator proof:16 format passes0; lint0/21-of21/18 cached/1071 warnings; tooling168/dev16/graph11 tests0,195 total,0 skipped/failed/cancelled/todo.
+Preservation:231/231 prepared hashes match before documentation reconciliation; protected formatting changes0, tracked diff identical, lock unchanged. All assertions/evidence retained.
+Changes now:4 canonical status documents and ignored assessment only. No source/manifest/config/dependency edit, new suite/install/Docker/native/scanner operation by agent.
+Next agent action: bounded read-only review of remaining D5 compatibility/security dispositions and exact consumers; prepare a concrete narrow proposal before consequential dependency changes.
+Next necessary operator action: NONE for this accepted gate. Any later proof/install/build needs its own reviewed preparation; no repeat of the consumed batch.
+Limits: remaining D5/D6-D12/B0, native data/current scoped security and final images remain pending; Web/D4/F4/Glob10 scope unchanged.
+```
+
+## November 18 D5 remainder - Helmet stub and optional SWC tracing
+
+After Salar's resume, read-only tracing finds3 stale declarations:
+apps/{blog-service,order-service,taxonomy-service}/package.json each retains
+dev @types/helmet^4.0.0. Installed4.0.0 has only LICENSE/package.json/README and
+typings:null; lock metadata marks it deprecated because Helmet supplies types.
+Those3 owners, Product and packages/config all resolve the identical physical
+Helmet8.1.0 runtime and index.d.cts, retaining^8.1.0. This is stale dependency
+metadata, not a current Helmet runtime fragmentation or security failure.
+
+Exact runtime ownership: packages/config/src/http-policy.ts imports Helmet;
+the3 apps' src/main.ts call createHttpSecurityHeadersMiddleware from that shared
+package. Existing packages/config/test/http-policy-wiring.spec.ts explicitly
+forbids reintroducing direct Helmet calls in app mains. No in-scope code/type
+reference imports @types/helmet. Keep the runtime declaration/implementation,
+middleware behavior, all wiring tests and shared ownership unchanged.
+
+Separate confirmed optional-peer resolution mismatch: Auth/User declare SWC
+CLI0.8.2/core1.16.22. The core's optional helpers peer requires>=0.5.17 but resolves
+0.5.15 from its actual Node context. Inspected backend scripts/configs select no
+SWC builder; Auth builds with explicit tsc, User/Nest's installed get-builder.js
+defaults to tsc. This does not establish an active SWC execution defect or SWC
+readiness. Keep it under D5 for a separate compatible parent/helper disposition;
+no SWC update/removal, prototype or new compiler is approved here.
+
+Gate1 candidate-preparation map (no production dependency edit):
+
+| Owner | Exact consumers inspected | Proposed action or unchanged reason | Check/status |
+| --- | --- | --- | --- |
+|3 @types/helmet dev declarations | apps/{blog-service,order-service,taxonomy-service}/package.json; installed stub package metadata/README; those3 lock importers | Candidate deletes exactly one stub line from each manifest. Keep runtime Helmet8.1.0/^8.1.0 and every other declaration | Candidate JSON semantic diff inspected; production untouched |
+| Compiler/type provider | Those3 owners' tsconfig{.build,.test,.tools}.json; tsconfig.base.json; packages/config/{tsconfig.json,src/http-policy.ts}; installed Helmet index.d.cts | Read-only compiler candidate overlay with stub unavailable; verify all9 affected projects and real shared provider project before requesting approval | All10 candidate type projects0/0 diagnostics/stub type files0; actual Helmet declarations retained; not an install/frozen result |
+| App/wiring/runtime consumers |3 src/main.ts; packages/config/test/{http-policy,http-policy-wiring}.spec.ts; Product manifest as existing no-stub consumer | No source/DTO/middleware/transport/serializer/route/contract/test change; preserve security headers and exact wiring assertions | Existing accepted functional/preflight/client/Prisma/owner proofs retained for unchanged production inputs |
+| Lock/consumer policy | pnpm-lock.yaml backend importer/package entries; scripts/check-backend-dependency-policy.mjs21-name cohort; existing four command registrations | Helmet stub is outside fixed21 cohort. Later lock change must be generated/reviewed by pinned pnpm, with policy/installed identity retained; no manual lock rewrite or speculative package-record deletion | No lock generation/install or new broad handoff now |
+| Optional SWC | Auth/User manifests, nest-cli.json/build/Jest configs; installed core/CLI/helper metadata and Nest CLI get-builder.js; scoped backend/scripts/CI source search | Record optional incompatible binding separately. No checked builder uses SWC; do not equate this with a production auth failure | Actual>=0.5.17 vs0.5.15 confirmed; no SWC execution/change |
+| Decision/status | current-focus/AI_CONTEXT/TODO/report; ignored d5-stub-review-ZEDIIn/{proposal.json,before/,candidate/} | Prepare reviewable3-line candidate and exact proof, then interactive approval required by Salar's dependency-change instruction | Candidate not promoted; no production manifest/lock/version/workspace/Web change |
+
+Evidence: .ci-evidence/dependency-review/d5-command-discovery/2026-11-18/
+d5-stub-review-ZEDIIn/. All installed/type findings come from pinned local metadata
+and actual consumer tracing, not a latest-upstream or current audit assertion.
+
+### Prepared stub candidate and decision checkpoint
+
+Candidate.diff deletes exactly3 manifest lines, one dev @types/helmet entry per
+Blog/Order/Taxonomy. Production manifest hashes remain exact, as do Helmet8.1.0
+and^8.1.0 ranges, source/middleware/config/tests/SWC/workspace/lock/dependencies.
+No candidate was promoted. These are stale redundant declarations; the5 actual
+Helmet runtime consumers already share1 physical module, so no runtime-copy or
+security improvement is claimed.
+
+Ten focused configured TypeScript programs pass0 with0 diagnostics: source/test/
+tools for each3 affected app plus the real packages/config source producer.
+The owned CompilerHost overlays only the candidate manifest contents and makes
+@types/helmet paths unavailable; loaded stub type files0. Seven source/test/
+producer projects load Helmet's own index.d.cts; the3 tools projects need none.
+This is candidate preparation, not actual physical removal/frozen/installed proof.
+It writes no build output or workspace dependency file and runs no runtime suite.
+Existing wiring assertions and all source/contract/guard proofs remain unchanged.
+
+Candidate-review-receipt.json records exact before/candidate hashes, actual type
+results and runtime identity. Current-focus/AI_CONTEXT/TODO now preserve the
+accepted4-command checkpoint while marking this narrow proposal awaiting the
+interactive approval required by Salar's prior dependency-change instruction.
+After approval, apply only3 declaration removals and prepare the necessary pinned
+Salar-owned lock/frozen-refresh plan. No install, generated-lock action or new
+broad handoff is ready/authorized for execution by the agent. Actual resulting
+lock/installed scope still needs review; no manual lock rewrite or new versions.
+Optional SWC compatibility remains separate; default tsc success does not clear it.
+
+```text
+Status: CANDIDATE_PREPARED_AWAITING_DEPENDENCY_APPROVAL.
+Finding/change:3 stale empty @types/helmet dev declarations; exact3-line candidate only. All5 Helmet consumers already share8.1.0 and its own types.
+Proof:10 candidate no-emit projects exit0/0 diagnostics, stub type files0; real bundled type provider confirmed. Simulation with absent stub; no physical install/removal proof.
+Preserved: production3 manifests/lock/dependencies/source/config/assertions/workspace unchanged; accepted lint/tooling195 tests and original C1/User/contract/client/Prisma evidence retained.
+Separate item: SWC optional helper mismatch>=0.5.17 vs0.5.15 remains under D5; no checked builder uses SWC, no active execution failure or SWC readiness claimed.
+Decision: user approval pending before dependency edits, as explicitly required earlier. Following approval, narrow manifest edits and separately prepared Salar-owned generated-lock/frozen-refresh workflow; no automatic install/retry/download/cleanup.
+Remaining: D5/D6-D12/B0/current scoped security/final images and all existing D4/F4/Glob10/Web limits remain.
+```
+
+### Helmet explanation, narrow authorization and manifest result
+
+Salar asks what Helmet does, whether it needs replacing, and to carry on the
+three-stub cleanup if obsolete/replaced. Clarification: Helmet itself remains
+active/useful. The obsolete component is only @types/helmet, whose replacement
+is Helmet8.1.0's already-installed built-in declarations. Proceed within that
+exact3-line candidate; do not remove or replace runtime Helmet.
+
+The3 production manifest removals now match candidate hashes exactly. No other
+declaration, range, source, middleware, SWC, workspace or dependency version
+changed; lock/install refresh pending. Full installed backend policy is rechecked
+exit0/ok/issues0 after these dependency-manifest inputs changed. Source/test/tools
+candidate proofs10/0 remain applicable to the exact promoted manifest bytes.
+
+Current source packages/config/src/http-policy.ts147 wraps helmet() and disables
+HSTS outside production; other Helmet defaults remain. Existing source wiring
+uses that shared function across HTTP/gRPC app bootstraps and retains Media's
+public-render resource-policy override. The actual package's HTTP policy/wiring
+suites now pass2 suites18 tests,0 skipped, exit0 using the existing Jest config
+(owned Nest HTTP fixture, no live external service/DB/scanner). No test/assertion
+or security header changed. Official general behavior verified at
+https://helmet.js.org/: response headers guide browser content handling, framing,
+resource policy and HTTPS preference. This is not a current deployed-image or
+security-clearance claim. There is no evidence-backed replacement requirement;
+future admin architecture/header configuration is still undecided.
+
+Next Gate1 preparation map, before any operator helper implementation:
+
+| Owner | Consumer/trace | Action/unchanged reason | Proof/status |
+| --- | --- | --- | --- |
+| Disposable lock-preparation runner | plan.json exact3 Blog/Order/Taxonomy targets; native selected-project proof0 | One offline/scripts-disabled/fetch-retries0 lock update; no --import/preload or retry, preserve before/after lock and logs | Seven owned controls0, helper format/lint0 errors/warnings, syntax0; no agent install |
+| Pinned pnpm10.17.1 install behavior | dist/pnpm.cjs159570-159624; actual install --help0 | Non-frozen filtered shared-lock path resolves shared metadata, then headless-links selected3 even with --lockfile-only. Describe selected-link refresh honestly; do not promise lock-only filesystem mutation | Exact selected3 native list0; no Web task/install/member change, no special Web preservation framework |
+| Backend/Helmet scope |18 existing backend/root/shared importer records, installed21-cohort guard,5 real Helmet resolutions | Expect only3 importer dev-stub removals; retain every other backend importer value and Helmet8.1.0 package/type/runtime identity. Cold post-operation guard must pass | Before state retained; actual generated/installed result pending Salar, frozen acceptance withheld |
+| Existing proof/exclusions | Ten candidate type projects0, HTTP18 tests0, accepted original4 commands, D4/F4/Glob10/Web/D6-D12/B0 | No broad rerun/source/contract/architecture change. Prepare generation result for review before the later frozen handoff | Current lock still pre-cleanup1e0e263d..., no install or metadata generation by agent |
+
+The one-use operator handoff is being prepared under d5-stub-review-ZEDIIn/
+lock-preparation-sjZiQC; actual generated-lock and installed scope remain
+pending. No old consumed script/marker is reused. Native/long operations stay
+Salar-owned, with one attempt and no automatic retry/download/cleanup/revert.
+
+### Three-stub metadata handoff preparation result
+
+Disposable lock-preparation-sjZiQC is prepared for one Salar-run update only.
+Actual pinned project selection0 names exactly Blog/Order/Taxonomy, no task or
+install by agent. Seven owned fake-pnpm controls pass0: success, generation
+failure with changed lock preserved, unexpected selection, unexpected other
+backend importer, stale protected input, cold policy failure and missing offline
+flag. Re-invoking successful/failed cases launches no second generation. Both
+before/after locks/logs remain; no automatic retry/revert/cleanup. These controls
+are not a physical package installation or lock-generation acceptance.
+
+All3 helper files pass format/scoped lint0,0 errors/warnings; PowerShell snippet
+parse0. Formatting changed helper bytes, so the7 controls were rerun0 against the
+final code and their first output retained as controls-before-format.json. The
+real read-only installed-Helmet checker passes0 for5 consumers/1 physical module,
+same runtime/type bytes8.1.0; it performs no install. HTTP-policy/wiring18 tests0
+and full installed backend policy0 after the exact manifest cleanup are retained.
+
+The runner checks exact3 selection, preserves raw lock before/after, permits only
+the3 stub deletions across all18 backend/root/shared importer records, and retains
+Helmet package/snapshot metadata. Cold policy and5-consumer Helmet checks follow.
+It uses no preload and honestly permits pinned pnpm's selected-link refresh.
+Actual transitive/generated-lock/installed scope still requires review on return;
+it does not run a subsequent frozen install or declare full cleanup accepted.
+The first result status is LOCK_AND_SELECTED_LINKS_UPDATED_REVIEW_PENDING.
+
+All application/middleware/contract/source/assertions and runtime ranges/versions
+stay unchanged; only3 approved dev declarations were removed. Prior functional
+195-test acceptance remains historical for its pre-cleanup inputs. No blind broad
+repeat or security/image claim; frozen/data/runtime and other D5/D6-D12/B0 gates
+remain separate. Current-focus/AI_CONTEXT/TODO reflect this exact checkpoint.
+
+```text
+Requirement: complete the approved obsolete3-stub cleanup while retaining active Helmet/shared security headers and runtime8.1.0/^8.1.0.
+Manifest result:3 exact candidate line removals; source/runtime/SWC/workspace untouched. Lock remains before1e0e263d... until Salar updates metadata.
+Cheap preparation:10 candidate type projects0, HTTP policy/wiring18 tests0, installed cohort policy0, real5-consumer/1-copy Helmet byte check0; native3-project selection0;7 fake controls0;3 helper format/lint0 errors/warnings; operator syntax/scoped diff/hash seal0 in receipt.
+Operator action: run lock-preparation-sjZiQC/operator-commands.ps1 once. Pinned offline/scripts-disabled/no-preload install --lockfile-only --no-frozen-lockfile, child concurrency1/fetch retries0; expected3 importer stub-edge removals, possible selected3 link refresh. No agent install.
+Stop: first error/protected change/unexpected backend importer or Helmet change; preserve current lock/links/logs and before/after snapshots. One generation attempt, no automatic retry/download/cleanup/revert.
+Result needed: generated lock and installed scope review before later frozen acceptance. No old consumed batch or frozen runner reuse; actual native metadata update/frozen result PENDING Salar.
+Readiness: READY_FOR_STUB_LOCK_UPDATE after final input seal. Not a general broad-suite/build or full D5/security/image/runtime release clearance.
+```
+
+### Stub lock update result and frozen metadata preparation
+
+Salar's operator-d8034394-8295-495d-9d1b-a347486f61f7 completes one generation:
+selection0/lock-update0/installed-policy0/installed-helmet0,38.1s, downloaded0.
+Exactly3 projects selected;18 backend importers checked, only3 dev-stub edges
+removed.250 of251 prepared hashes match; the sole expected change is pnpm-lock.
+Root lock changes1e0e263d... -> a4319ae177f7c044e688c35c379879fd96f41dac01ad4e1b120ce0fbfe010572.
+The marker is consumed; no repeat or automatic cleanup/revert.
+
+Read-only diff review:3 importer references removed, plus the unused @types/helmet
+package/snapshot. No package record added or changed, version/integrity change or
+resolved dependency value changed. Pnpm additionally removes one unused
+transitivePeerDependencies:[supports-color] annotation during shared resolution.
+This incidental annotation normalization is retained; no special Web gate,
+frontend investigation or workspace membership change is reintroduced.
+
+Fresh installed result:18 projects/10 consumers,60/60 module identities and10/10
+RpcException constructors match, issues0. All5 Helmet consumers still share1
+physical8.1.0 module with identical runtime/type bytes. Three local stub links
+are gone and @types/helmet no longer resolves from those apps. No cache deletion
+is needed or authorized. Original source/header/type/contract proofs remain scoped;
+this result is not image/runtime/current-security acceptance.
+
+Gate1 before frozen-check helper changes:
+
+| Owner | Exact consumer/trace | Action/reason | Check/status |
+| --- | --- | --- | --- |
+| Fresh disposable frozen-check helper/receipt | Prior consumed lock helper, existing18-project frozen runner, current3 targets/lock a4319ae... | Retain one-use/input/hash/offline/scripts-disabled/fetch-retries0 controls; select exactly3, validate frozen metadata only, no second link refresh | Eight owned controls0; helper lint/format/syntax0; no native operation by agent |
+| Pinned pnpm frozen path | dist/pnpm.cjs158986-159042 | Frozen mode validates manifests, then lockfileOnly writes wanted lock and returns before headlessInstall. Existing selected3 links are already refreshed; use --frozen-lockfile --lockfile-only | Source inspected/saved; no new config/preload or discovery framework. All prepared hashes must stay unchanged |
+| Existing proof/status | Cold installed60/10 and Helmet5/1 checks from actual operator,10 type projects/18 HTTP tests, source/contracts/workspace | Retain for unchanged inputs; no new broad/real database/build/scanner/image proof | Mark cleanup pending only native frozen result and review; update4 status owners with next command |
+
+Expected next proof: one Salar-owned frozen metadata validation with offline/
+ignore-scripts/child-concurrency1/fetch-retries0, preserving current lock bytes and
+all prepared inputs. This deliberately returns before linking/build execution;
+the previous native update already refreshed the selected3. Frozen acceptance
+remains pending until actual exit/result; no repeated full backend batch/install.
+
+### Frozen metadata handoff preparation result
+
+Fresh frozen-check-OacbGU uses the previously proven one-use frozen runner with
+the same3 selected projects and current a4319ae... lock. Required flags include
+both frozen-lockfile and lockfile-only, offline/ignore-scripts/child-concurrency1/
+fetch-retries0; conflicting non-frozen mode is rejected. No preload, retries or
+extra stage. Source inspection shows frozen manifests are checked before the
+lockfile-only early return; this may rewrite identical wanted-lock bytes but
+returns before headless linking. Every prepared hash, including lock, must match.
+
+Eight owned fake-pnpm controls pass0: success, frozen failure, unexpected
+selection, stale input, unexpected lock mutation, missing frozen flag, conflicting
+non-frozen mode and missing offline flag. Success/failure/mutation reruns launch
+no second validation. Unexpected changed lock is preserved, not reset. These
+are helper controls, not actual frozen package-manager acceptance. Two helper
+files pass scoped lint/format0 with0 errors/warnings; PowerShell parse0. No
+native pnpm/install/build/runtime operation by the agent in this preparation.
+
+Gate1 revisited: only4 status documents and ignored review/preparation artifacts
+change now. Original3 cleanup manifests remain exact and all app/contract/graph/
+assertion/runtime library bytes stay unchanged. Prior raw operator files/hashes
+and both locks are retained. All12 D tasks and remaining maintenance/B0 limits
+remain visible. Do not repeat the old update or the accepted broad4-command run.
+
+```text
+Status: LOCK_SCOPE_REVIEWED_FROZEN_METADATA_PENDING.
+Reviewed native result: selection/update/policy/Helmet0, one generation, selected3,18 importers,250 immutable inputs unchanged. Only3 stub edges/unused stub records and one unused peer annotation removed; no versions/integrities/resolved dependency values changed.
+Installed proof: full current policy0/60 matching modules/10 matching constructors/0 issues; Helmet5 consumers/1 physical8.1.0 module/unchanged bytes; local stub links0. Earlier10 type projects/18 HTTP tests and unchanged source/contract/User evidence retained.
+Next: Salar runs frozen-check-OacbGU/operator-commands.ps1 once. Frozen+lockfile-only validates manifests and returns before linking, with unchanged prepared/lock hashes required. Actual native frozen exit PENDING.
+Cheap gates:8 helper controls0, helper syntax/format/lint0 errors/warnings, operator parse0; scoped diff/hash seal0 in new receipt. No native package-manager operation by agent.
+Stop: first error/input or lock change/used marker; preserve evidence/current state. No retry/download/cleanup/revert, no second dependency refresh, no broad suite/build/scanner/Web task.
+Readiness: READY_FOR_STUB_FROZEN_METADATA after final input seal. This is frozen metadata consistency, not full D5/security/image/runtime/B0 acceptance.
+```
+
+### Helmet stub cleanup accepted - frozen result reviewed
+
+Salar's frozen-check-OacbGU/operator-40f0fb24-7644-488b-abca-f148e70675fc completes
+once: selection0/frozen-metadata0, Scope3 of19 workspace projects,935ms,
+stderr empty. All282 prepared hashes match at review, including the unchanged
+a4319ae177f7c044e688c35c379879fd96f41dac01ad4e1b120ce0fbfe010572 lock. Native
+result records no error/signal/changed input. The marker is consumed; no retry.
+No additional dependency linking/build/lifecycle stage is run by this frozen
+metadata mode. Prior refreshed-link installed checks remain valid unchanged.
+
+**HELMET_STUB_CLEANUP_ACCEPTED.** The3 dev declarations/importer edges and unused
+stub package/snapshot are removed, with the reviewed incidental peer annotation
+normalization. Helmet itself remains8.1.0/^8.1.0,5 consumers/1 identical runtime
+and type provider. Three obsolete stub links are absent. Actual post-update
+backend policy passed0 with60 matching modules/10 matching constructors/0 issues.
+Retain10 candidate type projects0,2 HTTP-policy/wiring suites18 tests0, original
+User6/6/source/preflight/client/Prisma/195 tooling proofs for their recorded inputs.
+No middleware/source/contract/test/assertion/rule/workspace/version change or
+blanket skip. Native metadata/frozen evidence does not certify running images,
+full application/native SQL suites, current security clearance or all D5.
+
+Independent acceptance and raw-log/input hashes:
+d5-stub-review-ZEDIIn/accepted-i5a3an/acceptance.json. Preserve every prior
+before/after lock, receipt, failed/unused helper and consumed marker. No cache
+deletion or repeated broad suite is necessary for this cleanup.
+
+Documentation-only Gate1 update:
+
+| Owner | Consumer | Action/reason | Check/status |
+| --- | --- | --- | --- |
+| current-focus | Active/verified/next action, D5 Helmet checkbox/all12 D tasks | Mark only Helmet-stub cleanup accepted; retire frozen-run instructions and retain remaining D5/D6-D12/B0 | Exact282 hash result and accepted input snapshot; final document/diff checks |
+| AI_CONTEXT/TODO | Resume checkpoint/adopted maintenance order | Record consumed frozen proof and no further operator action for this cleanup; preserve unresolved optional SWC/transitive/support/security/per-owner work | No new version/strategy/architecture decision |
+| This report/ignored assessment | Actual operator logs/lock/native scope | Retain exact exits/counts/lock identity and limits; run no implementation/suite/install/runtime command by agent | Raw operator files remain unchanged; no source edits now |
+
+```text
+Status: HELMET_STUB_CLEANUP_ACCEPTED; D5 overall IN PROGRESS.
+Actual final proof: Salar selection0/frozen-metadata0,3 projects,935ms,stderr empty;282 protected hashes0 mismatches, locka4319ae... unchanged. Both update/frozen markers consumed, no retries.
+Installed/behavior evidence: actual post-link policy60/10/0 issues and Helmet5/1/8.1.0/identical bytes;3 stub links absent;10 type projects/18 HTTP tests0 retained. Original contracts/User/Prisma/tooling evidence retains its scope.
+Changes now:4 status documents and ignored acceptance only. No implementation/manifest/lock/config/dependency edit or suite/install/Docker/native/scanner action by agent.
+Next operator action: NONE for this cleanup; preserve evidence and do not repeat completed commands.
+Next D5 work: separate read-only optional SWC peer/helper disposition and remaining transitive/support/security/per-owner evidence review before consequential proposals. No automatic upgrade/override/removal or deferred work restart.
+Limits: all D6-D12/B0/native data/current scoped security/final image gates and D4/F4/Glob10/Web exclusions remain unchanged.
+```
+
+## November 18 scope check - C1 follow-ups, D6 Redis and owner proofs
+
+Request: check the two open entries left under "Immediate blocker and operator
+verification" and establish whether they were deferred before choosing next work.
+This is a read-only evidence/configuration audit plus documentation reconciliation;
+no implementation, dependency, suite, install, build, Docker or Redis operation.
+Git remains agent/f2-quality-reproducibility at
+e68ea24a529dad9a99104be9a75e038475786345 with131 pre-existing modified/untracked
+paths. Preserve all existing work, raw evidence and consumed markers.
+
+Classification: **stale documentation placement**, with explicitly pending
+verification. No new application/runtime defect was established. Neither entry
+is an immediate failure of the accepted C1 four-command gate. Redis was explicitly
+parked under D6 in the frozen-repair review; the generic owner-proof entry was not
+a blanket waiver or a requirement to run every application suite now.
+
+Evidence: .ci-evidence/dependency-review/d5-command-discovery/2026-11-18/
+scope-check-NLpSUR/before.json. It records69 exact inspected paths/config hashes,
+11 owners' declared build/test selections, their hook map, retained receipt hashes
+and a pre-edit preservation baseline. Compared with the accepted Helmet282-input
+snapshot,278 hashes still match; only the4 subsequently reconciled status docs
+differ. Current lock is unchanged at
+a4319ae177f7c044e688c35c379879fd96f41dac01ad4e1b120ce0fbfe010572.
+
+### Scope and proof ownership
+
+| Concern | Actual retained evidence | Remaining proof / owner |
+| --- | --- | --- |
+| C1 dependency identity and original User regression | post-repair-LQ15o0/post-repair-receipt.json: installed policy0,18 projects/60 matching framework modules/10 matching RpcException constructors; original User6/6 exit0, no skipped/weakened assertions. Later stub acceptance retains the same installed identities | Accepted host C1 boundary; no new failure in this scope check. Do not repeat unchanged proofs |
+| Redis alignment's focused consumers | Same receipt:8 configured type projects0; six scoped lint files0; grpc-auth pure/memory23, Auth mocked lifecycle3, Gateway mocked readiness2 and User6,34 tests/5 suites exit0 | These are not native Redis data proofs. Retain them; D6 owns the remaining native behavior acceptance |
+| Four-command operator gate | four-command-acceptance-Pgy7Cu/operator-review.json: lint0/21-of21/18 cached/1071 retained warnings; tooling168/dev16/graph11,195 tests0/0 skipped; original231 hashes matched | Accepted command/host-tooling boundary. Real fixture compiler/cache/injection tests do not certify all real application or image workflows |
+| Compiler/test/contract/client and narrow owner corrections | Earlier operator-gates-review.json: source0/21 cached tasks, test types15 projects/231 files/0 errors, preflight4 suites/24 tests0; client build/50 tests/browser/RN and individual owner lint/type/behavior/emitted-output receipts remain indexed in this report | Keep their exact scope. No fresh all-application build/live-suite claim. For each remaining D5 change, identify any actually required missing/invalidated owner proof before D5 closure or handoff; do not invent or blindly repeat a broad gate |
+| Helmet-stub cleanup | accepted-i5a3an/acceptance.json: frozen selection0/metadata0,282 unchanged inputs, installed60/10 retained;10 candidate type projects0, HTTP-policy/wiring18 tests0; runtime Helmet8.1.0 unchanged | Accepted. No replacement, install or further suite required for this cleanup |
+| Auth native Redis data | apps/auth-service/test/redis/auth-redis.service.spec.ts contains8 real Redis cases: token versions, disable/expiry, logout invalidation, concurrent refresh rotation/replay, single/all-device revocation. beforeEach and afterAll call flushdb; default localhost:6379/DB15 | **PENDING D6**, previously parked pending an explicitly owned reviewed disposable Redis instance. Salar runs only the named suite after target/config/env/connection-failure preparation. No native result exists for the current alignment; absence is not an observed runtime failure |
+| Final packaging and integrated behavior | No new real owner image, running-service, release or current CI proof was produced here; source checks and historical D7 host/native acceptance do not establish those | Stable cohorts precede D8 grouped packaging/parity and applicable missing owner/native proofs; B0 owns integrated commerce/demo/recovery/release evidence. Required D5 regressions cannot simply be reassigned to D8 to hide a gap |
+
+### Configuration and target review
+
+- Auth's existing jest.config.ts selects test/**/*.spec.ts except *.e2e.spec.ts;
+  it has no globalSetup, but loads dotenv/config and test/jest.env.ts. The latter
+  sets HTTP/gRPC/S2S fixture defaults, not an owned Redis target. The broad Auth
+  selection includes the native data file and the separate
+  test/redis/legacy-family-evidence.spec.ts. That migration suite requires
+  AUTH_MIGRATION_TEST_REDIS_PORT; it is not the eight-case D6 proof and is not
+  resumed by this review or by a later targeted Auth Redis handoff.
+- The native data file takes REDIS_HOST, REDIS_PORT, AUTH_REDIS_TEST_DB and optional
+  AUTH_REDIS_TEST_PASSWORD. A different logical DB on an existing shared Redis is
+  not the proposed disposable target. Review environment isolation, exact
+  runTestsByPath selection, explicit readiness, connection/failure bounds and one
+  total operator attempt before handoff; do not rely on inherited dotenv values
+  or start the broad suite against localhost defaults. No target is selected now.
+- User, Settings, Media, Taxonomy, Product, Blog and Order standard jest.config.ts
+  files use test/setup/wait-for-services.ts as globalSetup. These hooks wait for
+  live endpoints (Media also checks HTTP readiness). A filename filter does not
+  remove those hooks. Existing jest.unit.config.ts files provide the separate
+  unit selections used by retained focused proofs; inspect both selection and
+  test bodies before any future run. Realm, Authority and Gateway configs do not
+  declare globalSetup; that fact alone does not certify every test as pure.
+- Each of the11 backend package.json build/test scripts, available Jest configs,
+  nest-cli.json and tsconfig.build.json was inspected through the existing root
+  backend inventory. No excluded application directory/manifest was inspected.
+  Auth's build is explicit tsc; other app scripts use nest build. This adds no
+  active SWC execution claim or new compiler/support decision.
+
+### Documentation consumer map and next course
+
+| Consumer | Change or unchanged reason |
+| --- | --- |
+| docs/current-focus.md | Rename historical C1 verification heading; move native8 to D6; keep required change-specific owner proofs open under remaining D5, with completed scope audit and explicit limits |
+| AI_CONTEXT.md / TODO-ALTERNATIVE.md | Align resume ownership/order with this audit; no gate waiver, new operation or phase reordering |
+| This report / ignored scope evidence | Preserve exact source/config/receipt paths and observed proof limits; record final documentation/preservation checks |
+| Application/shared source, manifests/lock, tests/configs, scripts/CI/Docker, generated contracts | Unchanged. No production behavior/contract/dependency change, so no new lint/types/preflight/application/build/native run is justified for this documentation-only slice |
+
+Next agent work remains bounded D5 disposition: optional SWC peer/helper review,
+then affected transitive/override/support/current scoped security ownership and
+their exact consumer/proof requirements. Present consequential corrections for
+review before editing dependencies. Finish required D5 regressions against the
+accepted final cohort; retain passing unchanged receipts. D6 then owns runtime
+cohort acceptance and the carried Auth native8 proof on its reviewed disposable
+target. D8 packaging, D9-D12 closure and B0 remain later required gates. This does
+not resume F4, ClamAV, Glob10 or legacy Web work or choose an admin architecture.
+
+No operator action is required for this scope check. No broad/live/native command
+is handed off; preparation readiness for any such later proof remains separate.
+
+```text
+Status: TWO_ITEM_SCOPE_RECONCILED_DOCUMENTATION_ONLY; D5 still IN PROGRESS, native Redis still PENDING D6.
+Verification: documentation/preservation audit exit0; git diff --check exit0 (existing AI_CONTEXT line-ending warning only).
+Preservation:282 protected inputs checked,278 unchanged and only4 status docs changed;69 inspected source/config paths and4 retained receipts unchanged;131 existing Git paths/branch/HEAD unchanged; locka4319ae... unchanged; all12 D tasks retained.
+Execution:0 suite/install/build/Docker/Redis/scanner operations; no implementation/dependency/config/test/assertion edits; no Web inspection or new permission gate.
+Next: agent-owned bounded D5 review/proof requirements; no current operator command. Later D6 native8 needs reviewed disposable target/preparation and Salar execution, not the broad Auth suite.
+Limits: no fresh security/runtime/image/CI acceptance or blanket deferral; D4/F4/Glob10/Web exclusions and D6-D12/B0 obligations retained.
+```
+
+## November 18 D5 remainder - SWC disposition and narrow tooling proposal
+
+Authorization: work down the remaining list. Analysis, disposable focused
+preparation and documentation proceed; Salar's earlier requirement still requires
+review before production dependency changes. No production manifest/lock/config/
+source/test edit, install, application suite, build, Docker or Redis operation.
+Git branch/HEAD remain agent/f2-quality-reproducibility /
+e68ea24a529dad9a99104be9a75e038475786345; preserve131 existing Git paths.
+
+Evidence: .ci-evidence/dependency-review/d5-command-discovery/2026-11-18/
+d5-remainder-JHfAnJ/. before.json captures protected inputs/current dirty files;
+swc-disposition.json, backend-graph-review.json, proposal.json and the one-line
+nx-candidate.patch hold the read-only findings and unpromoted candidate.
+
+### Findings and current attribution
+
+1. **Stale SWC finding wording, no current dependency correction required.**
+   Core1.16.22 declares optional helpers>=0.5.17, but its lock snapshot has no
+   helpers dependency and its physical peer slot is absent. Traversal from exactly
+   18 root/backend/shared importers resolves1200 snapshots with0 unknown edges and
+   no @swc/helpers snapshot. Node finds0.5.15 through the shared hoisted fallback;
+   it would not satisfy the range if selected, but is not a bound backend peer.
+   The actual installed pure Nest getBuilder function selects tsc for all11 owner
+   configs; Auth's build is explicit tsc. Four current core peer ranges agree.
+   Searches found no configured backend SWC builder/loader/externalHelpers or
+   ts-node SWC/transpiler route. Official [pnpm10 optional-peer semantics](https://pnpm.io/10.x/package_json#peerdependenciesmeta),
+   [SWC helper configuration](https://swc.rs/docs/configuration/compilation#jscexternalhelpers),
+   [Nest SWC activation](https://docs.nestjs.com/recipes/swc) and
+   [ts-node SWC activation](https://typestrong.org/ts-node/docs/swc/) corroborate
+   the local mechanism. Retain versions and settings. Review owned compatible
+   helpers and actual decorators/aliases/types/runtime proofs before activating
+   that path; do not claim SWC execution readiness or remove optional consumers
+   on the strength of a text search alone.
+2. **Stale unused root tooling declaration; retirement proposed, not applied.**
+   Root nx^21.5.3 is the sole in-scope parent of installed Nx21.5.3. Backend/shared
+   scripts/configs, scripts/, GitHub workflows/cache inputs, Docker/Bake and Turbo
+   have no Nx execution/import consumer. Root has no nx.json/workspace.json/
+   angular.json. The only other matches are the existing ignoredBuiltDependencies
+   Nx block and User's inert **/.nx Docker exclusion; retain both. Existing Turbo/
+   backend wrappers already own execution. The counterfactual root-declaration
+   deletion leaves1143 reachable snapshots,57 fewer, including removal of the
+   backend paths to exact minimatch9.0.3, yaml2.8.1 and clone1.0.4. This does not
+   predict physical store deletion or require deleting shared lock records still
+   owned outside the backend closure. Tradeoff: unconfigured ad hoc root Nx
+   commands would no longer be supplied after an approved installation. No new
+   build system, architecture replacement or cache cleanup is proposed.
+3. **Confirmed deprecated selected tooling dependency.** Jest-worker30.5.1 uses
+   @ungap/structured-clone^1.3.0 and resolves1.3.0, publisher-deprecated for potential
+   CWE-502. Its actual packMessage/unpackMessage calls use serialize(json:true)/
+   deserialize for child-process/thread fallback messages. Current compatible
+   release1.4.0 fits the existing range, keeps public exports and has0 dependencies
+   or install script. The reviewed [upstream deserializer](https://github.com/ungap/structured-clone/blob/df3b152a58afe238e6220548439d3fdf50003ad5/esm/deserialize.js)
+   and serializer retain constructor guards introduced in1.3.1 and improve own
+   __proto__, Error name/fallback, invalid-Date and negative-zero handling. Propose
+   a parent-range-respecting refresh to1.4.0, not a new declaration/override or
+   runner upgrade. No application exploitability or current security clearance
+   is inferred. First considered1.3.1 is only the publisher's minimum; reviewed
+   1.4.0 is the current existing-range target and is already cached locally.
+4. **Stale specific deepmerge security attribution.** The current
+   [GHSA-gcqx-w48m-w2h4 record](https://github.com/advisories/GHSA-gcqx-w48m-w2h4)
+   and saved GitHub API agree: withdrawn2026-11-16T18:55:38Z because it does not
+   describe a vulnerability. Retain deepmerge4.3.1 and its Jest/checker consumers;
+   no forced downgrade/replacement for this withdrawn advisory. Preserve historical
+   audit receipts. This resolves that attribution only; future scoped audit and
+   other advisories remain separate. The current npm metadata still lists4.3.1.
+
+### Parent ownership and unchanged consumers
+
+| Selected chain / exact consumers | Current observation | Action / proof obligation |
+| --- | --- | --- |
+| package.json devDependencies.nx; pnpm.ignoredBuiltDependencies; apps/user-service/.dockerignore; root scripts/Turbo/.github/Docker | Sole root Nx parent; no configured execution. Existing ignored Nx block is not a build allowance | Candidate removes only devDependencies.nx. Keep all script controls/inert exclusion. Approval before production edit; actual generated lock/install outcome pending |
+| apps/{auth-service,user-service}/package.json, nest-cli.json, TS/Jest configs; installed Nest/ts-node/Nx/minimizer-webpack-plugin metadata and selected implementation | Direct SWC0.8.2/1.16.22 pins remain; Nest/ts-node/Nx/minimizer optional contexts traced; minimizer defaults to Terser, ts-node SWC requires explicit activation | No dependency/config change for the optional omitted helper; no new test/guard framework or SWC native/compiler execution |
+| jest-worker30.5.1 -> structured-clone1.3.0; Jest reporter/haste-map/runner transform consumers from the saved graph | Active message serializer; existing parent range accepts1.4.0 | Proposed single-package compatible transitive refresh. Target IPC/security/edge-value proofs and installed policy/frozen result pending; no candidate execution yet |
+| test-exclude7.0.2 -> Glob10.5.0/minimatch9.0.9; Jest coverage parents | Current test-exclude8.0.0 metadata uses Glob13; that is a parent major, not an authorized global override | Keep supported parent ownership/compatibility review open; Glob13 proof retained, blocked Glob10 prototype stays untouched |
+| Nx -> minimatch9.0.3; ESLint/TS-eslint/Glob/Jest/checker/Nest matcher edges | Other selected minimatch versions3.1.5/9.0.9/10.2.6/11.0.5/11.0.8 remain distinct | Nx candidate addresses one exact path. Known [minimatch ReDoS ranges](https://github.com/advisories/GHSA-3ppc-4f35-3m26) include9.0.3; other current advisories/paths need attribution, no blanket fixed/clear claim or forced major |
+| js-yaml3.15.2/4.3.2/5.2.3, YAML2.8.1, clone1.0.4 | Parents recorded exactly in backend-graph-review.json; Swagger5.2.3 override remains | Nx counterfactual removes YAML2.8.1/clone1.0.4 from backend closure. Do not flatten valid major contexts or change Swagger/runtime contracts |
+| SWC CLI0.8.2 -> bin-wrapper14.5.2 -> downloader16.3.1; Piscina4.9.4 | Current CLI/wrapper/downloader metadata matches selected versions; Piscina5.3.2 exists outside parent's ^4.3.1 range | Retain accepted4.9.4 correction; no forced Piscina major/download operation. Handlebars4.7.10/shell-quote1.12.0 prior corrections remain recorded |
+| fork-ts-checker-webpack-plugin9.1.0 -> node-abort-controller3.1.1/deepmerge4.3.1 | Polyfill remains deprecated; current checker9.2.0 still declares both | Supported parent disposition remains open. New checker minor is not justified solely by the withdrawn deepmerge advisory; no polyfill rewrite/global override |
+| scripts/check-backend-dependency-policy.mjs; existing backend test registration; app/shared/runtime/contract/generated consumers |21-name policy excludes Nx/clone; no framework/API/contract source changes | Retain every assertion. Actual installed60/10 guard before dependency handoff/after install; repeat only invalidated consumer proofs, not all accepted suites/preflight by default |
+| packages/config HTTP/Helmet consumers, original User tests, D7 clients, image/CI/native artifacts | Unchanged inputs; selected cleanup is root development tooling | Retain accepted Helmet/type/HTTP/User/contract/client/Prisma evidence. No native Redis/image/runtime health claim; D6/D8/B0 own their remaining proofs |
+| current-focus, AI_CONTEXT, TODO and this report | Resume instructions previously requested SWC correction and carried withdrawn deepmerge as unresolved | Record evidence-backed no-change/attribution dispositions and concrete pending proposal; no phase waiver or Web investigation |
+
+### Focused preparation, limits and pending decision
+
+- Actual installed pure Nest selector probe: exit0,11 tsc selections;4 SWC core
+  peer semver checks0. Backend graph/candidate semantic check0:18 importers/1200
+  snapshots/0 unknowns; root manifest candidate deletes exactly one dev declaration.
+  All onlyBuiltDependencies/ignoredBuiltDependencies stay exact, including Nx and
+  the unapproved watcher control. No production file is promoted.
+- Disposable existing Jest-worker fixture: syntax0;4 actual process/thread cases0
+  for rich cyclic/BigInt/Map/Set/Date/RegExp/typed-array fallback messages and exact
+  thrown RangeError rejection. One worker per transport, maxRetries0, bounded
+  timeout, no application startup/env loading/service connection. First fixture
+  assertion incorrectly assumed1.3.0 preserves returned TypeError subtype; source
+  shows it serializes the Error tag. Preserve worker-baseline.cjs.first-attempt
+  and worker-baseline.log.first-attempt. Correct baseline requires exact Error;
+  target1.4.0 still requires exact TypeError, not a weakened target assertion.
+- Candidate cache review0:16 files present and match their pnpm CAS SHA512 hashes,
+ 0 missing/mismatched; target has0 dependencies/install scripts. This checks cache
+  contents, not installed/candidate behavior or a frozen result. Metadata-only
+  network reads fetched no package tarballs. One1.3.0 registry metadata request
+  timed out and was not repeated; installed1.3.0 metadata/source supply the baseline.
+- Pinned pnpm10.17.1 update help0 and source162766-162793/152472-152475 inspected:
+  bare package name with depth>0 activates updateMatching; preserve parent ranges,
+  no --latest/global override. Exact selection/offline lock/refresh handoff still
+  requires preparation after review; do not send an unguarded update/install.
+
+Pending proposal: approve the one-line unused root Nx retirement and prepare an
+offline, scripts-disabled, one-attempt/no-automatic-retry Salar-owned targeted
+structured-clone1.4.0 lock/refresh proof. Application manifests/runtime/compiler/
+runner pins, workspace membership, all existing tests and build-script controls
+stay unchanged. Generated-lock review, candidate behavior, actual installed policy
+and frozen acceptance remain pending; no operator command is ready at this point.
+Remaining matcher/coverage/override/support/scoped security dispositions and
+D6-D12/B0 stay open. No scanner/F4/Glob10/Web work or admin architecture decision.
+
+### Approved narrow changes and remaining cheap preparation
+
+Salar explicitly approved both reviewed changes: remove only the unused root Nx
+dev declaration, retain every build-script block, and prepare the existing-range
+structured-clone1.4.0 refresh. Apply exactly the saved one-line candidate; no app
+manifest, framework/compiler/runner pin, source/config/test/override/membership
+change. Salar owns the later offline/scripts-disabled native operation, one total
+attempt/no automatic retry. Filtered lock-only pnpm behavior can refresh selected
+links; prepare and label a lock-and-selected-links update, not a metadata-only
+promise. Exact selection/input/scope/post-change checks must pass before handoff.
+
+Additional read-only remainder evidence: override-edge-review.json maps all18
+selectors:10 have current backend edges,8 do not. Inactive in this closure:
+@aws-sdk/xml-builder>fast-xml-parser, fstream, npmlog, gauge, are-we-there-yet,
+inflight, node-domexception and rimraf. No override is removed: inactivity here is
+not a complete D10 retirement review or a claim about excluded owners. Accepted
+Ajv/Prisma/Swagger/runtime corrections stay exact.
+
+tooling-support-review.json records the installed TS6 bridge: TS6.0.3 is inside
+ts-jest29.4.15's >=4.3 <7 and typescript-eslint/parser8.72.2's >=4.8.4 <6.1.0
+ranges. The parser's actual warning implementation uses that same range;
+ts-jest permits Jest^29 || ^30 and the parser permits ESLint^8.57 || ^9 || ^10.
+Six paired selected-package peer checks pass0. Keep Jest30.5.2/ESLint10.14.0 and
+the accepted compiler/semantic/type/runner proofs. TS7 would exceed both current
+TS peer ceilings; no automatic upgrade/replacement or warning suppression.
+Initial metadata lookup from root failed because root does not declare
+typescript-eslint; the corrected Auth-owned resolution passes. This was a probe
+context error, not a missing dependency or application suite failure.
+
+### Approved edit and one-use operator preparation result
+
+Only root package.json's nx^21.5.3 dev entry was deleted; the file matches the
+reviewed candidate byte-for-byte. Every pnpm build-script control and all18
+overrides remain exact. No app manifest/source/config/test/contract/membership
+or other dependency pin changed. Current lock is still a4319ae... and intentionally
+awaits the named update; clone1.3.0 is still installed. No agent install/update.
+
+Dynamic consumers were revisited: scripts/docker/backend-build-graph.mjs175-180
+copies root packageManager/pnpm policy into fetch metadata, not root dev packages.
+Its actual pruning test459-484 follows only workspace: root-tooling dependencies;
+Nx's registry range is not in that inventory. Backend wrapper/CI/Docker imports,
+21-name dependency guard and all existing assertions stay unchanged. Root cache
+identity will change as intended; no fresh image/build or all-suite claim.
+Existing source/test/contract/client/Helmet/Prisma receipts retain their scopes.
+
+Fresh preparation is d5-remainder-JHfAnJ/refresh-preparation-r3yeYA/:
+
+| Applicable gate | Exact result / remaining limit |
+| --- | --- |
+| Native pinned pnpm selection | list0: exact18 root/backend/shared names and paths,0 excluded project selected; no task or install. Explicit filters are reused for mutation/frozen validation |
+| Current installed C1 policy | Actual cold CLI0,18 projects/60 matching framework module identities/10 matching RpcException constructors/0 issues after the root-only edit; target refresh still pending |
+| Target cache/resolver |16 candidate files match pnpm CAS SHA512; local abbreviated registry metadata knows latest1.4.0 and matching integrity. Read-only0, no network fallback/package download. Metadata fingerprint checked before any mutation |
+| Hooks/controls | No local pnpmfile hook; pinned pnpm local/global-pnpmfile config probes0/undefined. Root lifecycle hooks empty. All onlyBuiltDependencies/ignoredBuiltDependencies unchanged; app postinstalls disabled by ignore-scripts |
+| Helper syntax/lint/PowerShell | Four disposable JS helpers parse0 and recommended Node ESLint0 errors/0 warnings; PowerShell wrapper parse0. No production tooling/config framework added |
+| Fake executor safety |12 isolated scenarios0 plus consumed-repeat block: success; partial update failure; wrong selection; Nx retained; wrong target; unrelated importer; changed protected input; unsafe flags; failed policy; mismatched module identity; frozen lock write; changed offline metadata. Failures stop later stages, update/frozen counters never exceed1. No actual package manager or production file mutation by these controls |
+| Real-data expected delta | In-memory simulation0 against the actual1200-snapshot lock: only root Nx importer removal plus worker's range-compatible clone edge gives expected1143 backend snapshots,0 unrelated changes. Not a generated/native candidate |
+| Retained/new behavior | Existing worker4 IPC baseline0, first fixture source/failure preserved. Target1.4.0 IPC/Error/constructor/prototype/edge-value behavior remains PENDING after Salar's update; no app suite or broad195-test rerun |
+| Contracts/generated/runtime | No HTTP/RPC/protobuf/OpenAPI/generated-client input changed; no contract preflight repeat justified for this slice. D6 native Redis, D7 final image parity/D8 and B0 remain pending |
+
+Use one **ordinary targeted update**, not lockfile-only generation followed by an
+uncertain link state. Bare @ungap/structured-clone name with depthInfinity/no-save
+activates pinned updateMatching and respects the parent's ^1.3.0 range; --latest
+and unrelated package parameters are rejected. Exactly18 selected projects,
+offline/ignore-scripts/child-concurrency1/network-concurrency1/fetch-retries0,
+one update attempt with120s bound. No preload or new permanent configuration.
+Post-validation requires exact18 importer delta (root Nx only), expected backend
+closure/package metadata/snapshots (worker clone edge only), unchanged lock settings/
+overrides, actual installed60/10 agreement and clone1.4.0/one copy across13 direct
+Jest owners. No broad Web preservation ledger or manual frontend inspection.
+
+Then run one offline frozen+lockfile-only metadata validation, whose pinned path
+returns before headless linking, and require identical generated-lock bytes. This
+is validation, not a second install or a retry. Both stages preserve before/after
+locks/logs; any failure/timeout/input/scope mismatch stops. The atomic consumed
+marker prevents another attempt; no automatic retry/download/cleanup/revert.
+
+Handoff readiness: **READY_FOR_TOOLING_REFRESH**, a named approved dependency
+operation with native/target behavior explicitly pending. The receipt is sealed
+after these4 status documents; no known cheap preparation failure remains. This
+does not accept a generated lock, new candidate behavior, security/image/runtime
+health, all D5, or any broader suite. Salar runs operator-commands.ps1 once and
+returns output/Evidence; agent reviews actual delta and target focused behavior.
+
+Target proof preparation is also saved: worker-baseline.cjs with exact1.4.0
+expectations and check-target-edge-cases.cjs (11 guarded constructor/prototype/
+direct-negative-zero/invalid-Date/Error cases). Syntax0 and scoped Node lint across
+these3 owned CJS fixtures0 errors/0 warnings; no target code executed. Combined
+target15-case behavior acceptance remains pending, not replaced by cached source
+inspection or the four-case existing1.3.0 baseline.
+
+```text
+Readiness: READY_FOR_TOOLING_REFRESH, approved named dependency correction only.
+Changes: one approved root dev declaration removed plus4 status documents; all application/source/contract/test/build controls/workspace membership preserved. Existing131 Git paths/branch/HEAD retained, root locka4319ae... still unchanged before operator execution.
+Preparation: actual selection0/18/no excluded project; installed policy0/60 modules/10 constructors; worker baseline4 cases0;12 fake safety scenarios/repeat block0; real-data delta simulation0/1200-to1143;4 operator helpers syntax/lint0;3 future-proof CJS files lint0/target syntax0;PowerShell parse0;candidate cache16 and offline metadata0;diff check0.
+Next necessary operator action: run refresh-preparation-r3yeYA/operator-commands.ps1 once. One ordinary targeted offline/scripts-disabled update, then one frozen metadata validation; no retry/extra install/download/cleanup/revert.
+Pending: actual lock/link/frozen results, generated-scope review and target15 behavior cases. No full D5/security/native/image/CI/B0 acceptance; remaining matcher/coverage/override and D6-D12/B0 work remains visible.
+```
+
+## November 21 resume - app restart and D5 command preparation correction
+
+Salar requested restarting the backend and continuing the previously approved
+refresh, then reviewing/publishing the backend checkpoint. This authorizes the
+bounded existing-app restart, not an agent dependency installation, rebuild,
+data reset, scanner operation or a new dependency decision. Existing D4/F4/
+Glob10/Web exclusions, D6 native-data and D8/B0 proof ownership stay in force.
+
+Git remains agent/f2-quality-reproducibility at
+ e68ea24a529dad9a99104be9a75e038475786345:131 dirty paths (128 non-Web,3 Web),
+no staged paths, no commit/push/reset/clean. Publication of the reviewed backend
+checkpoint after refresh is explicitly approved; excluded Web edits remain local.
+33 existing unpushed commits were identified in the previous shipping review.
+No main merge or PR is prepared: the existing PR workflow selects Web tasks;
+pushing the current branch does not itself establish CI or release acceptance.
+
+### Confirmed preparation defect and preserved failed attempt
+
+The consumed November18 refresh-preparation-r3yeYA invocation is
+operator-2717e458-3a39-4ed3-a639-b1a8d3a8c319. Selection exited0 for exact18 names/
+paths, then tooling-refresh exited1: pinned pnpm update rejects
+--workspace-concurrency=1, --no-frozen-lockfile and --child-concurrency=1.
+It failed at option parsing before update dispatch/resolution/link refresh;
+installed-policy/clone/frozen stages never ran. The lock remains
+ a4319ae177f7c044e688c35c379879fd96f41dac01ad4e1b120ce0fbfe010572.
+
+Before this documentation correction all368 old sealed inputs and the offline
+resolver metadata hash matched. All18 saved raw failure/helper/marker/receipt
+hashes are retained in refresh-recovery-QpL8Nv/preserved-attempt-inputs.json.
+Never rerun, reset, remove or rewrite that consumed handoff. Root's approved
+one-line Nx declaration edit remains; clone1.3.0 is still installed. No agent
+install/update, retry, network fallback, cleanup or revert was performed.
+
+Root cause: the prepared argv borrowed install options for update, while a fake
+executor did not validate the pinned command's option table. Native --help also
+returns0 before unknown-option rejection, including for the old invalid argv;
+that output is not parser eligibility evidence. This is an agent command-
+preparation defect, not a runtime application failure or an Nx/clone test result.
+
+### Impact and corrected scope
+
+| Changed owner / boundary | Exact affected consumers inspected | Disposition and evidence |
+| --- | --- | --- |
+| Disposable run-tooling-refresh.mjs and plan.json | refresh-recovery-QpL8Nv/operator-commands.ps1; check-controls.mjs; operator-receipt.json | Remove exactly the three invalid update options; reject their reintroduction and require exact equality with the real native parser proof. Same18 explicit filters, bare clone package parameter, depthInfinity/no-save/offline/ignore-scripts/network-concurrency1/fetch-retries0. No new production tool/configuration |
+| Pinned pnpm10.17.1 update/install boundary | Installed dist/pnpm.cjs update rc/CLI option table162553-162610; update handler162766-162793; install handler161290-161308; core defaults157701/frozen condition158807 | Update directly calls installDeps and does not use install handler's CI-derived frozen default. Current frozen/prefer-frozen configuration both undefined under hosted flags. No replacement configuration or unsupported frozen update flag needed. Supported child/frozen flags retained only for later install metadata validation |
+| Exact lock/installed acceptance | validate-lock-delta.mjs; check-installed-clone.mjs; scripts/check-backend-dependency-policy.mjs; original User assertions | Validator/installed clone checker byte-identical to old reviewed versions. Preserve1200-to1143 expected backend closure, exact importer/package/snapshot/settings/override assertions,60 matching modules/10 constructors and13 direct Jest owners/one clone1.4.0. Actual post-refresh results pending; no assertion removed |
+| Proof controls / marker | check-controls.mjs; native-parser-proof.json; frozen-parser-proof.json; preserved-attempt-inputs.json | Existing12 scenarios plus invalid workspace/frozen/child flags and argv drift =16 passing controls; consumed repeat still blocked. Native zero-target probes establish actual option eligibility; synthetic executor remains orchestration evidence only |
+| Root package.json / downstream commands | Saved package-without-nx.candidate.json; backend graph/CI/Docker command review and old368 inputs | No further implementation change. Root matches approved one-line Nx deletion; all build-script controls/app manifests/overrides/membership unchanged. Previous source/test/contract/client/Helmet/Prisma/C1 receipts retained for unchanged inputs |
+| Status and workflow owners | docs/current-focus.md; AI_CONTEXT.md; TODO-ALTERNATIVE.md; this report; docs/testing/pre-suite-checklist.md | Replace stale ready command with corrected handoff, record failure/prevention, fresh bounded runtime evidence and conditional backend publishing authority. Preserve D1-D12/B0 and explicit deferrals |
+| Existing backend restart | package.json nebula.backendServices; packages/config/src/health.ts; scripts/backend.mjs readiness owner; observed Docker project/container metadata | Select exact11 already-running app IDs from authoritative inventory, restart existing images once, check health and all11 readiness URLs. Do not call boot/build/install/provision or restart any infrastructure/scanner |
+| API/generated/native/image consumers | No HTTP/RPC/proto/OpenAPI/client/SQL/Prisma or app source input changed | No repeat contract/preflight/195 tooling/all-owner suite. D6 Auth Redis8 owned-disposable-target proof, D8 image parity and integrated B0 remain pending. Restart is not host-source deployment |
+
+### Fresh focused verification
+
+Evidence under d5-remainder-JHfAnJ/refresh-recovery-QpL8Nv unless stated:
+
+- Four disposable helpers format/syntax/scoped recommended Node lint: exit0,
+  0 errors/0 warnings. PowerShell wrapper parse0.
+- check-controls.mjs: exit0,16/16 owned scenarios; repeated successful marker
+  blocks execution with counters unchanged. At most1 update/1 metadata stage;
+  zero actual package-manager operations or production writes in controls.
+- Retained native-parser-proof.json: proof exit0. Old exact options give CLI1/
+  unknown options; corrected options with one unique nonmatching filter give
+  CLI1/no projects matched before update dispatch. Pinned CLI/source hashes are
+  unchanged; corrected production argv is sealed to this proof, not help text.
+- Frozen metadata parser probe: proof exit0, expected CLI1/no projects matched
+  before install/resolution. All supported frozen metadata options accepted.
+- Refreshed offline-and-config-review.json: exit0, Node24.22.2/pnpm10.17.1,
+  all16 cached target files still match CAS integrity, no dependencies/install
+  script; abbreviated metadata still selects1.4.0 with reviewed integrity.
+  frozen-lockfile/prefer-frozen-lockfile configuration probes0/undefined under
+  CI=true/GITHUB_ACTIONS=true. No candidate code executed or download/install.
+- Prior actual exact18 selection, installed cohort60/10/0 issues, worker baseline
+  process/thread4 cases and real-lock1200-to1143 counterfactual retain their
+  unchanged-input scope. Actual target15 cases and generated lock/install/frozen
+  outcomes remain pending, not replaced by source/cache/parser/control proofs.
+
+### Requested existing-app restart - fresh local observations
+
+Evidence: .ci-evidence/dependency-review/d5-command-discovery/2026-11-21/
+resume-oYeJqz. Docker daemon probe0, server28.4.0. Read-only preflight found all11
+backend apps already running/healthy. One docker restart --time 30 over their
+verified existing IDs exited0 in31.234s. All5 other running dependencies
+(PostgreSQL, Redis, Realm Redis, Seaweed and scanner) retained exact StartedAt;
+all16 running container/image identities remained exact. Stopped seaweed-init
+and legacy MinIO stayed stopped. No Compose recreation/build/pull/exec/data reset.
+
+First verification recorded all11 HTTP readiness200/status ok while Docker had
+7 healthy/4 still awaiting scheduled startup checks; its early assertion exit1
+is preserved in runtime-verification.json. Final-health observation exited0:
+11/11 apps healthy, all16 running healthy, same images/IDs and unchanged5 infra
+start times. This is fresh readiness for existing images at this checkpoint,
+not source/lock/image parity, native-suite, security, latest-CI or B0 acceptance.
+No scanner content/update/troubleshooting operation was performed.
+
+### Corrected named-proof handoff receipt
+
+Requirement/finding: complete the already-approved Nx declaration retirement and
+compatible Jest-worker clone1.4.0 refresh; fix only the confirmed CLI-preparation
+failure before the Salar-owned package operation.
+Changed files/impact: table above;5 documentation/workflow files and ignored
+operator proof files only in this resume. All prior131 Git paths remain preserved;
+no additional app or dependency implementation edit.
+Format/syntax/lint/types:4 helper syntax/lint0, PowerShell parse0, diff check0;
+no typed application inputs changed, so retain prior relevant type passes.
+Focused behavior:16 controls/repeat block0; actual zero-target option proofs0;
+worker1.3.0 baseline4 retained; target1.4.0 process/thread4 plus edge11 pending.
+SQL/native/runtime: no SQL or native-suite input change; requested existing-app
+restart0/11 readiness200/11 healthy. D6 Redis/native data proof still pending.
+Source/image drift: no image build/promotion, existing image IDs exact;
+current host changes are not certified or deployed by this restart.
+Limitations/deferrals: D5 matcher/coverage/override/support/owner/security work,
+D6-D12/B0, D4/F4/Glob10/Web exclusions remain visible. No all-suite clearance.
+Next command: refresh-recovery-QpL8Nv/operator-commands.ps1 once. One ordinary
+selected18 offline/scripts-disabled update (120s bound/no automatic retry), exact
+backend lock/installed-policy/clone checks, then one frozen lock-only metadata
+validation (30s/no second linking). Stop on first failure; preserve evidence and
+current lock/links, no retry/download/cleanup/revert/extra install.
+Readiness: READY_FOR_TOOLING_REFRESH, named approved package proof only. Seal
+current inputs after this reconciliation; actual refresh/target acceptance and
+backend checkpoint commit/push remain pending. Existing publishing approval
+covers reviewed backend checkpoint after refresh, not excluded Web changes.
+
+## November 21 refresh result - Nx retired, transitive clone held
+
+Requirement: review Salar's single consumed refresh without retry, install,
+download, revert, cleanup or weakening any assertion. Git branch/HEAD remain
+agent/f2-quality-reproducibility/e68ea24a529dad9a99104be9a75e038475786345;
+131 dirty paths preserved, none staged. Backend publication remains authorized
+only after successful refresh/required proof review; no commit/push performed.
+
+### Observed result and scope
+
+QpL8Nv/operator-8b44bb05-c3f4-48b5-91ab-a1bb695a80ba:
+selection0, tooling-refresh0 (pnpm reports89s,18 selected, downloads0).
+The exact target assertion then fails:1.3.0 !=1.4.0. Installed/frozen stages of
+that helper did not run. Marker stays consumed. Its logs/before/after locks and
+all protected non-lock hashes are preserved. No automatic retry was performed.
+The log's intermediate lock-only message is shared-lock resolver behavior;
+it also reports selected linking (+5/-46), so do not call this metadata-only.
+
+Full backend graph comparison in refresh-recovery-QpL8Nv/post-attempt-review.json:
+only root importer Nx deletion,57 exact approved Nx-exclusive snapshots become
+unreachable,1200 ->1143 nodes. No new backend nodes, retained snapshot/package
+metadata changes or settings/override changes. Worker30.5.1 still points to
+clone1.3.0; its ^1.3.0 range is unchanged. Lock is now
+c18a0765546db3c18ddd8a73b82a3b69a306d0758834aec3ecb2f20a104dce98.
+This records the actual Nx retirement delta without accepting the combined refresh.
+
+Separately run read-only installed guard0:18 projects,60 matching framework
+modules,10 matching RpcException constructors,0 issues. All13 direct Jest
+owners resolve one physical clone1.3.0 copy. No C1 identity regression found;
+User6/6 and other unchanged-source evidence retain their recorded scope.
+No target1.4.0 behavior, frozen acceptance, image/CI/security clearance inferred.
+
+### Confirmed gap, resolver tracing and proposed narrow correction
+
+Confirmed preparation gap: argument parsing and synthetic executor success did
+not establish actual transitive replacement by recursive update. The targeted
+command completed successfully but did not change the requested worker edge.
+Pinned code traces direct declaration matching160033-160046, update-depth gating
+155488-155511/156035, shared-lock unselected-importer fallback159573-159615 and
+resolver updateRequested152471-152489. The fallback populates wanted dependencies
+and can affect noDependencySelectors/depth propagation. Exact dynamic decision
+was not instrumented: this is the supported resolver-path explanation, not a
+claim of a fully witnessed pnpm bug. No unfiltered update or version override
+was applied as an experiment; no manual Web inspection or task was performed.
+
+Review evidence: transitive-review-hZ00p6/review.json, pinned-resolver-trace.json,
+preserved-run.json and package.candidate.json. Read-only metadata probe initially
+used undeclared root jest-worker/semver resolution and failed; corrected resolution
+through each declared Jest owner and ESLint's semver dependency succeeds. These
+probe errors did not run package operations or modify production dependencies.
+
+Smallest proposed deterministic resolution: one root pnpm.overrides entry,
+"jest-worker@30.5.1>@ungap/structured-clone": "1.4.0". Candidate only, not applied.
+Actual installed parent metadata confirms ^1.3.0 and semver compatibility passes.
+This targets the already-approved package/version and adds no direct dependency,
+new parent/runtime pin, global flattening or workspace change. Cost: a persistent
+parent-specific pin must be revisited/removed on Jest-worker update. Ordinary
+update semantics are no longer relied upon to select this edge. Native generated
+result and target behavior still require the approved operator-owned proof.
+
+| Affected owner/consumer | Disposition before any implementation |
+| --- | --- |
+| Root package.json pnpm.overrides; pinned resolver; pnpm-lock.yaml settings | One concrete candidate entry; interactive approval required before source edit. Existing18 overrides/build-script blocks stay exact. Generated lock must differ only by approved policy field and worker/clone edge |
+| Old run-tooling-refresh/plan/receipt/marker; validator and16 synthetic controls | Consumed and preserved. Do not reuse/reset helper or blindly refresh hashes; original strict target assertion remains. New preparation must start from witnessed Nx-free lock and account for approved policy change explicitly |
+|13 Jest owners; worker process/thread transports; cache target files | Installed1.3.0 observed; target1.4.0 IPC4/edge11 remain pending. Existing range/target/cache preparation retained; no candidate execution |
+| Dependency guard/User/Helmet/contracts/application/native/image consumers | Actual guard60/10 passes0; no app source/contract change, no broad preflight/User/all-owner repeat justified. D6 Redis/D8/B0/security pending as before |
+| Current-focus/AI_CONTEXT/TODO/checklist/report | Mark old handoff consumed/held, replace stale next command with review action, preserve D1-D12, Web/D4/F4/Glob10 exclusions and conditional publishing authority |
+
+Handoff receipt: BLOCKED_BY_TRANSITIVE_TARGET_NOT_REACHED. No new operator
+command. Dependency candidate review/approval is next; only then prepare native
+resolution proof, exact backend delta/identity checks, supported frozen validation
+and15 target behavior cases. No dependency implementation/install/promotion yet.
+
+## November 21 approved parent-specific clone pin - preparation
+
+Salar approved the concrete one-entry candidate and Salar-owned refresh preparation. Before editing, observed root hash af173b8dc410bbfacecb98c6de7d002ed8a221e7cffaf32fdf07b8cf754c0e1d, held Nx-free lock c18a0765546db3c18ddd8a73b82a3b69a306d0758834aec3ecb2f20a104dce98; branch/HEAD and131 dirty paths preserved. This slice changes only the approved root override plus status docs/ignored proof preparation.
+
+| Owner / consumer | Required action / unchanged reason |
+| --- | --- |
+| package.json pnpm.overrides; pnpm-lock.yaml; pinned install resolver | Apply exact reviewed parent key jest-worker@30.5.1>@ungap/structured-clone=1.4.0; preserve existing18 overrides/build controls. Salar runs ordinary filtered nonfrozen install to apply policy; no recursive transitive update reliance |
+| .ci-evidence/dependency-review/d5-command-discovery/2026-11-18/d5-remainder-JHfAnJ/parent-pin-preparation-PGzKWB/run-tooling-refresh.mjs; plan/receipt/PowerShell; validate-lock-delta.mjs; check-controls.mjs | Start from witnessed Nx-free1143 graph; retain exact18 importers and no-Nx assertions, permit only one override field plus worker/clone edge. Preserve all strict identity/metadata/target checks and old consumed attempts |
+|13 Jest owners; check-installed-clone.mjs; worker-baseline.cjs/check-target-edge-cases.cjs | Keep actual target1.4.0/one-copy assertions and IPC4/edge11 pending until install; no fixture weakening |
+| scripts/check-backend-dependency-policy.mjs; app/shared/contracts/native/image consumers | Current60 modules/10 constructors pass; no app/HTTP/RPC/proto/generated/SQL source change. Preserve scoped evidence, no broad/preflight rerun; D6/D8/B0 remain pending |
+| current-focus/AI_CONTEXT/TODO/report | Update approved implementation and final preparation status; former held attempt remains historical and consumed |
+
+
+### Applied candidate and completed focused preparation
+
+Exact approved candidate applied to root package.json: one additional parent-specific override, no other manifest change. pnpm-lock.yaml remainsc18a0765... . No dependency operation, app source edit or new Web investigation/task/install. Existing eighteen overrides and script controls remain exact.
+
+Fresh evidence: .ci-evidence/dependency-review/d5-command-discovery/2026-11-18/d5-remainder-JHfAnJ/parent-pin-preparation-PGzKWB. Native selection0/exact18 names and paths/0 Web; actual native option proof0 (expected CLI1/no project matched, no resolver/install dispatch);4 helpers syntax/lint0/0 errors/0 warnings; PowerShell AST parse0. Parent override parser/application traced from pinned source137256-137293/157514-157555: parent name/version gate, then dependency override. This is actual source inspection, not a claim of completed native resolution.
+
+Nineteen synthetic scenarios pass0 plus consumed-repeat rejection. Preserve original safety coverage: partial failure, wrong selection, Nx reintroduction, wrong/unchanged clone, unrelated importer, changed input/cache, unsafe options/argv drift, failed policy/identity, frozen write. New missing/unrelated-override negatives reject exact policy drift. Main/helper assertions remain exact; supported install options replace former update options.
+
+Real current1143-node lock simulation0: unchanged18 importers (root already Nx-free), unchanged retained package/snapshot metadata, worker30.5.1 clone1.3.0 ->1.4.0,1143 ->1143 snapshots, exactly one override-field addition. Validator retains old target/integrity/no-Nx/unknown-owner/realpath and unrelated-change guards. Old Nx-removal assertion is reconciled to actual completed baseline: assert absent before/after, no second removal. This is inspected phase advancement, not blind hash/count refresh. Current installed policy CLI0 after manifest edit:18 projects/60 matching modules/10 constructors/0 issues; target clone remains pending. All16 protected cached target files and offline resolver metadata fingerprints remain exact.
+
+Gate5 receipt:
+Requirement/finding: apply the approved parent-specific compatible resolution policy after prior native update left the target unchanged.
+Changed files/consumers: root package.json one-entry policy plus4 current status documents; exact table above, disposable operator/check fixtures in named evidence only.
+Format/syntax/lint/types:4 helper syntax/lint0, PowerShell parse0, candidate JSON checked; no TS application source changed, retain prior types/emit proofs. Final non-Web diff check recorded in audit.
+Focused behavior:19 controls/repeat block0; real-lock simulation0; native parser proof0/zero targets; actual installed policy0/60/10. Target15 pending until native install.
+Native/SQL/runtime: Salar owns the package operation. No SQL/native/image inputs changed, no repeat broader suite/preflight or restart; earlier fresh existing-image readiness retains its observed scope.
+Source/image drift: no image build/promotion; this pin is not deployed in running images.
+Next named proof: .ci-evidence/dependency-review/d5-command-discovery/2026-11-18/d5-remainder-JHfAnJ/parent-pin-preparation-PGzKWB/operator-commands.ps1 once. Exact18 filtered ordinary install --no-frozen-lockfile --offline --ignore-scripts --child-concurrency=1 --network-concurrency=1 --fetch-retries=0;120s bound, no automatic retry. Then strict generated backend delta, installed60/10/13-Jest-one-copy checks and one frozen+lockfile-only metadata validation30s/identical lock. No second link install. Stop/preserve on first failure, no download/cleanup/revert/extra install.
+Readiness: READY_FOR_TOOLING_REFRESH; final inputs sealed after status reconciliation. Native target/installed/frozen acceptance and15 IPC/edge behavior pending. Remaining D5 matcher/coverage/override/support/security/owner work, D6-D12/B0 and Web/D4/F4/Glob10 limits unchanged. Reviewed backend checkpoint publication remains approved after refresh/proof review; not performed.
+
+## November 21 Nx and clone host acceptance - backend publication scope review
+
+Salar's parent-pin-preparation-PGzKWB/operator-6c441901-f951-4393-9fa6-d13f82ebb30b completed all5 stages0. Agent independently checked447 sealed inputs, only expected lock changed, and reran the pure exact lock validator0:18 unchanged importers,1143 ->1143 backend nodes, no unrelated retained snapshots/package metadata/settings change, exact new parent override and worker clone1.3.0 ->1.4.0. Prior root Nx removal/57 retired nodes remains recorded. Installed policy60 module identities/10 constructors/0 issues;13 Jest owners/one physical clone1.4.0. Frozen lock bytes remain53473062aa8d14c7b7cfde7e1d4c09410ebd75702aec138f13c4534fc64a9a87.
+
+Agent actual installed target proofs both exit0: worker-baseline.cjs1.4.0 process/thread rich-fallback and rejection4 cases, check-target-edge-cases.cjs11 constructor/prototype/negative-zero/invalid-Date/Error cases. All15 pass, no assertion changed. Acceptance accepted-parent-pin-zMQEch/acceptance.json holds actual logs/results. This accepts the narrow host refresh, not all D5/security/image/native/CI/B0. All consumed attempts remain preserved; no retry/install/broad suite follows.
+
+Publication consumer review maps every128 non-Web dirty path to sealed447 inputs,127 unchanged and accepted lock only different. Earlier scoped source/test/lint/contract/User/Helmet/Prisma/tooling and passive scanner source receipts retain unchanged-input scope. No broad rerun is justified by a source-compatible serializer edge already exercised through the actual worker transports. Correct only stale documentation parser version5.9.2 ->actual6.0.3 in docs/architecture/api-and-proto-versioning.md; source parser guards/tests unchanged.
+
+Git fetch0 confirms origin branch4a0a13e6b39650de8ace5e3c1248759381e175a9 is ancestor of source HEAD e68ea24a529dad9a99104be9a75e038475786345,33 unpushed commits. Path-only Git diff identifies historical Web changes inside those commits. Their source/config content was not inspected. Original authorization is a reviewed backend checkpoint after refresh, while Web remains excluded; an ordinary push of this history would publish excluded changes.
+
+Prepare a concrete separate checkpoint tree for final route review: retain remote baseline's entire apps/web tree object exactly, take all other latest backend paths from source HEAD plus128 reviewed working paths. Parent the eventual new commit on existing remote branch tip; proposed new branch agent/backend-checkpoint-2026-11-21. No existing branch/commit history rewritten, no workspace Web source changed, no reset/clean, no force push, no PR/main merge. This preserves all33 local commits and3 Web working edits. New-branch checkpoint publication requires user review because the discovered history prevents a direct backend-only push of the current branch.
+
+Gate5 publication preparation: root/app/shared/tool/config changes covered by original consumer tables and current447 input matching; target15/cohort60/10/frozen0 plus earlier exact scoped receipts accepted. Non-Web diff/index checks and candidate tree metadata verification recorded in shipping evidence. SQL/native/images/CI and D6-D12/B0 remain pending; no image deployment claimed. A metadata-only candidate does not validate excluded Web dependencies or enable Web tasks. Publication scope remains pending until final user approval of concrete new-branch route.
+
+Concrete publication proposal: backend-publish-review-sP6RqY/publication-plan.json and commit-message.txt. The proposed checkpoint consolidates836 changed backend/shared/tool/config/documentation paths relative to remote baseline (33 historical commits' backend content plus128 current non-Web paths). Alternate index only; user's real index/HEAD/worktree/history unchanged. Entire published apps/web subtree is object-identical to remote baseline, and every non-Web path is object-identical to reviewed source snapshot. Full candidate diff check0; destination branch does not exist remotely. No commit/ref/push yet. This new-route review prevents publishing historical Web changes under the prior backend-only scope.
+
+## November21 local continuation - publication held
+
+November21 direction: continue locally on the main development PC. Publication is held; it is not a prerequisite for remaining maintenance. No commit/push occurred. The prepared alternate publishing tree is historical and must be regenerated/reviewed before any future use. Next active work is read-only tracing of remaining D5 minimatch/coverage parent edges, followed by a concrete compatible proposal; accepted C1/Nx/clone/Helmet/Prisma proofs are retained.
+
+Remaining order: D5 matcher/coverage/override/security and required owner-evidence dispositions; D6 runtime cohorts and owned native Auth Redis8; grouped D8 packaging/parity; D9-D12 documentation/tool ownership/measured retention/sign-off; B0 release evidence. No new dependency, install, scanner/F4/Glob10/Web operation or blanket suite is authorized by this status reconciliation.
+
+## November21 remaining D5 - matcher parents and first CLI proposal
+
+Request: tackle remaining D5 locally; publishing remains held. Initial Git review:
+agent/f2-quality-reproducibility/e68ea24a529dad9a99104be9a75e038475786345,
+131 dirty paths preserved, none staged; no commit/push/reset/clean. Current lock
+53473062aa8d14c7b7cfde7e1d4c09410ebd75702aec138f13c4534fc64a9a87 unchanged.
+Read-only tracing and ignored candidates only; no dependency implementation,
+package install, task/build/runtime operation or manual Web inspection.
+
+Evidence: .ci-evidence/dependency-review/d5-command-discovery/2026-11-21/
+d5-parent-review-KUXdms/current-graph.json, proposal.json, candidate-impact.json,
+registry metadata, four published advisory API records and nest-cli-source-compare.json.
+
+### Current graph and supported findings
+
+Actual18 importer traversal visits1143 snapshots. minimatch11.0.8 belongs to
+@eslint/config-array0.23.6 (^11.0.5);10.2.6 belongs to ESLint10.14.0 (^10.2.6),
+typescript-estree8.72.2/test-exclude7.0.2/Glob13.0.7 (^10.2.2);9.0.9 belongs to
+Glob10.5.0 (^9.0.4) and SWC CLI0.8.2 (^9.0.3);3.1.5 belongs to eslintrc3.3.7
+(^3.1.5) and checker9.1.0 (^3.0.4);11.0.5 is pinned exactly by Nest CLI12.0.13.
+Hashed physical checker context was resolved via its actual declared Nest CLI
+consumer rather than root/store-name guessing; peer-parent-metadata.json records
+deepmerge^4.2.2 and node-abort-controller^3.0.1 too. No unnecessary deduplication.
+
+Confirmed dependency finding, not a claimed application exploit: CLI's11.0.5 is
+inside three published publisher advisory ranges. [Quadratic compilation](https://github.com/isaacs/minimatch/security/advisories/GHSA-cf2h-pxjq-68xw)
+affects11.0.0-11.0.6/fixed11.0.7; [escape correctness](https://github.com/isaacs/minimatch/security/advisories/GHSA-c859-jr93-m5j4)
+affects7.4.0-11.0.7/fixed11.0.8; [global pattern-cache retention](https://github.com/isaacs/minimatch/security/advisories/GHSA-hqmv-qgp3-jx75)
+affects11.0.3-11.0.7/fixed11.0.8. APIs confirm non-withdrawn/moderate severity.
+CLI minimatch consumes developer-supplied asset/project patterns; no hostile
+HTTP-to-pattern path or current service exploit was established.11.0.8 is outside
+these three ranges; that fact is not a complete scoped security audit.
+
+[Globparts amplification](https://github.com/isaacs/minimatch/security/advisories/GHSA-g3hv-75wg-m249)
+publisher metadata names10.2.6/fixed11.0.1; global reviewed record uses >=7 <11.0.1.
+Retain this source-range distinction;9.x/10.x paths need their own parent and
+option reachability review, not a fabricated same-major patched target. Old
+February high advisory ranges do not justify calling every retained3/9/10 version
+currently affected by those exact high records. Current broad/security clearance
+remains unverified; historical totals are not recomputed or treated as fresh.
+
+### First bounded candidate and compatibility cost
+
+Published [Nest CLI12.0.15 metadata](https://registry.npmjs.org/@nestjs%2fcli/12.0.15)
+pins minimatch11.0.9. Candidate changes only11 backend dev declarations12.0.13
+->12.0.15 and the existing guard's one CLI expectation. Runtime Nest11.2.5,
+Schematics12.0.13, TS6.0.3, Jest30.5.2, ESLint/parser, all overrides/build policy,
+application/source/contracts/workspace membership remain unchanged. This is an
+upstream parent correction; no new minimatch override or cross-major flattening.
+
+Candidate metadata preserves Node>=20.11, all CLI peer ranges, TS~6.0.2 and
+Schematics^12.0.13. Additional declared changes: Commander15.0.0 ->15.1.0 and
+three Angular-devkit22.2.6 ->22.2.7 pins. All11 current configs select default tsc,
+webpack false, no configured CLI plugins/assets. Media's separate Docker asset
+COPY is unchanged. Actual patched CLI source changes26 commits/78 files across
+compiler selection/validation, tsc error propagation/watcher cleanup, watch child
+shutdown and ESM detection. Thus a patch number is not a proof of unchanged
+behavior. Existing CommonJS output/layout, builder selection, path aliases,
+error exit and owned watch-stop behavior need candidate checks before promotion.
+New-project skills/Observe scaffolding appears only in new/upgrade paths, which
+are not invoked; these fetched upstream strings are not repository instructions.
+No agent skill, Observe integration, npx or application telemetry was enabled.
+
+| Proposed owner / exact consumers | Required action / unchanged reason |
+| --- | --- |
+| apps/{user-service,auth-service,realm-auth-service,tenant-authority-service,settings-service,media-service,taxonomy-service,product-service,blog-service,order-service,gateway}/package.json | Only CLI dev version candidate; all11 exact files/names/hashes/scripts/configs in candidate-impact.json; production unchanged pending approval |
+| scripts/check-backend-dependency-policy.mjs cohort CLI slot; scripts/backend.test.mjs policy fixtures/installed case | Change only expected CLI version after approval; retain21-name inventory/all declaration/lock/module/constructor assertions; review fixtures and run scoped guard cases before handoff |
+|11 nest-cli.json; owner TS/build configs; scripts/backend.mjs/backend-dev.mjs; turbo.json | Existing tsc/CJS selection retained; candidate compile/output/error/watch boundaries require focused proof. No default SWC/rspack/module-format conversion |
+| scripts/docker/backend-build-graph.mjs and its actual pinned-tool tests; docker/backend.Dockerfile; .github/workflows/ci.yml/.github/backend-cache.hcl | Trace shared compilation/injected sync/build inputs and CI build command; no recipe/graph/assertion change proposed. Future required source-build proof is distinct from D8 image build |
+| packages/config/grpc-auth/clients/migration-artifacts/protos; API/proto/OpenAPI/generated/live/native consumers | No contract/source input changed at proposal. Retain prior accepted scoped receipts; candidate compiler evidence required for affected source builds, not blanket live/Redis/scanner reruns |
+| Current-focus/AI_CONTEXT/TODO/report | Record proposal/remaining paths/cache limitation; keep publishing held and all D6-D12/B0/Glob10/F4/Web/D4 constraints |
+
+Candidate-only checks exit0: all11 JSON copies differ only CLI declaration;
+Node24.22.2 satisfies target engine; CLI peers and TS/Schematics ranges identical;
+guard differs only expected CLI literal and parses0. No target code or package
+operation ran. Six specific changed versions' store-index search found0/6:
+CLI12.0.15,minimatch11.0.9,Commander15.1.0,Angular-devkit core/schematics/
+schematics-cli22.2.7. Therefore no known-ready offline-only handoff; no silent
+network fallback/download/install. A later reviewed scripts-disabled Salar proof
+must explicitly permit required registry downloads with one attempt/zero fetch
+retries/bounded concurrency and preserve evidence on failure. No command prepared
+for execution until approval and remaining cheap preparation gates are complete.
+
+### Other D5 paths retained with concrete next owners
+
+- ESLint10.15.0 changes its minimatch range to^11.0.5; config-array remains0.23.6.
+  Separate paired lint cohort review; no blind runtime/source or warning-rule fix.
+- Typescript-estree8.73.0 changes minimatch to^11.0.1 and adds an optional native-TS
+  peer. Parser/support packages must be reviewed together; TS6 remains in range,
+  optional peer/context effects need tracing. No TS7/native installation implied.
+- Latest13.x Glob remains13.0.7 with minimatch^10.2.2. Glob14.0.6 uses^11.0.5,
+  but this is a separate major/API/parent-range decision, not an allowed force pin.
+  Accepted Glob13 bounded functional proof does not clear the dependency advisory.
+- Coverage parent babel-plugin-istanbul8.0.0 still requires test-exclude^7.0.1.
+  test-exclude8.0.0 requires Glob13 but still minimatch^10.2.2. Forcing that major
+  would violate the parent range and not eliminate the matcher finding. Keep
+  upstream-modernization ownership; no test/assertion removal, blocked Glob10
+  prototype debugging or permanent workaround framework.
+- Historical override map18 selectors/10 active/8 inactive predates the accepted
+  clone parent pin (now19). Retain inactive/global policy until actual owning-edge
+  review under D10; backend inactivity alone is not authority to delete it or
+  audit excluded Web. No override removed and no matcher/coverage item closed.
+- Per-owner proof reconciliation remains change-specific; TS6 bridge support is
+  already documented, not an instruction to upgrade. Scoped security verification
+  remains required after eligible changes; no all-D5 completion claim.
+
+Gate5 status: REVIEW_PENDING_DEPENDENCY_DECISION. Concrete11-manifest/one-guard
+candidate exists in ignored evidence; production source and lock unchanged.
+No broad command/install/build is ready. First decision is parent CLI patch and
+explicitly bounded registry-enabled Salar proof preparation; preserve prior
+source/test/C1/Helmet/Nx/clone/Prisma evidence for unchanged inputs. Implementation,
+native candidate outcome, generated graph/security review and required compiler/
+watch/source-build acceptance are pending. No commit/push, new features or scope
+expansion follows this read-only review.
+
+## November21 approved Nest CLI patch - execution preparation
+
+Salar approved the exact11 app CLI declarations12.0.13 ->12.0.15 and one cohort guard expectation, with bounded registry-enabled/scripts-disabled Salar-owned proof preparation. Pre-edit consumer table and upstream/candidate evidence are in the previous section; .ci-evidence/dependency-review/d5-command-discovery/2026-11-21/d5-parent-review-KUXdms/cli-install-preparation-127ahW holds this execution. No runtime Nest/Schematics/TS/ESLint/override/source/contract/membership change. Apply only hashes/candidates already reviewed. Before broad source-build handoff, installed graph review and focused compiler/watch checks remain required. No install/build by agent.
+
+### Approved CLI edit and named-install preparation result
+
+Applied exactly the saved11 JSON candidates plus one guard CLI version literal;
+all other declarations, scripts/config/source/contracts/policies/membership exact.
+Source guard format/syntax/scoped recommended Node lint0; existing ten policy
+fixture tests0,0 failed/skipped. Full installed guard exits1 with exactly22
+expected CLI lock_specifier/lock_version issues across11 owners, no runtime or
+other cohort failures;60 same modules/10 same constructors retained. This named
+dependency correction is explicitly pending, not concealed by a skipped guard.
+
+Target metadata comparison0: Angular core22.2.7 has same dependencies; updated
+schematics/CLI only repoint their own Angular child pins. Commander15.1.0 has
+unchanged dependencies/engines. First metadata probes encountered package export/
+entry-point restrictions; corrected JSON-first/entry-aware lookup succeeds without
+installing or executing targets. Six pinned registry package integrity values are
+sealed. Registry bulk advisory query for these six exact target versions returns
+an empty object; this is limited direct-target attribution, not an audit of the
+complete actual generated graph or proof of runtime exploitability/clearance.
+
+Disposable .ci-evidence/dependency-review/d5-command-discovery/2026-11-21/d5-parent-review-KUXdms/cli-install-preparation-127ahW/ helpers reuse the existing bounded single-use pattern, not a
+permanent batch framework. Four JS helpers and production guard syntax/format/
+scoped recommended Node lint0, PowerShell AST parse0. Actual pinned CLI zero-target
+parser proof0 (expected CLI1/no matched projects) validates exact install flags
+without resolution/install; help is not used. Actual native list0 verifies exact18
+names/paths and0 Web. Local/global pnpmfile settings0/undefined and local hooks
+absent. Normal automatic shared-workspace metadata discovery remains allowed;
+no manual Web manifest/source/config/dependency audit or task is performed.
+
+Seventeen owned safety scenarios0 plus consumed-repeat rejection: success,
+partial failure, selection/input/argv/scripts drift, old CLI, unrelated importer,
+retained snapshot/policy/integrity/missing target drift, failed policy/identity,
+missing installed CLI owner/wrong installed matcher and frozen lock write.
+Counters never exceed1 install/1 frozen check; no actual package-manager operation
+or production mutation by those controls. Real-data lock simulation0 maps1143
+to1145 backend nodes,18 importers with only11 CLI entries changed, exact six new
+registry versions and expected child-reference changes. Existing Angular22.2.6
+nodes remain when required by unchanged Schematics12.0.13; no blanket parent or
+peer-context deduplication. Retained snapshots/package metadata and root settings/
+overrides remain exact. New metadata integrity values match the reviewed registry.
+
+Next operator stage selection -> cli-install -> strict backend delta -> actual
+installed policy60/10 -> all11 installed CLI12.0.15/minimatch11.0.9/TS6.0.3/
+Schematics12.0.13 -> frozen metadata/unchanged generated lock. The installed CLI
+inspector reads metadata only; no candidate compiler/runtime action before graph
+review. Log every stage/exit, preserve before/after locks and all protected inputs.
+One ordinary nonfrozen selected18 install, explicit npmjs registry, ignore-scripts,
+child/network concurrency1, fetch-retries0, fetch-timeout20s, operation120s. The
+subsequent frozen+lockfile-only stage is offline30s and returns before linking.
+No automatic retry/fallback/cleanup/revert/extra install, source build, Docker,
+Redis, scanner or Web task. A failure leaves the marker consumed and state held.
+
+Gate5 receipt: READY_FOR_TOOLING_REFRESH, narrowly the approved CLI install proof.
+Changed owners/consumers are the pre-edit table above; only12 approved dependency/
+guard files plus4 status docs and ignored evidence changed in this slice. Cheap
+checks/control/selection/parser/metadata/simulation results above pass; installed
+CLI lock defect explicitly pending. Types/API preflight not repeated because no
+TS/HTTP/RPC/proto/client/generated source changed. Prior broad source/type/client/
+contract/User/Helmet/Nx/clone/Prisma receipts retain unchanged-input scope; new
+compiler outputs and watch behavior are not accepted by those historical passes.
+After Salar results, agent reviews actual new graph/advisories and exercises
+focused compiler/CJS/error/watch behavior. Only then prepare any required actual
+owner source-build proof; no broad gate is issued now. Full D5, scoped security,
+D6-D12/B0/image acceptance and other parent/coverage findings remain open.
+
+## November21 CLI install timeout - actual graph held for review
+
+Salar's only attempt .ci-evidence/dependency-review/d5-command-discovery/2026-11-21/d5-parent-review-KUXdms/cli-install-preparation-127ahW/operator-9860feae-fc8e-4d3f-a6c9-98d7488c67f0:
+selection0, cli-install exitCode null/signal SIGTERM/error ETIMEDOUT. The120s
+whole-operation cap selected during preparation was insufficient. Log reports
+1804 resolved, then+16/-5 selected linking; no final success. No precise timing
+or cause inside linking/download workers was instrumented. No evidence here
+justifies PC/container restart, cache corruption claims or increasing the cap.
+The limit enforced the agreed stop, but option/synthetic tests could not certify
+completion time or exact native retained-edge reuse. Installed-policy/CLI/frozen
+helper stages did not run. Preserve consumed marker, old receipt/runner, original
+492 input hashes, all logs and before/after lock snapshots; no automatic retry,
+extra install/download, fallback, cleanup or revert. Scoped process query found
+no matching installer/proof-runner; this is not a claim of complete native health.
+
+Read-only assessment: .ci-evidence/dependency-review/d5-command-discovery/2026-11-21/d5-parent-review-KUXdms/cli-install-preparation-127ahW/post-timeout-review-P8EFt9/assessment.json and preserved-attempt.json.
+All492 protected inputs except pnpm-lock.yaml remain exact before this status
+update; all131 Git dirty paths/branch e68ea24... preserved, none staged.
+Current lock8bcc74b8996769162048d1296ae4a3a4a3ce225e878556d6befead091685747a.
+All11 selected CLI package/minimatch metadata resolve12.0.15/11.0.9. Separate
+read-only installed CLI inspector exits0 (also TS6.0.3/Schematics12.0.13), full
+installed policy exits0/18 projects/60 matching modules/10 constructors/0 issues.
+Do not infer operation completion, frozen parity, image/native/CI/security or
+all D5 acceptance from these observations. Prior C1 remains valid for observed
+framework identity; no new Auth identity defect was found.
+
+### Exact additional lock edges - unapproved candidate only
+
+Original validator still fails as designed. Complete comparison against the
+approved six-version expected graph finds18 importers exactly expected, no
+retained package metadata or settings changes, but3 extra edges and removal of
+now-unreachable Ajv8.17.1. Expected1145 nodes versus actual1144. No new package
+version beyond the reviewed six: both additional targets already existed in
+original1143-node backend graph. Raw details: lock-delta-details.json.
+
+| Parent / direct consumer | Observed edge change | Actual declared range / impact |
+| --- | --- | --- |
+| @prisma/streams-local0.1.11, via @prisma/dev0.24.17 | ajv8.17.1 ->8.20.0 | ^8.12.0 accepts target. Local trusted-development Streams schemas compile through Ajv. This is Prisma dev tooling, not a generated client/adapter/schema/SQL change; focused validator evidence remains required, not a blanket D7 native rerun |
+| @jridgewell/gen-mapping0.3.13, via Babel generator/remapping/source-map | sourcemap-codec1.5.5 ->1.6.0 | ^1.5.0 accepts target. Source-map encoding/round-trip behavior needs focused proof |
+| @jridgewell/trace-mapping0.3.31, via Jest/Babel/coverage/source-map tooling | sourcemap-codec1.5.5 ->1.6.0 | ^1.4.14 accepts target. Original-position lookup and mapping behavior need focused proof |
+
+Ajv8.20.0 still resolves fast-uri3.1.9, and both changed target versions are
+already recorded in baseline snapshots; no new incompatible major or override
+was introduced. Ordinary shared-lock nonfrozen resolution also reconciled these
+compatible retained edges. Exact internal resolver decision was not instrumented;
+do not claim that this establishes a pnpm defect or a new application bug.
+Publisher-registry bulk query for the two exact reused target versions returns
+no advisories, limited attribution only; full current security clearance is not
+established. No manual Web inspection/audit/task was performed; warning lines
+are ordinary automatic shared-workspace metadata resolution, not proof of Web
+execution and not the cause of the host timeout established by this evidence.
+
+recovery-proposal.json records exact parents/from/to/ranges and future operation.
+validator-amendment.candidate.mjs copies original assertions and adds only3 explicit
+expected-edge changes with original-value assertions. Pure candidate validation0
+matches complete actual1144 graph;3 negative snapshot/settings/wrong-target cases
+reject. This is a REVIEW-ONLY candidate: original validation/receipt/marker are
+unmodified, and no implicit approval, ignore-field normalization or baseline reset
+has occurred. All other retained metadata/importer/settings assertions remain.
+
+### Narrow recovery proposed, not executed
+
+target-cache-review.json:6/6 target store indexes exist; all706 files verify
+size/SHA integrity, requiresBuild false. The target source archives are available
+locally; metadata availability is not installation completion. No new download
+or package operation was performed during this read-only recovery analysis.
+
+Proposed additional authorization: accept only the3 explicitly reviewed compatible
+edge rebindings for proof preparation and prepare one Salar-owned selected18
+frozen/offline install to finish/verify links against exact held lock8bcc74... .
+Same120s cap,0 fetch retries,ignore-scripts, child/network concurrency1, no new
+resolution/network fallback or Web task, no root source/dependency/version edit.
+Preserve all old evidence. Frozen completion must leave lock bytes exact and pass
+actual installed60/10/11-owner CLI checks. No old command replay/marker reset,
+re-resolution, force install, larger timeout or broader gate is authorized yet.
+Then agent verifies affected Ajv/source-map and CLI compiler/CJS/error/watch
+behavior before any broad owner source-build handoff. Publication remains held.
+
+Gate5 status: HELD_TIMEOUT_AND_UNAPPROVED_RETAINED_EDGES. No new operator command.
+Exact impacted owners are the3 table rows plus temporary validator/receipt/runner
+consumers, current status docs and the existing policy/installed CLI inspectors;
+framework/API/proto/generated clients/SQL and all Web/D4/F4/Glob10 exclusions
+remain unchanged. Current installed metadata/identity observations0 do not waive
+native completion or affected consumer proofs. Recovery review must precede
+preparing/executing a new completion attempt; all remaining D5/D6-D12/B0 gates
+stay visible.
+
+## November21 timeout policy correction
+
+November21 latest direction: remove the agent-imposed whole-operation wall-clock cap from the next install/completion handoff. Keep one attempt, zero automatic retries, scripts disabled and frozen/offline recovery scope. Preserve the consumed failed command unchanged; removing its timeout is not authority to replay it. Additional three-edge scope and new completion approval remain pending. No dependency operation was executed.
+The earlier same120s proposal is superseded. recovery-proposal.json now has no whole-operation cap; its previous revision is preserved. The existing consumed runner, receipt, marker and raw timeout evidence remain byte-identical. Future mutable package-stage launchers must omit spawnSync timeout rather than replacing120s with another arbitrary cap. This does not introduce retries or accept the pending graph changes.
+
+## November21 CLI continuation - uncapped frozen completion preparation
+
+Salar directed continuing the CLI patch and requested commands after the exact3 compatible retained-edge proposal and removal of the cap. This authorizes the reviewed3-edge candidate for proof preparation and a new Salar-owned frozen/offline completion; original consumed attempt remains unchanged. .ci-evidence/dependency-review/d5-command-discovery/2026-11-21/d5-parent-review-KUXdms/frozen-completion-uMS2Te owns the fresh proof. No new dependency version/source/manifest/lock edit by agent. Consumers: exact3 Prisma Streams/source-map edges already tabled, copied validator/runner/inspector/control fixtures, status docs. Preserve all other importer/metadata/settings/runtime/constructor assertions. Package operation remains Salar-owned; no whole-operation cap or retries.
+
+### Uncapped frozen completion - preparation receipt
+
+November21 continuation: frozen-completion-uMS2Te READY_FOR_FROZEN_COMPLETION. Salar directed continuing the CLI patch and requested commands after reviewing the3 compatible extra edges. Those exact edges are admitted for proof; original failed runner/marker unchanged. One selected18 frozen/offline/scripts-disabled completion, no operation timeout, zero automatic retries or downloads, held lock8bcc74... must remain exact.17 isolated safety controls/four helper syntax and lint/PowerShell parse/native zero-target option proof and actual18 selection pass0; current framework guard0/60 matching modules/10 constructors. Actual frozen completion and affected Ajv/source-map/CLI compiler/watch acceptance remain pending. Publishing stays held.
+
+Fresh copied validator admits only the3 exact retained-edge amendments; original six-version/importer/metadata/settings assertions and consumed originals remain. Original53473062... baseline is separately pinned and validated against current8bcc74... held lock before and after completion. Pure current-data validation1143 ->1144 succeeds.17 fake-executor scenarios/repeated-marker rejection0; no actual package manager operation by agent. Internal preparation caught an unused fixture import and wrong fixture starting lock; corrected only owned fixture inputs to distinguish original reviewed baseline from the current frozen lock. All final checks pass with no assertion/rule suppressed.
+
+Current registry/service tools' sandbox executor stalled even for Get-Location. A read-only fallback executor restored workspace access; only authorized workspace preparation writes and focused checks followed. No automatic-approval rejection was received, no real installer started by agent.
+
+Gate5: READY_FOR_FROZEN_COMPLETION. Four helper syntax/lint0, PowerShell parse0, pinned native zero-target parser0 (expected no-match CLI1/no install), actual18 selection0/no Web, installed policy0/60 same modules/10 constructors;6 target caches706 files previously verified. No TS/API/proto/client/SQL source change, so no repeated unrelated preflight/types/native suites. One new Salar-run install --frozen-lockfile --offline --ignore-scripts, child/network concurrency1/fetch-retries0, no spawnSync timeout option or subsequent second install. Lock bytes/all protected inputs must remain exact. Frozen failure/interrupt consumes marker and preserves state; no retry/download/fallback/cleanup/revert. Actual linked completion, affected Ajv/source-map and compiler/CJS/error/watch proofs remain pending before any broad build; all D5/D6-D12/B0 and Web/D4/F4/Glob10 boundaries/publishing hold retained.
+
+## November21 frozen CLI completion - focused verification
+
+Operator b235b72e completed selection/frozen-completion/installed-policy/installed-cli0; lock8bcc74... unchanged, all528 protected hashes exact before this documentation update. Frozen output explicitly skipped resolution, downloaded0 and completed in41.1s. Source branch/HEAD and131 paths preserved.
+
+Focused impact: installed CLI build/start/compiler helpers and TS6 CommonJS/alias/decorator/error boundaries; actual StartAction shutdown hook with controlled child/process events (not live Windows signal delivery); Prisma Streams published durable-lens schema through its selected Ajv8.20; selected source-map codec through both changed mapping parents. Fixtures are isolated ignored files, no install, application service/DB/scanner startup or broad owner build. Full owner source builds remain separately Salar-owned after cheap preparation. Public registry audit is restricted to the18-importer public-registry closure; no Web importer traversal or workspace/private names submitted. Results pending below.
+
+### Frozen completion and local functional results - November21
+
+Salar's b235b72e result independently reviewed: selection/frozen-completion/installed-policy/installed-cli all0,18 selected projects,11 CLI owners,60 same framework modules/10 same RpcException constructors. Native frozen output skipped resolution, downloaded0, completed41.1s. Lock SHA256 remains8bcc74b8996769162048d1296ae4a3a4a3ce225e878556d6befead091685747a. All528 prepared hashes matched before the first report append; post-proof review matches527 with only this report intentionally changed. No source/manifest/config/lock edits, install, real application build, service startup or Docker operation by agent in this verification. Branch/HEAD retained.
+
+Evidence: .ci-evidence/dependency-review/d5-command-discovery/2026-11-21/d5-parent-review-KUXdms/cli-functional-proof-VSYflJ/. Compiler4/controlled watch-hook4/actual schema and source-map9 =17 passing cases; all wrappers exit0. The compiler-negative case deliberately exits1 with TS2322 and the proof verifies that exact failure. Fresh isolated fixture directories preserve the first pass and avoid retaining its intentionally broken TypeScript input. All11 actual Nest builder selectors return tsc0. Three proof scripts format/syntax/scoped recommended Node lint0; no assertions or lint rules removed.
+
+| Changed owner/boundary | Exact consumer and evidence | Action/disposition | Result |
+| --- | --- | --- | --- |
+| CLI12.0.15 compiler/build/start | Installed @nestjs/cli compiler helpers and actions/start.action.js; .ci-evidence/dependency-review/d5-command-discovery/2026-11-21/d5-parent-review-KUXdms/cli-functional-proof-VSYflJ/run-compiler-proof.mjs | Actual installed binary compiles isolated CJS/decorator/alias fixture, starts and exits; exact TS error retained |4 cases0 |
+| StartAction restart/shutdown | .ci-evidence/dependency-review/d5-command-discovery/2026-11-21/d5-parent-review-KUXdms/cli-functional-proof-VSYflJ/run-watch-hook-proof.mjs ->actual createOnSuccessHook | Controlled process events and child emitters exercise shutdown/recompile branches; real Windows console delivery remains pending |4 cases0 |
+| Streams-local0.1.11 ->Ajv8.20.0 | Actual dist/local/index-cm8xztbg.js DURABLE_LENS_V1_SCHEMA; run-codec-schema-proof.mjs | Extract literal schema without importing daemon; valid control plus5 targeted invalid cases |6 cases0 |
+| gen-mapping0.3.13/trace-mapping0.3.31 ->codec1.6.0 | run-codec-schema-proof.mjs; each actual parent's codec and map APIs | VLQ negative-delta/empty-map round trips, original positions/Unicode source preserved |3 cases0 |
+| All11 app nest-cli.json selectors | owner-builder-check.json; operator receipt appDirectories | Actual installed getBuilder returns tsc for each; full owner source builds deferred to Salar |11 selectors0 |
+| Lock/installed identity | Existing validate-lock-delta.mjs, check-installed-cli.mjs, scripts/check-backend-dependency-policy.mjs | Preserve6 reviewed target changes/3 admitted retained edges and all importer/metadata/settings/identity assertions |Existing operator4 stages0, graph1143 ->1144 |
+| API/proto/OpenAPI/generated client/SQL/application source | No changed contract or source inputs | Earlier evidence retained; unrelated preflight/types/native suites not repeated |Unchanged with reason |
+| Canonical status | docs/current-focus.md, AI_CONTEXT.md, TODO-ALTERNATIVE.md, this report | Record consumed command/results/audit backlog; no fresh install command |Updated |
+
+### Explicitly authorized registry comparison - November21
+
+The first attempt was rejected BEFORE transmission by automatic approval review because a dependency name/version inventory may reveal organizational metadata. Local checks proceeded separately. Salar then explicitly approved the exact990-public-name/1138-version payload and destination https://registry.npmjs.org/-/npm/v1/security/advisories/bulk. One query completed HTTP200/exit0; no retry. Payload42772bytes SHA25627dfe3000a36e0035d344279d5f63c9ce6ac4de11f0e40954eca98d75580dc1e. Saved raw npm-advisory-payload.json, npm-advisory-response.json, query receipt/time, npm-advisory-comparison.json. Payload was restricted to public integrity-bearing packages reachable from the18 baseline/current backend importers; no Web importer traversal, workspace package names, source or credentials submitted. No unapproved transmission or bypass occurred.
+
+Semver comparison against the original saved pre-CLI lock and current exact lock:55 ->54 distinct matching advisory records;13 current package names,0 newly introduced records and0 introduced affected-version pairs. Ajv8.17.1's GHSA-2g4f-4pwh-qvx6 is absent from current closure after8.20.0. This establishes a version-match delta, not actual exploitation, full runtime/image/CI clearance or closure of D5/D6 security outcomes. Current remaining matches are unchanged baseline findings. Query includes development dependencies.
+
+Classification: confirmed registry/version matches needing usage/parent attribution; application exposure unproven. Removing devDependencies from every in-scope importer before traversing dependency/optionalDependency links yields the declared production classification below. This is lock reachability, not a deployment inventory; Prisma tooling may remain production-declared. Immediate parents and per-owner reachability are retained in comparison JSON.
+
+| Package | Matched versions | Advisory records | Declared reachability |
+| --- | --- | --- | --- |
+| @babel/core | 7.28.4 | 1 | Development closure only |
+| axios | 1.13.2 | 35 | Development closure only |
+| diff | 4.0.2 | 1 | Development closure only |
+| effect | 3.20.0 | 1 | Declared production closure |
+| follow-redirects | 1.15.11 | 1 | Development closure only |
+| form-data | 4.0.4 | 1 | Development closure only |
+| glob | 10.5.0, 13.0.7 | 1 | Development closure only |
+| js-yaml | 5.2.3 | 1 | Declared production closure |
+| lodash | 4.17.21 | 2 | Development closure only |
+| minimatch | 10.2.6, 9.0.9 | 1 | Development closure only |
+| picomatch | 2.3.1 | 2 | Development closure only |
+| qs | 6.14.0 | 5 | Declared production closure |
+| turbo | 2.5.8 | 2 | Development closure only |
+
+The initial local per-owner attribution attempt exited1 because passing a single importer to the strict helper excluded its shared workspace links. Corrected the local analysis to include only that owner's transitive backend workspace importers while retaining the helper's authoritative18-project boundary; final comparison exit0. No production helper/assertion changed.
+
+### Completion receipt and next work
+
+Requirement/finding: verify the frozen CLI candidate and changed retained-edge consumers; current CLI slice metadata/local compatibility verified, full owner builds still pending.
+Changed files: canonical status/report only plus disposable ignored proof artifacts. Impact table above; no implementation edits.
+Format/syntax/lint/types:3 proof scripts each format/syntax/scoped lint0; real TS6 fixture success and expected negative verified; no application TS input changed.
+Focused behavior:17 cases0 and11 builder selectors0.
+Actual runtime: isolated compiled fixture only; no application service/database/image. Live Windows signals not certified.
+Source/image drift: source CLI changed earlier; old images do not prove this CLI or current lock parity. D8 remains pending.
+Known limits:54 advisory matches/13 packages remain for parent/usage triage under D5/D6; Glob13 prior bounded proof does not clear newly observed cancellation advisory, and blocked Glob10 prototype is not resumed. All matcher/coverage/override/support/owner-build/D6-D12/B0 obligations persist. Web/D4/F4 exclusions and publishing hold unchanged.
+Next action: read-only consumer attribution first (qs via Express, js-yaml via Swagger, effect via Prisma); prepare the smallest compatible candidate for required approval. Development findings (notably wait-on's Axios/lodash path and existing matcher parents) retain ownership. No fix/upgrade/install is authorized merely by this audit.
+Readiness: FROZEN_AND_LOCAL_COMPATIBILITY_VERIFIED_SECURITY_BACKLOG_OPEN. No broad operator handoff issued; consumed frozen command must not be rerun.
+
+Final checkpoint hygiene: scoped git diff --check exit0 (existing CRLF/LF normalization warnings only); final528-input review differs only the4 intentionally updated status/report documents,0 unexpected input changes; lock8bcc74... exact, real Git index empty. final-checkpoint-checks.json records the observation. No commit/push, cleanup, revert, install or broad command.
+
+## November21 D5 reconciliation - single source of truth
+
+Salar requested a complete D5 review after several linked recoveries made the
+progress hard to follow. The authoritative [D5 section](../current-focus.md#maintenance-d5)
+now contains four remaining groups, a dated detour/return table and 15 completed
+log bullets. Use this report for exact attempts and provenance. The earlier
+pending-install, held-timeout and publication narratives retain their dates.
+
+The confirmed documentation problem was conflicting live instructions. CLI
+12.0.15 was described as awaiting installation and as accepted. Two earlier
+lock hashes were called current. Held publication and retired Web gates were
+described as active. D10 still had Nx lock retirement pending. The adopted
+roadmap pointed back to accepted Product D2. This reconciliation corrects
+those references and retains the original reports, receipts and operator logs.
+
+### Review inputs and preservation
+
+Read AGENTS.md and the preparation checklist. Reviewed current-focus D1-D12,
+all 85 old D5 entries, D5's November 10-21 reports, the roadmap and context
+consumers, exact lock closure, saved advisory comparison, current override
+selectors, eleven backend build/start script and Nest config owners, and the
+earlier 69-path config/hook review. Read-only analysis used the existing backend
+inventory/strict closure and local lock parser. Workstream changes are distinct
+from Git history. At review, branch agent/f2-quality-reproducibility, HEAD
+e68ea24a529dad9a99104be9a75e038475786345, 131 individual dirty paths, including
+three excluded Web edits, and an empty index.
+
+Ignored local evidence is under
+`.ci-evidence/dependency-review/d5-command-discovery/2026-11-21/d5-reconciliation-bxSjRn/`. The four before snapshots and their hashes preserve the original
+status text. `old-item-disposition-map.json` accounts for every checked and
+open entry. `owner-command-map.json`, `current-lock-review.json` and
+`current-override-map.json` hold the actual static observations. Preserve these
+receipts with the existing D5 evidence. Missing local copies on another device
+do not justify replaying consumed commands.
+
+| Proof | Primary local evidence path below .ci-evidence/dependency-review/d5-command-discovery/ | Result |
+| --- | --- | --- |
+| Frozen peer repair and strict User regression | 2026-11-18/resume-review-eaagXJ/post-repair-LQ15o0/post-repair-receipt.json | Installed policy and User exit 0, 60 module identities and ten constructors, original User 6/6 |
+| Original batch | 2026-11-18/four-command-acceptance-Pgy7Cu/operator-review.json | 16 layout passes and four commands exit 0. Lint 21/21 with 18 cached, 1,071 warnings. 195 tests with zero skips |
+| Helmet | 2026-11-18/d5-stub-review-ZEDIIn/accepted-i5a3an/acceptance.json | Three stubs retired. Runtime Helmet 8.1.0 retained. Lock/links/frozen verified |
+| Nx and clone | 2026-11-18/d5-remainder-JHfAnJ/accepted-parent-pin-zMQEch/acceptance.json | All five operator stages exit 0. 13 owners, one clone 1.4.0 copy, 15 real target cases. Lock 53473062... is historical |
+| CLI and revised edges | 2026-11-21/d5-parent-review-KUXdms/cli-functional-proof-VSYflJ/review-summary.json | All four operator stages exit 0, 41.1s, zero downloads, 17 focused cases and 11 actual builder selectors |
+| Dated advisory delta | 2026-11-21/d5-parent-review-KUXdms/cli-functional-proof-VSYflJ/npm-advisory-comparison.json | Query HTTP 200, comparison exit 0. 55 to 54 records, zero introduced matches, one Ajv match removed |
+
+### Every former open item has a destination
+
+| Old D5 ordinal | Subject | Destination |
+| --- | --- | --- |
+| 62 | Missing or invalidated owner functional/build proofs | Item 3. Exact build and watch consumers, affected gates and required receipts |
+| 79 | All 54 advisory matches | Item 1 for the 47 development records. Seven production-declared records stay explicitly in D6. All 54 remain in the ledger |
+| 80 | Minimatch/coverage parent updates | Item 1 under the same tooling review. Preserve parent constraints and Glob prototype stop |
+| 82 | Legacy overrides | Item 2 and the linked D10 decision. Current map replaces stale 18-selector count |
+| 85 | Scoped security comparison after eligible changes | Item 4. Final evidence and residual ownership, no repeated baseline query |
+
+The 80 checked entries include preparation and failed attempts that were
+recorded, as well as accepted work. The completed log groups them by result and
+the detour table records what ended or superseded each route. The checked-item
+mapping retains the original text. A recorded failed attempt does not establish
+acceptance. D5 remains in progress.
+
+### Current observations and proof ownership
+
+- The actual lock remains
+  `8bcc74b8996769162048d1296ae4a3a4a3ce225e878556d6befead091685747a`.
+  The strict closure visits 1,144 snapshots from 18 importers. Recorded CLI
+  12.0.15 and the TS 6.0.3 bridge are separate from runtime Nest 11.2.5.
+- The 47 dev-path records across 10 names include wait-on's Axios, lodash and
+  redirect paths, plus the paired lint/parser, Jest/coverage, ts-node and Turbo
+  owners. `package.json` root dev scripts and `scripts/backend.test.mjs` pin the
+  actual wait-on surface. Start there and use supported parent edges.
+- Express/qs (5), Gateway Swagger/js-yaml (1) and Prisma config/effect (1) have
+  production-declared reachability. D6 owns these paths, D2 attribution and D12
+  final security review. Determine effect's actual config/build/runtime use.
+  Keep a concrete D5 prerequisite if any of these directly affects a required
+  tooling proof. This ownership leaves all seven open and preserves D7's
+  recorded native acceptance. Registry range matching alone cannot show actual
+  deployment or exposure.
+- The override map finds 19 selectors, 10 reachable and nine inactive in the
+  backend closure. The inactive set is ajv@8.17.1>fast-uri,
+  @aws-sdk/xml-builder>fast-xml-parser, fstream, npmlog, gauge, are-we-there-yet,
+  inflight, node-domexception and rimraf. The Ajv edge moving to 8.20.0 made its
+  previous selector inactive. The new Jest-worker parent pin is reachable.
+  Record keep/change decisions with D10/D6. Backend reachability alone cannot
+  show whether a selector can be removed globally.
+- Ten owner `build` scripts call `nest build` and lack a recorded real
+  post-CLI-patch source build. Auth uses direct tsc and has no pre/post build
+  hooks. All eleven `start:dev` scripts use Nest watch. The repository's
+  `scripts/backend-dev.mjs` watches inputs and starts compiled Node processes.
+  That separate path and the controlled StartAction fixtures leave a real
+  Windows Nest watch/stop proof decision. Apply the gate to the named current
+  owner paths before any operator build/pilot. Reuse uninvalidated results.
+- The recorded Redis eight-case suite stays with D6 on a reviewed disposable
+  target. The existing broad Auth selection includes unrelated migration tests.
+  D8 owns grouped final images. These scopes remain distinct from D5 source
+  build and tooling regressions.
+
+### Documentation impact and completion receipt
+
+| Consumer | Action or reason retained |
+| --- | --- |
+| docs/current-focus.md | Replace D5 and competing summaries. Preserve heading and historical anchors, align D2/D6/D10 references and keep all other phases. |
+| AI_CONTEXT.md | Point resume instructions to the canonical D5 section. Preserve the collaboration and architecture rules. |
+| TODO-ALTERNATIVE.md | Link maintenance D5. Correct the stale Product D2 next action and label the old B0 dependency baseline. Preserve the product roadmap and mobile D5. |
+| This report | Update the leading pointer and append this reconciliation. Preserve the existing dated body byte for byte. |
+| docs/README.md and docs/testing/pre-suite-checklist.md | Existing navigation and preparation gates apply. |
+| Manifests, lock, app/shared code, TS/Jest/ESLint, test assertions, scripts, CI, Docker and generated contracts | This is a documentation change. Existing mechanisms and receipts apply. |
+| apps/web | Only Git path/status metadata was observed. |
+
+Requirement: one D5 plan, traceable history, and an explicit completion criterion
+for each open group. Review evidence and consumer map are saved locally.
+Documentation checks: final records below. Source/test/contract validation is
+unchanged by the text edits. Runtime and image proof stays with existing owners.
+Next action: read-only wait-on call sites and owning dependency analysis, then
+review a compatible candidate under existing preparation gates. No install/build
+handoff is ready. D5 phase acceptance remains pending items 1-4.
+
+### Reconciliation verification result
+
+Documentation and preservation review exited 0. Mapped 85 old items, verified
+15 completed bullets and 12 detour rows, checked 24 new local links and six
+primary receipt files, and retained all 12 maintenance phases. The review
+matched 124 of 128 protected in-scope file hashes. The four differences are
+the intended status documents. The expanded 131-path status inventory, branch,
+HEAD and empty index match the start of this review. The frozen lock hash,
+dated report body and Product Mobile D5 section match their prior copies.
+Scoped git diff --check exited 0 with existing line-ending warnings. Detailed
+results are in reconciliation-verification.json.
+
+## November21 D5 wait-on review and proposed parent refresh
+
+D5 item 1 starts with the root development readiness helper. The confirmed
+dependency finding is the installed wait-on 9.0.3 chain. This chain accounts
+for 38 saved version matches in the backend scope: 35 Axios, two Lodash and
+one follow-redirects. The seven repository callers pass only fixed loopback
+TCP addresses. The installed library initializes Axios and Lodash at module
+load. These repository calls use the TCP path. This establishes the actual
+development boundary and its dependency footprint.
+
+Evidence directory:
+`.ci-evidence/dependency-review/d5-command-discovery/2026-11-21/wait-on-review-CkxLkx/`.
+`owner-graph-review.json` uses the existing strict 18-importer closure and the
+real installed module resolutions. Removing the single root dev edge in memory
+removes five exclusive snapshots (1,144 to 1,139). Those are wait-on 9.0.3,
+Axios 1.13.2, follow-redirects 1.15.11, Lodash 4.17.21 and proxy-from-env 1.1.0.
+The form-data 4.0.4 match stays reachable through Superagent and its types.
+Joi 18.3.1, RxJS 7.8.2, minimist 1.2.8 and Lodash 4.18.1 also have retained
+owners. The 38 figure describes exclusive advisory records, independent of
+the number of changed snapshots.
+
+### Gate 1 consumer map
+
+| Owner or boundary | Exact consumers and disposition |
+| --- | --- |
+| Root dev-only declaration | `package.json` devDependencies.wait-on `^9.0.3`. Proposed floor `^9.5.1` in the same major. |
+| TCP probes and startup | `package.json` dev:user/settings/taxonomy/media/blog/product/order contains 14 literal TCP arguments in total. All seven scripts retain their ports, order, target and success-only start. No pre/post hook exists for these commands. The seven delegated app start scripts and source remain unedited. |
+| Parent orchestration | `package.json` dev:backend/dev:all, `scripts/backend.mjs` buildDevCommands/runBackendDev and the backend service inventory retain their command strings and concurrency behavior. `scripts/backend-dev.mjs` and its existing tests cover the separate compiled Node watcher. |
+| Existing assertions | `scripts/backend.test.mjs` test "root command names point at the consolidated backend tool" has the exact wait-on range plus a runtime-absence assertion. Only its expected dev range would change. Keep the full runner name/inventory test and every assertion. `.github/workflows/ci.yml` runs the existing tooling entry. |
+| Lock and packaged consumers | `pnpm-lock.yaml`, `pnpm-workspace.yaml`, `turbo.json`, `scripts/docker/backend-build-graph.mjs`, `docker/backend.Dockerfile`, `.github/workflows/ci.yml` use root package/lock metadata. Root lock changes affect cache inputs. The intended graph change is only the dev edge and its reviewed subtree. Preserve non-target importers, runtime edges, overrides and build-script policy. Final image parity stays D8. |
+| Dev instructions and unaffected contracts | `docs/architecture/local-dev-and-docker-boot.md`, `Setup.md` and current checkpoint point to the same commands. No API, generated client, proto, test type, schema, Redis or image behavior is being edited in this proposal. |
+
+### Candidate and comparison
+
+Official npm metadata identifies 9.5.1 as stable/latest at this review. It
+supports the pinned Node 24 and satisfies the existing root major range. The
+new floor makes the intended version explicit in the manifest and test. Older
+9.0.10 and 9.1.0 also accept the inspected newer leaves, but their published
+Axios floors are earlier and retain the minimist path. The supported stable
+parent is preferable to owning transitive overrides or a new TCP readiness
+helper. The separate existing watch runner performs a different workflow.
+The 10.x release candidates are outside this decision.
+
+Pinned publisher source at the npm gitHead was compared with the installed
+CLI. The candidate replaces minimist with Node's argument parser, validates
+TCP resources and closes sockets with destroy. The repository supplies
+valid positional IPv4 resources. The new command resource is unused by all
+seven scripts. These source differences establish the affected proof cases.
+Candidate execution remains pending against the actual installed graph.
+[Wait-on 9.5.1 release](https://github.com/jeffbski/wait-on/releases/tag/v9.5.1)
+[Wait-on 9.2.0 TCP and parser changes](https://github.com/jeffbski/wait-on/releases/tag/v9.2.0)
+
+`candidate-graph-projection.json` is an in-memory projection using declared
+ranges, current retained nodes and reviewed registry metadata. It adds eight
+candidate snapshots and retires the five exclusive old ones (1,144 to 1,147).
+Reuse Joi 18.3.1, Lodash 4.18.1, RxJS 7.8.2 and compatible existing leaves.
+The expected new snapshots are wait-on 9.5.1, Axios 1.21.1, follow-redirects
+1.16.3, form-data 4.0.6, proxy-from-env 2.1.0, https-proxy-agent 5.0.1,
+agent-base 6.0.2 and hasown 2.0.4. Preserving unrelated snapshots matters
+even if pnpm proposes additional in-range changes. Actual lock generation
+and independent review are still required. Projection removes 38 of the
+54 saved records and leaves 16, including the separate form-data match.
+
+The 11 public candidate version lookups in GitHub's reviewed Advisory
+Database returned HTTP 200 with zero active results. These were individual
+reads for publicly listed versions. The earlier backend inventory payload
+was not sent again. Save raw responses and scope in
+`candidate-public-advisory-review.json`. This result relates to the reviewed
+candidate versions, with final scoped security comparison still in D5 item 4.
+
+The three missing store index names are wait-on 9.5.1, Axios 1.21.1 and
+follow-redirects 1.16.3. Five candidate index names are present. Filename
+presence alone does not establish cache integrity. The successful known
+CLI index control confirms the store index directory. The preceding probe
+used a wrong integrity-to-filename assumption and exited 1 before conclusions.
+The corrected exact filename lookup exited 0. A refresh needs a reviewed
+registry-enabled operator command, with no offline promise.
+
+### Focused baseline and next decision
+
+The first owned loopback probe reached its seven-second fixture deadline
+with no CLI output (null exit, SIGTERM). Preserve its receipt. Installed
+module load in a separate read-only probe exited 0 with 2,943 ms observed.
+A fresh instrumented fixture confirmed real child startup and TCP traffic:
+one ready resource exit 0, waiting for the last of two exit 0, and a closed
+port produces the expected CLI exit 1 naming the endpoint. Wrapper exit 0,
+three cases passed. The first timeout cause remains undetermined. Ephemeral
+loopback listeners were owned by the fixture. No application start hook ran.
+
+Scope incident: two PowerShell search invocations using embedded double quotes
+in regex arguments did not preserve their intended explicit file path. One
+returned two matches from the excluded Web vendor Jasmine file at
+`apps/web/public/assets/libs/gmaps/test/lib/jasmine.js`. The searches ended.
+Remaining work uses literal file reads or Node with fixed paths. No follow-up
+Web inspection, Web task or Web write followed the incident. This was a search
+boundary error, unrelated to the pinned pnpm discovery allowance.
+
+The ignored `package.candidate.json` and `backend-test.candidate.mjs` are the
+two-line proposed source diff. Manifest property comparison and candidate test
+syntax exited 0. Approval requested for the same-major parent correction and
+preparation of one root-selected Salar-run refresh for the reviewed subtree.
+Production dependencies, the seven commands and all other assertions are
+outside the edit. After approval, prepare actual pinned pnpm selection/options,
+review generated delta and installed policy, and repeat the three owned TCP
+cases on the installed target with the existing command assertion. Stop on an
+unexpected graph change. Gate 5 readiness remains REVIEW ONLY. No install,
+broad build, native service operation or publication is ready.
+
+## November21 approved wait-on source and operator preparation
+
+Salar approved the same-major root refresh and asked for short approval briefs
+with detailed repository evidence. The two deployed-workspace edits match the
+reviewed candidate copies byte for byte. Root devDependencies.wait-on moves from
+^9.0.3 to ^9.5.1 and the named exact assertion in scripts/backend.test.mjs moves
+with it. Runtime-absence assertion stays exact. All seven dev scripts, root
+inventory, app/shared manifests, overrides, build policy and lock bytes match
+their starting values after the agent edit. The installed baseline is 9.0.3
+until the prepared operator run. The previous Gate 1 consumer map applies.
+
+Preparation evidence: .ci-evidence/dependency-review/d5-command-discovery/2026-11-21/wait-on-review-CkxLkx/refresh-preparation-ykBhsB/.
+
+- The existing named root command assertion passed 1/1, exit 0. It emitted the
+  existing nonfatal module-type warning from the imported config source.
+  Source syntax, scoped ESLint and Prettier checks exited 0.
+- Native Node 24.22.2 and pnpm 10.17.1 selection exited 0. Exactly nebula-nv at
+  the repository root was selected. No Web task or package was selected. Pinned
+  read-only automatic workspace discovery follows the existing scope decision.
+- The exact install argv was exercised with a unique zero-target filter in an
+  owned empty workspace. The pinned parser accepted the options and emitted
+  the expected no-match exit 1. No lock, node_modules or install dispatch.
+- The disposable validator accepts the reviewed 18-importer projection,
+  1,144 to 1,147 snapshots, eight added and five retired. All 17 other backend
+  importers, lock settings and retained backend snapshot/package metadata are
+  checked exactly. The new package metadata and integrity are matched to the
+  eight reviewed releases. Optional transitive peer annotations are limited
+  per new snapshot to the known downstream debug and/or supports-color names.
+  No extra peer binding, unrelated field ignore or retained-edge exception.
+- Seven changed-lock controls reject wrong root version, another importer,
+  retained snapshot, target edge, integrity, unknown peer and lock settings.
+  The fake root installer runs once and writes only owned fixture files. Its
+  first execution exits 0 and its attempted replay exits 1 before a second
+  call. Agent used no real dependency refresh or synthetic native install.
+- Disposable runner format/syntax/lint exit 0, PowerShell parse has zero errors.
+  Initial helper lint exit 1 was due to missing explicit Node global imports.
+  Corrected only the helper, without suppressing any rule.
+- Earlier installed baseline TCP 3/3, exact registry metadata, 11 public
+  candidate checks and planned 38 saved-match removals are retained. Three
+  candidate cache indexes were absent. The operator command permits npmjs
+  registry access and roots its resolution to the reviewed selection.
+
+Gate 5: **READY FOR NAMED WAIT-ON REFRESH.** Run the ignored
+operator-commands.ps1 in the evidence directory once. The wrapper accepts
+only sealed inputs, exact root selection and the reviewed lock delta. Pinned
+pnpm install uses ignore-scripts, ignore-pnpmfile, one network/child worker,
+zero fetch retries and no whole-operation timeout. A marker prevents replay.
+It saves before/after lock bytes and per-stage output. Unexpected scope or
+resolution stops for review with evidence retained. No automatic rollback,
+fallback, cleanup, second install or broad suite. Raw operator execution is
+pending. After the run, Codex reviews the actual graph and installed policy,
+then checks the patched CLI with the three owned TCP cases and root assertion
+as applicable. Installed acceptance and the scoped final D5 comparison remain
+pending. Shared form-data 4.0.4 remains reachable through Superagent.
+
+Application types, API/proto/OpenAPI/client, SQL, live setup and Docker are
+inapplicable to this root tooling preparation. Root lock changes can alter
+cache keys but do not certify any image. The D5 real owner build gap and
+D6/D8/D10/B0 ownership remain listed. Publication remains held.
+
+## November21 wait-on refresh stopped - end of day
+
+Salar ran the approved root refresh once and requested end-of-day close. The
+command is consumed. Evidence retained at .ci-evidence/dependency-review/d5-command-discovery/2026-11-21/wait-on-review-CkxLkx/refresh-preparation-ykBhsB/operator-9JetX3/. Pinned version and root
+selection exited 0. Refresh exited 0 and the exact lock-delta guard exited 1.
+The installed version check after the guard, installed-policy review and new
+TCP proofs did not run. Candidate acceptance remains held.
+
+First reported retained drift: @nestjs/testing 11.2.5's optional edge to
+@nestjs/microservices 11.2.5 changed its ioredis peer context from 5.11.1 to
+5.9.2. This entry captures the first reported difference. The complete
+retained delta, installed constructor identities and User behavior have yet
+to be checked on this graph. Prior C1 evidence retains its baseline scope.
+The wait-on advisory reduction remains a projection.
+
+- Before SHA-256 `8bcc74b8996769162048d1296ae4a3a4a3ce225e878556d6befead091685747a`.
+- Held/current SHA-256 `0b95c118db60c0a68af5c95d8564f2a434f575b2931baae82f320c1044e9b75b`. Current bytes match the saved after-attempt lock.
+- 147/147 sealed non-lock hashes matched before this status update.
+- Branch agent/f2-quality-reproducibility, HEAD e68ea24a529dad9a99104be9a75e038475786345, 131 Git status paths. The index is empty.
+
+Preserve the consumed marker, before/after locks, logs, links and approved
+source edits. On resume, start with read-only graph and installed identity
+review, including possible C1 impact. The lock guard and assertions retain
+their approved scope. No retry, rollback, cleanup, extra install, suite or
+publication occurred in this closeout. D5 remains in progress. Readiness is
+HELD_AFTER_WAIT_ON_RETAINED_PEER_DRIFT. Existing scope and D6/D8/D10/B0
+ownership remain in effect.
+
+## November23 wait-on result review and proposed lock recovery
+
+### Existing containers
+
+Read-only inspection of Docker project nebulanv-main completed with list and
+inspect exits 0. The 11 backend app containers were exited. Five infrastructure
+containers were running and healthy. Two additional stopped containers were
+the existing Seaweed init and MinIO entries. An initial formatting probe exited
+1 when a stopped container had no health field. The corrected probe handles
+missing health. This is observed Docker state, independent of host lock proof.
+The review ran no container or scanner operation.
+
+Evidence is under `.ci-evidence/dependency-review/d5-command-discovery/2026-11-23/wait-on-resume-cN11D2/`. The reported results use the exact held and
+baseline locks from November21 operator-9JetX3. The current repo lock still
+hashes to 0b95c118db60c0a68af5c95d8564f2a434f575b2931baae82f320c1044e9b75b.
+
+### Complete lock and installed findings
+
+The root wait-on importer is the only changed backend importer across the
+reviewed 18. All eight reviewed additions and five retirements are present.
+The closure moves from 1,144 to 1,147 snapshots. Exactly one retained snapshot
+edge differs in the wanted lock and no retained package metadata changed.
+Nest Testing's optional microservices binding moved from the ioredis 5.11.1
+context to 5.9.2. Both microservices contexts existed in the approved backend
+graph. Root selection restricted the install target, while the shared lock was
+resolved across workspace inputs as the saved log shows. Pinned pnpm's
+resolvePeersOfNode/addDepPathToGraph and updateLockfile at lines 154910-155125
+and 155795 onward show how the generated graph records peer optional edges.
+The exact resolver traversal winner on this attempt was not instrumented.
+
+| Boundary | Actual result |
+| --- | --- |
+| Repository pnpm-lock.yaml | Sole unexpected Testing edge. The original strict validator rejected it. |
+| node_modules/.pnpm/lock.yaml | Five differing retained edges compared with the held wanted lock. The stored graph reaches 1,148 snapshots. Its date of onset is unverified. |
+| Actual installed Nest | Policy exit 0, 18 projects, 60 matching module paths and all ten identical RpcException constructors. All 11 app Testing and Core optional resolutions match the installed microservices context using ioredis 5.11.1. |
+| Actual other retained packages | Jest-worker resolves clone 1.4.0 across 13 Jest owners and one copy. Streams resolves Ajv 8.20.0. Both source-map parents resolve codec 1.6.0. Metadata checks exit 0. |
+| Actual wait-on | Root resolves 9.5.1. Verified all eight new package identities and their reviewed dependency edges (17 physical package paths). Owned TCP wrapper exit 0 with ready exit 0, wait for last exit 0 and closed-port expected exit 1. |
+| Existing User regression | Original user-list.unit.spec.ts passes 6/6, zero failed/skipped, exit 0 using its unit-only Jest config and an owned empty dotenv file. First launch wrapper used the wrong shape of Jest's bin metadata and stopped before Jest. Corrected launch ran only the named suite. |
+
+The five edges that differ between the stored and held wanted locks are Core's
+optional microservices context (ioredis 5.9.2), Streams Ajv 8.17.1, both mapping
+parents' codec 1.5.5, and Jest-worker clone 1.3.0. Testing already matches the
+held edge in stored metadata. The proposed repair restores Testing in the wanted
+lock, so there are six stored edges to verify against the corrected candidate. The stored graph additionally reaches Ajv 8.17.1 and clone 1.3.0
+instead of clone 1.4.0. Current physical links pass on all named contexts.
+The previously accepted schema, codec and worker behavior is retained for
+those installed versions.
+
+The dated November21 advisory records were matched locally against the
+actual held backend graph. 38 of the 54 saved records drop out. The 16 saved
+matches remaining comprise nine development and seven production-declared
+records, including the shared form-data path. This is a comparison of saved
+records. A new registry audit was unnecessary for this review.
+
+### Review-only repair and frozen proof
+
+The review copy uses the exact earlier pnpm-generated line to restore the
+single optional Testing edge in the held lock. It changes one line at 12898
+and its parsed form differs only at that named edge. The unchanged original
+validator accepts all 18 backend importers, eight additions, five retirements
+and 1,147 snapshots. The candidate is `pnpm-lock.review-only.yaml` with SHA-256
+`53ea4cdec0dacbe1824ba25875064f7145135fefadb6d2faf60105b5b6c9bdf7`.
+The current lock, installed links and consumed marker are preserved.
+
+| Exact boundary | Required disposition |
+| --- | --- |
+| pnpm-lock.yaml Testing optional microservices edge | Approval required to adopt the reviewed exact lock repair. Preserve every other line and all reviewed wait-on changes. |
+| node_modules/.pnpm/lock.yaml and installed links | Let pinned pnpm reconcile via one Salar-owned backend-only offline frozen refresh with scripts and pnpmfile hooks disabled. Check the six named stored edges against the candidate and actual installed identities. |
+| Original run-wait-on-refresh.mjs validator and C1 guard | Retain all assertions. Current report uses the original validator on the review copy. Run read-only installed checks after any linking; use the exact affected behavior proof if inputs changed. |
+| package.json, scripts/backend.test.mjs and all app/shared sources/scripts/configs | Approved wait-on source edits retain their exact scope. User, Testing, worker and codec evidence stays attached to its recorded inputs. |
+| Docker, CI, API/proto/client, Redis and scanner | Current review applies to host dependency reproduction. D6/D8/B0 and the other existing phase owners remain. |
+
+Pinned pnpm 10.17.1 selected the same exact 18 backend projects with exit 0.
+The proposed frozen argv passed a native zero-target parser probe, expected
+CLI exit 1 and no install dispatch or filesystem creation beyond the fixture.
+Verified 15 named package cache indexes and 1,449 content files with zero
+issues. This supports offline preparation for the changed and affected
+inputs. It does not certify the complete future frozen run. Prepare one
+attempt with zero automatic retries and no whole-operation timeout after
+approval. Confirm the wanted lock hash remains exact, the stored edges match
+and the installed policy passes. Approval is pending and no command is sealed
+for execution. The previous wait-on command remains consumed.
+
+Preservation check: 144 sealed non-document, non-lock inputs matched.
+Branch agent/f2-quality-reproducibility, HEAD e68ea24a529dad9a99104be9a75e038475786345, 131 status paths, and the observed Git index were preserved. The wanted lock remains the held SHA.
+
+## November23 wait-on wanted lock repair and frozen metadata proof
+
+Salar directed routine development to proceed without interactive approvals.
+Architectural decisions still require review. Existing operator ownership,
+scope and the preparation checklist apply. The earlier proposal to run an
+in-place filtered frozen reconciliation was superseded by pinned source review.
+
+Applied the exact previously generated Testing optional microservices edge
+to `pnpm-lock.yaml`, restoring its ioredis 5.11.1 binding. The held lock
+`0b95c118db60c0a68af5c95d8564f2a434f575b2931baae82f320c1044e9b75b`
+is preserved in the repair evidence. Line 12898 is the only byte-level line
+change. The current wanted lock SHA-256 is
+`53ea4cdec0dacbe1824ba25875064f7145135fefadb6d2faf60105b5b6c9bdf7`.
+The unchanged original validator passed the actual corrected lock. It checks
+the 18 backend importers, eight additions, five retirements and all retained
+snapshots, with 1,147 snapshots in the corrected closure.
+
+| Exact consumer | Result and disposition |
+| --- | --- |
+| `pnpm-lock.yaml` and `run-wait-on-refresh.mjs` in the original preparation | Exact Testing edge repair passes the original validator. The original command is consumed. |
+| `package.json` and `scripts/backend.test.mjs` | Retain the reviewed wait-on range and exact assertion. The seven existing root development commands and 14 TCP arguments keep their original values. |
+| All 18 selected root/backend/shared manifests and pinned workspace settings | Owned fixture with the exact wanted lock passed `install --frozen-lockfile --lockfile-only --offline --ignore-scripts --ignore-pnpmfile` with pnpm 10.17.1, Node 24.22.2 and exact 18 selectors. Exit 0. Fixture lock SHA and copied inputs stayed exact. Zero `node_modules` directories were created. The live wanted and stored locks stayed unchanged during the fixture proof. |
+| `scripts/check-backend-dependency-policy.mjs`; app Testing/Core resolutions; `apps/user-service/test/user-list.unit.spec.ts` | Retain installed guard exit 0, 60/60 module paths and 10/10 constructors, 11 matching Testing/Core optional contexts, and original User 6/6 exit 0. No links changed during repair. |
+| Installed `wait-on` and worker/schema/codec consumers | Retain installed wait-on 9.5.1, exact added package identity and three TCP cases. Retain clone 1.4.0 at all 13 Jest owners, Streams Ajv 8.20.0 and codec 1.6.0 at both mapping parents. |
+| `node_modules/.pnpm/lock.yaml` | Six stored edges still differ from the repaired wanted lock. Preserve the dated differences and physical observations independently. |
+| Test contracts, Docker, CI, native Redis and scanner | This repair changes host dependency metadata. Existing D6, D8 and B0 owners retain the product/runtime/image/CI proof obligations. |
+
+In installed pnpm 10.17.1 `dist/pnpm.cjs`, `tryFrozenInstall` at lines
+158986–159051 validates manifest consistency. The `lockfileOnly` branch writes
+the wanted lock and returns before linking. `headlessInstall` at lines
+150837–150839 overlays current stored package entries when the selected
+importer IDs are a subset of the wanted importers. It writes the current
+lock near line 150974. With 18 selected importers and 19 physical members,
+an in-place filtered frozen install can keep the old stored snapshot entries.
+The drafted in-place wrapper was shelved before operator handoff. The isolated
+proof validates the corrected wanted metadata. Stored parity stays open.
+Keep the six recorded differences in D5 reconciliation and verify the relevant
+contexts again during the next applicable native owner proof.
+
+Evidence root is `.ci-evidence/dependency-review/d5-command-discovery/2026-11-23/wait-on-resume-cN11D2/`.
+The exact apply receipt is `frozen-repair-preparation-ZqviaB/repair-applied.json`.
+The frozen fixture receipt is `frozen-wanted-metadata-proof.json`. Stored
+differences are in `virtual-store-snapshot-delta.json`, with the repaired
+Testing edge adding the sixth difference. Earlier installed and original
+operator failure receipts are preserved. The saved November 21 comparison
+remains 54 to 16 version matches, with nine development and seven production
+records remaining. The shared form-data path remains reachable. D5 continues
+with the paired lint cohort and remaining tooling parents.
+
+## November23 paired lint cohort preparation
+
+Remove the saved minimatch 9/10 finding from the ESLint and
+typescript-estree paths using compatible upstream releases. Keep the
+remaining Jest/Glob and SWC parents open. The confirmed finding is an affected
+dependency path in the saved version comparison. The update preserves the
+existing ESLint 10 flat configs, TS 6.0.3, CommonJS and typed rules.
+
+### Gate 1 consumer map
+
+| Changed owner or dependency | Exact consumers reviewed | Action or retained behavior |
+| --- | --- | --- |
+| ESLint 10.14.0 and typescript-eslint 8.72.2 | `package.json`, `apps/{auth-service,user-service,realm-auth-service,tenant-authority-service}/package.json`, `packages/migration-artifacts/package.json` | Six ESLint pins to 10.15.0 and three typescript-eslint pins to 8.73.0. Preserve existing `@eslint/js` and Prettier declarations. |
+| Lint entry points and borrowed Auth toolchain | Root `eslint.config.mjs`, `apps/{auth-service,user-service,realm-auth-service,tenant-authority-service,settings-service,media-service,taxonomy-service,product-service,blog-service,order-service}/eslint.config.mjs`, `packages/{clients,config,grpc-auth,migration-artifacts}/eslint.config.mjs`, `apps/gateway/package.json`, `packages/{api-client,protos}/package.json` | Exact script, config and baseline module paths in `config-consumer-map.json`. Preserve config, test-specific projects and all layout/typed rules. Focused post-link checks cover existing config resolution paths. |
+| Cohort policy | `scripts/check-backend-dependency-policy.mjs`, `scripts/backend.test.mjs` | Update the two policy pins. Existing policy and drift/ownership/constructor assertions apply. Candidate lock check and focused policy tests before native linking. Installed guard after linking. |
+| Lock and orchestration | `pnpm-lock.yaml`, `pnpm-workspace.yaml`, `package.json` `lint:backend`, `scripts/backend.mjs`, `.github/workflows/ci.yml`, `turbo.json`, `docker/backend.Dockerfile` | Include exact lint importer and snapshot changes. Preserve lock settings, other dependency edges, task selection, CI and build logic. D8 retains image/cache parity and CI owns its actual Linux run. |
+| Application contracts and production runtime | No affected route, proto, DTO, generated client, SQL or live hook input. Retained runtime peer/snapshot checks below. | This is development tooling. Preserve earlier scoped proofs. Source builds under upgraded Nest CLI remain a separate D5 item. |
+
+[ESLint 10.15.0](https://github.com/eslint/eslint/releases/tag/v10.15.0)
+requires minimatch `^11.0.5` and supports Node 24.22.2. The
+[typescript-eslint 8.73.0 release](https://github.com/typescript-eslint/typescript-eslint/releases/tag/v8.73.0)
+keeps compatible ESLint and TypeScript ranges. Its paired plugin/parser and
+typescript-estree match 8.73.0. Estree uses minimatch `^11.0.1`. The optional
+native TypeScript peer is unbound in the pinned resolution. The existing
+`@eslint/js` 10.0.1 peer range and plugin/prettier versions stay compatible.
+
+Pinned pnpm produced a metadata-only candidate from the exact 18 selected
+manifests with nine fixture pin edits. Exit 0 in 39.1 seconds. The live lock,
+store metadata and manifests stayed exact. The fixture created zero modules
+directories. Its reviewed delta contains 16 candidate snapshot keys and 12
+new package versions. Both changed lint parents resolve minimatch 11.0.9.
+GitHub reviewed advisory queries for the 12 new public coordinates all
+returned HTTP 200 and no present match. This check covers those coordinates.
+Existing minimatch 9/10, Glob and shared form-data matches remain open.
+
+The fixture also deduplicated ancillary config-array, eslint-scope and
+semver edges, changed optional-only annotations, and observed new registry
+deprecation metadata on the existing `@smithy/core` 3.31.1. Use only the
+native candidate's named lint importer and new package/snapshot blocks. Keep
+all existing metadata/snapshots and unrelated importer bytes. Validate the
+resulting wanted lock with the pinned frozen metadata path before placing
+it into the live workspace. Retain old shared lock records so unselected
+importers can still use their original peer keys.
+
+The Smithy deprecation identifies an upstream defect in custom-logger
+redaction, present on an existing dependency version. Media's S3 constructors
+in `apps/media-service/src/media.service.ts` and
+`apps/media-service/src/processing/media-processing.storage.ts` configure no
+SDK logger. Carry version and actual usage review under D6. The installed
+and running SDK graph has its own evidence requirements.
+[AWS SDK maintainer notice](https://github.com/aws/aws-sdk-js-v3/issues/8393)
+
+Evidence is under `.ci-evidence/dependency-review/d5-command-discovery/2026-11-23/paired-lint-review/`.
+The fixture is `resolver-fixture-wyssv2`. The launcher initially failed before
+pnpm on an incorrect inventory property. The corrected launcher reuses the
+previous verified 18-project receipt. `backend-delta.json` and
+`public-release-advisories.json` record the exact graph and query results.
+
+### Applied change and gate results
+
+Applied all nine version declarations across the six manifests and updated
+the two reviewed cohort constants in `scripts/check-backend-dependency-policy.mjs`.
+The wanted lock includes 18 reviewed importer edges, counting the companion
+ESLint peer rebindings, and newly reached 12 package metadata records and
+16 snapshots. The 18-project projected closure is 1,146 snapshots. The
+candidate retains existing lock settings, other importer entries and all
+previous package metadata and snapshot records. Only the new lint closures
+use the new versions. The retained old lock records preserve unselected
+peer keys. This adds zero installed copies at the preparation checkpoint.
+
+The pinned frozen metadata proof exited 0 with all 18 manifest copies exact
+and no modules created. The initial byte comparison flagged canonical record
+ordering. Parsed comparison matched the entire candidate, including all
+settings and retained records. The applied lock uses pnpm's canonical output,
+SHA-256 `ba40ff980c3a39c6e20396107b1c218b4dac7d2b46ca84d0ce05882482ac351d`.
+The old and new hashes for all eight implementation files and before copies
+are in `applied-candidate.json` and its evidence directory. The nested
+Prettier peer includes the ESLint version twice. The projection compares
+both occurrences, and the exact peer context assertion is retained.
+
+| Preparation gate | Actual result |
+| --- | --- |
+| Syntax, formatting and scoped lint | Exit 0 for the policy guard and modified manifests. The disposable Node and PowerShell launcher also pass syntax, lint, formatting and PowerShell parsing. The initial helper lint found an implicit URL global. The same check passed after the explicit import. |
+| Existing focused policy tests | 11/11 passed, exit 0. Includes the live installed runtime identity guard, the excluded-application access regression and declaration/lock drift checks. The existing module-type warning appeared with the same known input. |
+| Existing lint baseline | Five exact files passed, exit 0, zero errors and warnings. Auth typed source, User test project, Realm tools project, grpc-auth typed shared entry and API-client root-config entry. Records in `lint-cases.json` and `lint-baseline.json`. These runs used installed ESLint 10.14.0. |
+| Real project selection | Pinned pnpm `list --depth=-1 --json` exit 0. Exact targets are root, Auth, User, Realm Auth, Tenant Authority and migration-artifacts. The pinned no-match parser probe returns the expected exit 1 before install dispatch. |
+| Unaffected checks | App types, test suites, Gateway contract preflight, builds and live/image tests keep their recorded inputs and phase ownership. The installed policy and selected lint checks apply after linking. |
+
+Gate 5 is **READY FOR NAMED PAIRED LINT FROZEN LINK**. From this checkout run
+`paired-lint-review/operator-commands.ps1` once. The handoff receipt seals 46
+inputs including the wanted lock and exact working lint configs. The operator
+script verifies pinned versions and selection, runs frozen install with
+scripts and pnpmfile hooks disabled, then verifies the wanted lock, installed
+framework identity and actual ESLint/parser resolutions. Live logs are saved
+throughout the install. One attempt, zero automatic fetch retries and no
+whole-operation timeout. Current metadata evidence and the five baseline cases
+stay separate from the pending post-link result. Codex will check those cases
+with the linked cohort and continue D5 tooling parent work. The previous
+wait-on frozen draft is shelved and the November 21 marker remains consumed.
+
+## November23 paired lint accepted and form-data attribution
+
+Salar completed `paired-lint-review/operator-eot4xT` once. Version, selection,
+frozen link, installed policy and installed lint stages all exited 0. The six
+selected projects linked in 57 seconds with 12 downloads. The wanted lock
+hash remained `ba40ff980c3a39c6e20396107b1c218b4dac7d2b46ca84d0ce05882482ac351d`.
+All 46 sealed inputs matched after execution. All 18 project lint resolutions
+reported ESLint 10.15.0 and typescript-eslint 8.73.0. The operator policy guard
+retained 60 matching module paths and ten identical RpcException constructors.
+
+Codex ran the five unchanged lint cases with the linked packages. All five
+exited 0 with zero errors and zero warnings. The checks cover Auth typed
+source, User's test project, Realm Auth's Prisma tooling project, grpc-auth's
+shared typed entry and API-client's explicit root config. Raw JSON and stderr
+receipts are in `paired-lint-review/linked-*.{json,log}` and the aggregate is
+`linked-lint-results.json`. The wanted and stored locks stayed byte-exact
+during those focused checks.
+
+`post-link-stored-delta.json` records all 18 matching importer records,
+1,146 wanted and 1,147 stored reachable snapshots, and the same six differing
+retained snapshot records previously documented. Both wanted lint parents
+use minimatch 11.0.9. The Jest/coverage/Glob and SWC bindings still reach
+the affected minimatch ranges. Paired lint is accepted within this host scope.
+
+Salar reaffirmed the handoff rule for every operator command. Use one attempt,
+zero automatic retries and no agent-added timeout. The completed lint handoff
+already followed that rule. `AGENTS.md`, `AI_CONTEXT.md` and current focus now
+carry it. The consumed install command stays closed.
+
+### Gate 1 for form-data
+
+The exact remaining form-data 4.0.4 match comes through `supertest` 7.1.4 ->
+`superagent` 10.2.3 and `@types/supertest` 6.0.3 -> `@types/superagent` 8.1.9.
+All affected importer edges are development declarations. The installed
+parents declare `^4.0.4` and `^4.0.0` respectively. The wanted lock already
+reaches 4.0.6 through root wait-on's Axios. Both existing parent ranges accept
+4.0.6. It is the patched release for the saved advisory.
+[Form-data advisory](https://github.com/advisories/GHSA-hmw2-7cc7-3qxx)
+
+| Exact consumer | Intended disposition and check |
+| --- | --- |
+| `pnpm-lock.yaml` snapshots `superagent@10.2.3` and `@types/superagent@8.1.9` | Reuse the existing generated form-data 4.0.6 record. Change two dependency values and preserve the parent versions, every unrelated snapshot, lock settings and all importers. Check the exact parsed delta and pinned frozen metadata. |
+| `package.json`, `apps/{auth-service,user-service,gateway}/package.json` | Root has the type owner, while the three apps have runtime and type test dependencies. Preserve every manifest entry and command. Verify each installed resolution through its actual parent. |
+| `apps/auth-service/test/app.spec.ts` and `apps/gateway/test/{auth-http,blog-taxonomy-http,http-bootstrap,idempotency-http,media-http,media-render-http,order-http,product-http,rate-limit,settings-http,user-http}.spec.ts` | Current direct Supertest source references. User declares the tooling and the scoped search found no current direct import. Individual app tests and assertions stay intact. Check ordinary outbound multipart through an owned local fixture. Keep Auth Redis/native hooks and broader Gateway tests in their designated phases. |
+| Installed `superagent/lib/node/index.js`, `@types/superagent`, and the existing `wait-on` Axios path | Confirm actual parent version ranges and the installed replacement. Compare type declaration files and check normal body construction. After operator linking, verify runtime and type parent links. |
+| `scripts/check-backend-dependency-policy.mjs`, CI/Docker/frozen consumers | Reuse the existing installed identity check after linking. Source test configs, Gateway contracts, build policy and runtime cohort preserve their current inputs. |
+
+Pinned pnpm 10.17.1 `buildGraphFromPackages` near line 149163 compares the
+current and wanted `dependencies` for each package before deciding to reuse
+its links. The two changed parent edges are eligible for relinking even
+though the parent versions stay fixed. The later partial-install stored-lock
+overlay is a separate observation. Inspect the physical links after the run.
+Trace data is in `form-data-review/parent-and-owner-map.json`. No additional
+resolver trial or override is required for this compatible edge selection.
+
+### Form-data wanted lock and handoff
+
+The two reviewed dependency values now use the existing generated form-data
+4.0.6 record. `applied-lock.json` proves that lines 14039 and 19280 are the only
+changed lines. The whole parsed comparison preserves both parent versions,
+all other edges and metadata, the original overrides, settings and importers.
+The backend closure changes from 1,146 to 1,145 snapshots. Its only retirement
+is form-data 4.0.4. The underlying old shared lock record stays available for
+unselected consumers. The production wanted SHA-256 is
+`972fde7507ee96f4ff3fe5cbb37896980614299a9fd71e239c0c1ac9df246d52`.
+
+| Preparation check | Result and evidence |
+| --- | --- |
+| Native frozen metadata | pnpm 10.17.1, Node 24.22.2, all 18 manifest copies, offline lockfile-only exit 0. The wanted candidate bytes and copied inputs stayed exact and zero modules directories were created. The first fixture probe stopped before resolution on a relative workspace path. The absolute-path proof passed under the same tool versions. |
+| Installed replacement and type equality | Seven current path checks confirmed the two affected parent ranges. Existing Axios resolves the 4.0.6 copy. The 4.0.4 and 4.0.6 public `typings` files are byte-identical. An ordinary multipart field/file body, headers and total length match. Exit 0. The initial probe corrected its manifest field from `types` to `typings`. |
+| Offline cache | Three exact content indexes and 41 files passed size and SHA-512 verification. The files cover the replacement and both affected parents. Receipt in `candidate-content-proof.json`. |
+| Existing Supertest runtime | Owned 127.0.0.1 multipart check exit 0 on the installed predecessor, all seven links present. The same check with 4.0.6 is pending physical linking. This exercises the HTTP test library on fixed inputs and retains all existing source test coverage. |
+| Dependency policy before operator run | Exit 0 across 18 backend projects, 60 matching module paths and 10 matching constructors. The metadata-only edit does not change those runtime bindings. |
+| Scope and helper checks | Exact root, Auth, User and Gateway selection exit 0. PowerShell parse, Node syntax, helper lint and scoped `git diff --check` exit 0. Gateway's Jest config has no live setup hook. Existing application suites and contract inputs remain in their established gates. |
+
+Gate 5 is **READY FOR FORM-DATA FROZEN LINK**. The operator receipt in
+`form-data-review/operator-receipt.json` seals 26 inputs. The command runs
+one frozen offline link across the four affected projects with scripts and
+pnpmfile hooks disabled. It streams output, uses zero automatic retries and
+adds no timeout. The operator marker records the single attempt and the
+wrapper checks the wanted hash after linking. Codex then verifies the seven
+test-tool links, one physical 4.0.6 copy shared with wait-on and the multipart
+case. No other D5 advisory disposition or runtime/release acceptance follows
+from this narrow change.
+
+## November23 form-data host acceptance
+
+Salar ran `form-data-review/operator-36f28a0d83904d00befd4e38f6c8f368`
+once. The exact root, Auth, User and Gateway selection and offline frozen
+link exited 0. pnpm 10.17.1 finished in 5.7 seconds, reused ten entries and
+downloaded zero. All 26 input hashes matched and the wanted SHA-256 stayed
+`972fde7507ee96f4ff3fe5cbb37896980614299a9fd71e239c0c1ac9df246d52`.
+
+`multipart-4.0.6.json` confirms all seven runtime/type test-tool paths and
+wait-on's Axios reach the same physical form-data 4.0.6 package. Ordinary
+Supertest multipart against the owned loopback server passed, exit 0. The
+actual installed dependency policy also exited 0 across 18 projects, 60
+same-module paths and ten identical RpcException constructors.
+
+`post-link-graph.json` records 18 matching importer records, 1,145 wanted
+and 1,147 stored reachable snapshots. The six previous differences persisted
+and two stored Superagent records still carry their old 4.0.4 edge. Those
+eight metadata differences remain in D5 reconciliation. The observed physical
+links use the corrected version. Reapplying the same filtered install would
+reuse the pinned partial-lock overlay. Preserve the one successful attempt.
+
+The exact November 21 advisory records now match 15 entries in the wanted
+backend graph, eight tooling and seven production-declared. Form-data is
+the one newly removed match. The version comparison uses those saved inputs.
+It supplies no new registry, runtime or image result. D5 continues with
+the existing compiler/test tooling parents. `remaining-tooling-review/remaining-parent-inventory.json`
+records the exact remaining versions and dependency edges.
+
+## November23 diff and picomatch patch preparation
+
+### Gate 1 and compatibility decision
+
+The locked 4.0.2 diff path and 2.3.1 picomatch paths match three saved advisory
+records. Each has a patch release accepted by every observed parent.
+Both affect the same 13 projects, so one install can cover both repairs.
+[Diff advisory](https://github.com/advisories/GHSA-73rr-hh4g-fpgx),
+[picomatch advisory 1](https://github.com/advisories/GHSA-3v7f-55p6-f55p),
+[picomatch advisory 2](https://github.com/advisories/GHSA-c2c7-rcm5-vvqj)
+
+| Exact dependency or reader | Evidence and intended disposition |
+| --- | --- |
+| `pnpm-lock.yaml` `ts-node@10.9.2(@swc/core@1.16.22)(@types/node@24.19.2)(typescript@6.0.3)` and installed `ts-node/dist/repl.js` | The parent declares diff `^4.0.1`. Its REPL uses `diffLines` to execute the newly compiled statements. Align the one diff dependency value to 4.0.4. Check the real REPL on an isolated TS input with the installed compiler. |
+| `pnpm-lock.yaml` `micromatch@4.0.8` and `anymatch@3.1.3`, their installed `index.js` files | The parents use picomatch `^2.3.1` and `^2.0.4`. Align the two 2.x values to 2.3.2 and keep the existing 4.0.7 paths. Exercise normal patterns through both callers, including path normalization and filter exclusions. |
+| Root `package.json`, 11 app manifests and `packages/migration-artifacts/package.json` | Exactly 34 declared entries reach diff and 45 reach picomatch 2.x. Removing all 18 backend dev dependency slots makes both old packages unreachable. `leaf-owner-review.json` contains all original importer paths and actual resolved parents. Preserve declarations and parent versions. |
+| `scripts/register-tsconfig-paths{.cjs,.test.mjs}`, app `package.json` `test:debug` or seed commands, `apps/{blog-service,media-service,order-service,product-service,realm-auth-service,settings-service,taxonomy-service,tenant-authority-service,user-service}/prisma.config.ts` | Retain loaders and SQL/seed contracts. Use an owned REPL with TS 6 for the dependency edge instead of invoking any native seed or service. |
+| App and migration-artifacts `jest.config.ts` files and root test commands | Jest config loading reaches ts-node, and Jest haste-map/transform reaches anymatch. Nest CLI's alternate webpack `ts-loader` path reaches micromatch. Retain existing selected Jest projects, hooks, transforms and compiler configs. Preserve the earlier real owner build/watch gap and unrelated test evidence. |
+| Backend guard, frozen CI and packaging | Reuse the installed identity guard and new scoped metadata proof. This tooling correction keeps the runtime cohort, app contracts and generated dependencies intact. D8/B0 retain native images and hosted proof. |
+
+Official npm metadata and reviewed GitHub advisory queries returned HTTP 200
+for the two public coordinates. No current query match was returned for those
+versions. Both have empty dependency and peer sections. Pinned pnpm produced
+their exact package metadata and empty snapshot records in the two-package
+fixture, exit 0 with no `node_modules` creation. Integrity matches registry
+metadata. Reuse those generated records and edit exactly three parent edges.
+Keep every manifest, override and existing shared lock record. Each new target
+is available in the local store. No new package policy or parent major is
+needed. Evidence is under `remaining-tooling-review/`.
+
+### Applied lock and offline handoff
+
+`leaf-frozen-proof.json` verifies the exact three parent edges and the two
+native package/snapshot records. The 1,145-snapshot backend closure drops
+diff 4.0.2 and picomatch 2.3.1 and adds their selected patches. Existing 4.x
+picomatch usage remains in its recorded parent scopes. All importer records,
+settings, package metadata and other snapshot entries are exact. The applied
+wanted lock SHA-256 is
+`9efd17d3927cdbc145caf5a2909f101914c4174a0aa4bc3a44858333c9bd6f4d`.
+
+| Cheap check | Result |
+| --- | --- |
+| Pinned frozen metadata | Exit 0 using the 18 exact manifest copies. Byte-exact candidate and canonical lock. Zero `node_modules` directories created. |
+| Offline package content | Five indexes and 162 cached files verified by size and SHA-512. Two standalone candidate copies checked three ordinary line diffs and 20 matcher input pairs. Exit 0 in `leaf-cache-behavior.json`. The first cache probe used the full digest for the index path. The corrected probe uses pnpm's index prefix and retains full content hash verification. |
+| Actual baseline parent cases | `leaf-baseline.json` exit 0. ts-node REPL on TS 6.0.3, micromatch file filter and anymatch Windows path filter. The initial ES module probe lacked the CommonJS REPL `exports` context. The corrected fixture uses the REPL's existing VM evaluation entry point. |
+| Policy and selection | Actual dependency guard exit 0, 18 projects, 60 matching paths and ten constructors. Pinned `list` exit 0, exactly root, 11 backend apps and migration-artifacts. PowerShell parse, helper syntax/lint and scoped diff check all exit 0. |
+
+Gate 5 is **READY FOR DIFF AND PICOMATCH FROZEN LINK**. Run the one
+`remaining-tooling-review/operator-commands.ps1` attempt. Its sealed receipt
+records 26 input hashes. The command freezes the wanted lock, uses the local
+store, disables scripts and pnpmfile hooks, streams logs and uses zero automatic
+retries and no agent-added timeout. This shares the four-project form-data
+launcher's proved arguments, with the 13 reviewed selectors. Installed links
+and the three real parent cases are the remaining proof. Existing D5 matcher
+reachability and later image, build and live gates retain their scope.
+
+## November23 diff and picomatch host acceptance
+
+Salar ran `remaining-tooling-review/operator-0269e8e99ac24918af17b050ea0c5073`
+once. The exact 13-project offline frozen link exited 0 in 5.6 seconds with
+15 reused entries and zero downloads. All 26 sealed hashes matched and the
+wanted SHA-256 stayed `9efd17d3927cdbc145caf5a2909f101914c4174a0aa4bc3a44858333c9bd6f4d`.
+
+The actual installed check `leaf-linked.json` exited 0. ts-node uses diff
+4.0.4 and its REPL compiled and evaluated both TS 6.0.3 statements. Micromatch
+and anymatch resolve one physical picomatch 2.3.2 copy and passed their normal
+file filter and path normalization cases. The installed policy exited 0 on
+18 projects with 60 matching modules and ten identical RpcException
+constructors. The current wanted lock keeps the independent picomatch 4.0.7
+paths.
+
+`leaf-post-link-graph.json` records 1,145 wanted and 1,147 stored reachable
+snapshots and 18 matching importer records. The three stored ts-node,
+micromatch and anymatch edges retain old versions alongside the eight previous
+differences, for 11 tracked records. Actual module links passed after the
+single run. The saved November 21 records now match 12 wanted entries, five
+tooling and seven production-declared. Diff and the two picomatch matches
+drop out. This is a comparison of saved records. D5 continues with Babel,
+Glob/minimatch, SWC and Turbo; D6 and D8 retain their existing ownership.
+
+## November23 Babel 7 dependent tooling preparation
+
+### Gate 1 and owner routes
+
+The remaining Babel advisory path uses `@babel/core` 7.28.4. Babel's
+published advisory identifies 7.29.6 as the patched 7.x release. The locally
+cached 7.29.13 is a compatible patch-line candidate. All 25 affected direct
+and peer declarations accept it, and the candidate supports the pinned Node
+engine. The dependency review found 23 development declarations across the
+same 13 projects as the previous link. The production projection contains
+zero `@babel/core` versions. [Babel advisory](https://github.com/advisories/GHSA-4x5r-pxfx-6jf8)
+
+| Exact affected dependency or consumer | Disposition and check |
+| --- | --- |
+| `pnpm-lock.yaml`, `babel-parent-attribution.json`, `babel-consumer-map.json` | Identify all 25 direct/peer paths and 22 previous contexts. Use Babel 7 with its compatible upstream companion packages. Keep existing Jest, ts-jest and TS parent versions. |
+| `package.json`, 11 backend `apps/*/package.json` and `packages/migration-artifacts/package.json` from the reviewed inventory | The 23 paths start at Jest, ts-jest or `@jest/globals`. Preserve every manifest, workspace input and override. The exact 13 names, consuming declarations and paths are in the evidence. |
+| `apps/gateway/jest.config.ts` and installed `jest-config`, `babel-jest`, `babel-plugin-istanbul` and `istanbul-lib-instrument` | Verify an ordinary transform with source maps and CJS execution, the actual Jest transformer, and Istanbul statement/branch counters. All three existing installed paths share one version. Owned scratch inputs use no service hooks. |
+| User `jest.unit.config.ts`, `test/user-list.unit.spec.ts`, existing `scripts/check-backend-dependency-policy.mjs` | Repeat the original six-case User gate after linking. Its actual Jest compiler dependency input changes. Use the existing unit-only config and empty dotenv fixture. Verify the 60 shared module identities and ten constructors again. |
+| Other affected Jest configs, coverage, `scripts/check-backend-test-types.mjs`, CI and Docker | Test configs, TypeScript rules, compiler entry points, source contracts, generated inputs and starting hooks retain their recorded scope. Encompassing owner suites, scoped build proofs and image gates stay with their current owners. |
+
+Pinned pnpm prepared the candidate graph in a disposable 18-manifest metadata
+fixture. The temporary `@babel/core` selector applied only within that
+fixture. Generation exited 0, created zero modules directories and preserved
+live lock/store metadata and all manifests. The resolver produced 35 new
+reachable snapshots and 14 new package versions. Nine ts-jest importer peer
+references change only their Babel binding. The generated graph also contains
+three unrelated snapshot edits and a Smithy metadata annotation. Preserve
+the existing workspace values for these. The new Babel path makes two
+existing optional Babel subgraphs required. Retain the native annotation
+changes only for those two records. Four retained Jest/Istanbul snapshots
+need the exact new Babel bindings. The raw delta and source hashes are in
+`babel-tooling-review/`.
+
+### Applied lock and handoff
+
+The exact projected backend graph adds 35 snapshots and retires 31, from 1,145
+to 1,149. The only 14 newly reached package versions belong to Babel 7. The
+21 reused versions add native peer contexts only. Four existing Jest/Istanbul
+snapshots change their Babel dependency values. The two native optional
+annotations are removed from code-frame 7.29.7 and helper-validator-identifier
+7.29.7 because the new core depends on the first and it requires the second.
+The parent dependency checks preserve the four snapshots' other fields and
+the nine ts-jest specifiers. All pre-existing package metadata and unrelated
+snapshots stay exact. The published `@babel/core` peer of the new helper-module-
+transforms 7.29.14 is `^7.0.0`. The authoritative npm manifest and matching
+integrity are recorded before copying that range into the candidate. The
+isolated override and its temporary narrowed ranges stay in the authoring
+fixture. Production graph projection matches exactly. The wanted lock SHA-256
+is `607c65050222456a6985689207f5687707bc0d896efd3c6148e79b96844e64ce`.
+
+| Preparation gate | Verified result |
+| --- | --- |
+| Pinned authoring and frozen validation | pnpm 10.17.1 metadata-only authoring exit 0 in 1m42.7s. Pinned frozen metadata exit 0 against all 18 exact unmodified manifests, preserving the exact projected semantics. Both created zero modules directories. The first projection compared parent base names without their full peer context and then found the fixture override's narrowed peer metadata. Corrected with exact keys and published ranges. |
+| Public release review | 14 exact coordinate queries HTTP 200 and zero matched reviewed records. Current graph clearance remains in D5 reconciliation and D12. |
+| Cache and archive eligibility | 41 named content indexes checked, 34 present with 429 files verified by size and SHA-512. Seven Babel archives are missing. Use the public npm registry for the single native run. |
+| Existing Babel behavior | Three baseline cases exit 0. Real Babel output and source map execute correctly, Babel-Jest transforms the same ordinary source, and Istanbul records statement and branch counters. All three installed paths use a single 7.28.4 copy. |
+| User and policy | Read `apps/user-service/jest.unit.config.ts`, dotenv setup and retained User receipt. The original six-case unit suite is pending the relevant linked compiler input. The installed guard before link exited 0, with 18 projects, 60 matching module paths and ten constructors. |
+| Helper and real selection | PowerShell parse, Node syntax, scoped lint/format and diff check exit 0. Pinned list exit 0 for exactly root, 11 backend apps and migration-artifacts. |
+
+Gate 5 is **READY FOR BABEL 7 FROZEN LINK**. The one
+`babel-tooling-review/operator-commands.ps1` attempt verifies the 26 sealed
+input hashes, Node 24.22.2/pnpm 10.17.1, exact selection and wanted lock after
+linking. It uses the npm registry, scripts and pnpmfile hooks disabled, zero
+automatic retries and no added timeout. Preserve the actual linked result.
+Codex then verifies the new core through the three parent behaviors, the
+original User suite and installed policy. The consumed diff and picomatch run
+and existing build, image and runtime owner gates retain their recorded scope.
+
+## November23 Babel 7 host acceptance
+
+Salar completed `babel-tooling-review/operator-9e84ff5a766747ed877738da829fcc8c`
+once. Pinned selection and frozen link exited 0 for 13 projects. The run
+finished in 15.6 seconds with 45 reused and seven downloaded packages. All
+26 sealed input hashes matched, including the wanted lock
+`607c65050222456a6985689207f5687707bc0d896efd3c6148e79b96844e64ce`.
+
+The installed graph traced 23 direct development declarations, 38 package
+paths and all 26 incoming Babel bindings to one physical 7.29.13 copy.
+The first installed count compared against the 25 regular dependency edges.
+The full before/after lock comparison identified the existing optional
+ts-jest Babel peer as binding 26. Verification now compares the exact wanted
+parent set, including that peer. `babel-linked-graph.json` records all paths.
+The three actual Babel, Babel-Jest and Istanbul cases passed, exit 0.
+The original User unit suite passed 6/6 with zero failed or skipped, exit 0,
+using the existing unit config, exact spec and an owned empty dotenv file.
+Installed policy exited 0 with 18 projects, 60 matching paths and ten
+identical RpcException constructors.
+
+The same review observes 18 matching importer records, 1,149 wanted and
+1,179 stored reachable snapshots and 17 differing retained snapshots in the
+stored lock. The six additional differences follow the reviewed Babel edges
+and optional annotations. The physical module paths pass as recorded. Preserve
+the current wanted lock and the consumed run. Eleven saved records match the
+wanted scope, comprising four tooling matches and seven production-declared
+matches. The locally checked exact-version comparison drops the Babel record.
+Remaining tooling review covers Turbo and the Glob/minimatch/SWC parents.
+
+## November23 Turbo 2.9.14 preparation
+
+### Gate 1 and affected paths
+
+The root lock and selected Docker graph-pruner both use Turbo 2.5.8. The two
+published advisories identify 2.9.14 as their patched release. Raise the root
+declared floor from `^2.5.8` to `^2.9.14` and lock the same patch as the
+graph-pruner's global pin. This keeps the existing Turbo 2 task and packaging
+workflow. [Turborepo dependency discovery advisory](https://github.com/advisories/GHSA-3qcw-2rhx-2726),
+[Turborepo login advisory](https://github.com/advisories/GHSA-hcf7-66rw-9f5r)
+
+| Exact consumer | Action and proof |
+| --- | --- |
+| `package.json` and `pnpm-lock.yaml` | Raise only the direct root Turbo development floor and use seven pinned pnpm-generated records, including the six optional platform variants. No other importer or runtime resolution is expected to move. |
+| `docker/backend.Dockerfile` graph-pruner and build path | Align the exact global prune package to 2.9.14. Keep filters, install steps, cache keys, scripts and artifacts. Verify context source inputs by the existing check. Native Linux and image evidence remain with D8. |
+| `scripts/backend.mjs` `buildBackendQualityArgs`, `runBackendQualityTask`, `turbo.json`, root `lint:backend`, `check-types:backend`, `build:backend` | Compare actual native filtered task IDs, commands and dependencies. A synthetic excluded package has normal task entries. Both versions must leave it unselected. |
+| `scripts/backend-dev.mjs` `buildDevelopment` and `scripts/docker/backend-build-graph.mjs` `buildSelected`, `prepareGraph` | Preserve task arguments, cache directory, injected sync and all graph assertions. Standard build-plan selection and real prune run on owned input. Retain verbatim settings restoration since it protects original lock policy. |
+| `scripts/docker/backend-build-graph.test.mjs`, `scripts/backend.test.mjs`, `scripts/docker/check-build-context.mjs`, `.github/workflows/ci.yml`, `docker-bake.hcl` | Existing task selection, graph fixture, context and CI producers stay registered. Previous broad results are historical for Turbo 2.5.8. Actual new cache/build validation stays with the required D5 owner proof and D8. |
+
+Official npm metadata and exact-coordinate reviewed GitHub advisory queries
+succeeded for Turbo 2.9.14 and all six platform variants. No query returned a
+current reviewed match. Pinned metadata-only authoring created the same seven
+packages, SHA-512 integrities and OS/CPU selectors, with zero modules folders.
+Only the Windows x64 package and JS launcher archives were materialized as
+owned proof artifacts. Both archive hashes match npm. The candidate launcher
+actually resolves the `@turbo/windows-64` binary without an install hook.
+
+The owned test at `turbo-compatibility.json` compares the actual host 2.5.8
+launcher with the verified 2.9.14 artifact. The real quality argument helper
+produces identical dry plans with five lint, five type and three build tasks
+for Order and its two shared producers. The excluded fixture package is absent
+from both plans and prune outputs. Zero task bodies execute. Both versions
+pass `prepareGraph` on an injected `file:` workspace link and pinned frozen
+metadata on the pruned manifest copy. Schema handling, selected postinstall
+stripping and the fetch/JSON settings copies passed. Turbo 2.9.14 preserves
+`injectWorkspacePackages` in its raw pruned lock. The existing copy guard
+still enforces original settings. Linux execution is covered by later D8 work.
+
+Initial artifact inspection recognized the launcher archive's `package/` root.
+The verified Windows archive uses `turbo-windows-x64/`. The corrected probe
+verified those exact roots and rejected links or path traversal entries. The
+first prune fixture allowed pnpm to dedupe identical injected dependencies
+into `link:` entries, so the owned fixture now deliberately exercises `file:`
+links. The proof compares the settings in `json` and `fetch`, the actual lock
+copy targets. All raw receipts are under `turbo-tooling-review/` and its
+recorded temporary fixture. No live workspace task or binary upgrade has run.
+
+### Applied pins and root-only handoff
+
+The root floor is now `^2.9.14`, the wanted root link is 2.9.14, and the
+graph-pruner installs the same exact version. The comment on the settings
+guard reflects observed version behavior. The executable code and assertions
+are unchanged. The projected wanted lock adds seven native package/snapshot
+pairs and one root importer change. The scoped 1,149-snapshot graph retires
+the seven former Turbo platform and launcher entries from reachability. The
+production projection and every unrelated record stay exact. The wanted hash
+is `4f657403748aa11d09168436c227659c46f639b88b484c5e74ebacffa122358f`.
+
+| Preparation check | Verified result |
+| --- | --- |
+| Pinned native metadata and exact scope | Frozen metadata exit 0 on 18 copied manifests. Node 24.22.2, pnpm 10.17.1. The actual repository selection probe exits 0 and selects only `nebula-nv`. |
+| Full backend quality plans | Candidate and predecessor plan the same 21 lint, 21 type and 16 build tasks using exact copied backend manifests and the actual argument helper. All task IDs, commands and dependency edges match. Zero Web tasks. Evidence in `turbo-backend-plans.json`. |
+| Scoped graph and context tests | 3/3 pass, exit 0. Pure COPY inventory probe, excluded-application access guard and invalid graph cases. Native Windows candidate prune and pruned frozen metadata already passed above. BuildKit and Linux execution stay in D8. |
+| Installed policy and source/helper checks | Before-link guard exit 0, 18 projects, 60 matching modules and ten matching constructors. Prettier, Node syntax, scoped lint, PowerShell parse and Git diff check all exit 0. |
+
+Gate 5 is **READY FOR ROOT-ONLY TURBO FROZEN LINK**. The one
+`turbo-tooling-review/operator-commands.ps1` attempt seals 30 inputs. It uses
+the npm registry and pinned frozen arguments, with zero automatic retries
+and no added timeout. The user-owned install is pending. Codex will verify the
+managed Windows launcher and optional binary, and the relevant selected plan
+and prune evidence. D5 real owner build/cache evidence, D8 Linux packaging,
+and the Glob/minimatch/SWC parent disposition remain open.
+
+## November23 Turbo 2.9.14 host acceptance
+
+Salar ran `turbo-tooling-review/operator-113e348655494b51b958a658d0774da5`
+once. The root-only frozen link exited 0 in 26.7 seconds, with 14 reused
+entries and two downloads. All 30 input hashes and the wanted lock stayed
+exact. The managed JS launcher and Windows x64 executable match both verified
+archive files by SHA-256. The .CMD shim points to the managed launcher, and
+the actual version command exited 0 at 2.9.14.
+
+`turbo-managed-proof.json` records the current installed tool's selected
+21 lint, 21 type and 16 build tasks in the copied backend metadata fixture.
+Task IDs, commands and dependencies match the prepared plan. Managed prune
+and pinned pruned-metadata validation each exited 0 in the owned injected
+fixture. Raw prune preserved `injectWorkspacePackages`. The existing helper
+retains the exact settings and the excluded fixture's absence. Installed
+dependency policy exited 0 with 60 matching module paths and ten identical
+RpcException constructors. These host checks validate planning and pruning.
+Actual build/cache cases and Linux image execution retain their own scope.
+
+The wanted hash is `4f657403748aa11d09168436c227659c46f639b88b484c5e74ebacffa122358f`.
+`turbo-post-link-graph.json` records 1,149 wanted and 1,179 stored reachable
+snapshots, all 18 matching importers and the same 17 retained differences.
+The saved November 21 comparison now matches nine wanted entries, including
+the two remaining tooling records and seven production-declared records.
+The two Turbo records drop out. The root command is consumed.
+
+## November23 D5 parent and override dispositions
+
+### Remaining matcher and alternate builder paths
+
+`matcher-parent-review/scoped-parent-edges.json` records the actual parent
+slots for the 18-project wanted graph. The published selections and compatible
+branches were checked against the registry in `npm-parent-releases.json`.
+The affected matcher and deprecated shim versions are reachable through
+development roots only. This is scope attribution. Glob 14.0.2 and minimatch
+11.0.1 are the first patched releases for the saved records.
+[Glob advisory](https://github.com/advisories/GHSA-3g3m-2fjr-6pw4),
+[minimatch advisory](https://github.com/advisories/GHSA-g3hv-75wg-m249)
+
+| Actual parent path | Disposition and revisit condition |
+| --- | --- |
+| Jest 30.5.2 reporters, config and runtime -> Glob 13.0.7 -> minimatch 10.2.6 | All three latest published Jest parents allow Glob `^13.0.6`. 13.0.7 is the highest 13.x and still uses minimatch `^10.2.2`. Retain current owners. D5 parent maintenance revisits when a compatible Jest release adopts patched Glob 14 or a supported backport. Retain the bounded Glob 13 async evidence at its original scope. |
+| Babel Istanbul 8.0.0 -> test-exclude 7.0.2 -> Glob 10.5.0 and minimatch 10.2.6 | test-exclude calls both `glob.sync` and async `glob`, and minimatch for inclusion. Published Istanbul 8.0.2 still requires `test-exclude ^7.0.1`. Latest compatible 7.0.2 requires Glob `^10.4.1` and minimatch `^10.2.2`. Separate test-exclude 8.0.0 still uses Glob 13 and minimatch 10. Retain this path with Istanbul/Jest coverage ownership. Revisit on a supported parent or backport. The unrelated Glob 10 prototype stays unintegrated. |
+| Optional Nest CLI 12.0.15 SWC CLI 0.8.2 -> minimatch 9.0.9 | SWC's installed `lib/swc/sources.js` uses minimatch for path filtering. The current SWC CLI release requires `^9.0.3`, with no 9.x outside the saved range. D5 owns an upstream parent correction when released. Standard configured builds select tsc. Keep the alternate builder peer available within existing policy. |
+| Optional Nest CLI -> fork-ts-checker-webpack-plugin 9.1.0 -> node-abort-controller 3.1.1 | The installed `lib/hooks/tap-start-to-run-workers.js` imports the shim. New checker 9.2.0 accepts the same shim range and changes its own matcher from 3.x to affected 9.0.9. Retain 9.1.0. D5 revisits when the checker drops the deprecated shim and supports the patched matcher. Configured tsc selection and the full peer lock remain. |
+
+The two matcher findings remain open upstream with these precise owners and
+revisit events. The requested D5 disposition is complete. No compatible in-range
+parent action is available on the current releases. Continue to use the frozen
+graph, preserve the existing CLI, coverage and test contracts, and leave the
+previously rejected cross-major Glob/minimatch overrides out of workspace policy.
+
+### All 19 override dispositions
+
+`override-disposition/current-override-evidence.json` compares the exact
+manifest/lock selectors, all scoped edges, production reach and available
+Git introduction history. The active map is 10 of 19, with nine inactive in
+the backend wanted closure. The two build-script policy blocks retain their
+recorded values. The seven legacy global pins entered in `5ae50a8`; that
+commit gives no individual rationale. Their original package policy purpose
+is therefore recorded as historical, with no invented security attribution.
+Every decision here preserves the current root policy. D6 handles runtime
+compatibility. D10 handles any later ownership or obsolete-policy cleanup with
+the affected scope available.
+
+| Selector and target | Active parent or original purpose | Keep decision and revisit trigger |
+| --- | --- | --- |
+| `ajv@8.17.1>fast-uri` → `3.1.9` | Inactive. Original D7 scoped security fix for the Product/Prisma Ajv 8.17.1 path. Streams now reaches Ajv 8.20.0. | Keep pending D10 scope review. Revisit when the affected workspace and stored/native contexts can be reconciled from a fresh proof. |
+| `@nestjs/testing` → `11.2.5` | Active Nest test framework alignment across owners. | Keep with C1 constructor cohort. Revisit with a coordinated compatible Nest change and original User test proof. |
+| `@aws-sdk/xml-builder>fast-xml-parser` → `5.5.6` | Inactive. Introduced with backend security gates in `2de95bd`. | Keep while D6 attributes the real Media SDK/runtime graph. Revisit with the S3 SDK cohort and XML ownership review. |
+| `@nestjs/swagger>js-yaml` → `5.2.3` | Active Swagger 11.4.6 YAML path. Existing Gateway OpenAPI policy. | Keep pending D6's explicit saved advisory and Swagger compatibility review. |
+| `@prisma/config>deepmerge-ts` → `8.0.2` | Active Prisma config 7.10.1 merge path. | Keep with accepted D7 inputs. Revisit when a supported Prisma config parent adopts the reviewed range, with generated/native proof as applicable. |
+| `@prisma/config>effect` → `3.20.0` | Active Prisma config 7.10.1 effect runtime/library path. | Keep for the current cohort. D6 owns the existing version finding and actual config/export proof. |
+| `defu` → `6.1.7` | Active c12 3.3.4 and rc9 3.1.0 configuration merge. | Keep pending D6 config parent review. Revisit the global pin once both parents resolve the supported version with the original config behavior. |
+| `router>path-to-regexp` → `8.4.2` | Active router 2.2.0, backend security-gate pin `2de95bd`. | Keep with current Express routing. Revisit with the supported router and route contract proof in D6. |
+| `fstream` → `>=1.0.13` | Inactive historical selector. Published latest 1.0.12 and zero satisfying stable releases. | Retain pending D10 review of the stale range. Revisit during next approved cross-workspace legacy tool cleanup or any new fstream parent match. |
+| `npmlog` → `^7.0.1` | Inactive historical logging pin. 7.0.1 satisfies. | D10 retains until a real package caller appears or the complete affected scope is reviewed for retirement. |
+| `gauge` → `^5.0.0` | Inactive historical gauge pin. 5.0.2 satisfies. | D10 retains until a real caller or retirement review. |
+| `are-we-there-yet` → `^3.0.1` | Inactive historical progress pin. 3.0.1 satisfies. | D10 retains until a real caller or retirement review. |
+| `inflight` → `^2.0.0` | Inactive historical selector. Published latest 1.0.6 and zero satisfying stable releases. | Retain pending D10 review of the stale range. Revisit if a parent restores this edge or the complete affected scope becomes available for cleanup. |
+| `node-domexception` → `^2.0.0` | Inactive historical exception shim policy. 2.0.2 satisfies. | D10 retains until a real wrapper caller or complete retirement review. |
+| `rimraf` → `^6.0.1` | Inactive version policy. Existing clean commands are a separate executable-owner issue. | D10 retains the version selector pending the six-command ownership correction. Verify actual local bins before choosing a native or package command. |
+| `@nestjs/platform-express>multer` → `2.5.0` | Active Nest platform-express 11.2.5 upload path. Audited fix in `d404575`. | Keep. D6 revisits with Nest/Express peer ranges and actual multipart upload behavior. |
+| `express>body-parser` → `2.4.0` | Active Express 5.2.1 body parser. Audited-patch commit `d404575`. | Keep. Revisit with supported Express dependency and current request parsing contracts. |
+| `express>proxy-addr` → `2.0.8` | Active Express 5.2.1 proxy address parsing. Audited-patch commit `d404575`. | Keep. Revisit with the Express cohort and gateway proxy policy compatibility. |
+| `jest-worker@30.5.1>@ungap/structured-clone` → `1.4.0` | Active parent-specific compatible patch. Nov21 frozen/pinned acceptance and 15 IPC/value observations. | Keep until Jest-worker publishes a compatible resolved replacement. Repeat the applicable worker cases when that input changes. |
+
+The current registry observations for historical global ranges are stored in
+`inactive-public-ranges.json`. The two stale targets are reported under D10
+with the same scope boundary as the other inactive records. The selected
+backend graph provides no evidence for cross-workspace deletion. All 19
+selectors have a recorded keep decision and revisit condition. No resolution
+or manifest change is required for this D5 review checkpoint.
+
+## November23 D5 owner build preparation
+
+The available compiler fixture evidence uses Nest CLI 12.0.15 and TypeScript
+6.0.3. Ten actual `nest build` owners still need a real source-build result.
+The current pinned Turbo also needs the relevant native cache fixture on its
+managed launcher. Both proofs fit the existing Windows development workflow.
+This handoff keeps the earlier broad four-command, type and contract results
+scoped to their original inputs. Their source/transport inputs did not change
+in this slice.
+
+| Affected path | Readiness and next proof |
+| --- | --- |
+| User, Realm Auth, Tenant Authority, Settings, Media, Taxonomy, Product, Blog, Order and Gateway `package.json`, `nest-cli.json`, `tsconfig.build.json` | All ten scripts call `nest build` with no pre/post build hook. Pinned installed `getBuilder` returns tsc across all 11 inspected owners. The ten build configs load without diagnostics and emit to their own `dist` roots. All ten scoped Nest command shims point to the local CLI. Actual compile remains Salar-owned. |
+| Auth `package.json` | Auth calls direct `tsc -p tsconfig.build.json`. Keep earlier evidence and its separate runtime ownership. The named plan targets the ten changed Nest compiler paths. |
+| Nine database-owning participants' `prisma/schema.prisma`, config and `src/generated/prisma/client.ts` | All nine configured `prisma-client` outputs exist. Typed build config files include their actual paths. These initialized sources support compile preparation. D7 native and D6 SQL/data responsibilities retain their evidence. |
+| `packages/{clients,config,grpc-auth,migration-artifacts,protos}` manifests and `tsconfig.json` | Actual native dry plan selects all five shared producers. Their existing TypeScript configs parse. The proto build invokes `packages/protos/scripts/generate.mjs` with the local `protoc.CMD` and `protoc-gen-ts_proto.CMD`, both present. Derived proto outputs use the existing ignored location. The source contract inventory is unchanged. |
+| `scripts/docker/backend-build-graph.test.mjs` actual pinned cache case, `buildSelected`, injected sync, `pnpm-workspace.yaml`, `scripts/backend.mjs` quality args, `turbo.json` | Use the existing single native cache case with pinned pnpm and managed Turbo. It installs only its owned offline fixture. The scoped real owner build uses the existing quality arguments and an empty local-only cache to obtain actual compile evidence. Existing workspace injection sync remains active after normal producer scripts. |
+| All 11 `start:dev` scripts and the four controlled StartAction cases | Native Windows watch/stop stays required for the changed direct Nest watch entrypoint. The existing cases control signal callbacks and children within the fixture. Actual Windows signal delivery and child exit need one representative owned probe. Keep this separate from source builds and from the custom compiled-process development runner. |
+| `docker/backend.Dockerfile`, Linux images, Redis/PostgreSQL/live suites | This is a Windows source-build proof. Final image and runtime gates stay with D6, D8 and B0. |
+
+`owner-build-inputs.json`, `producer-prerequisites.json` and
+`owner-build-plan.json` record exit 0. The managed Turbo plan uses the exact
+ten reviewed application filters, one worker and a local-only cache.
+The copied-manifest plan selects 15 tasks, ten applications and five shared
+producers. The three required static graph/context checks pass. Observed
+output paths resolve inside the repository and no selected app `dist` files
+are tracked. The initial TypeScript path probe compared raw Windows path
+separators. Normalizing the compiler's absolute path fixed the check while
+preserving the output boundary assertion. The six D10 `rimraf dist` commands
+have neither a local nor root rimraf shim and no declaration. They are not
+build hooks and remain a separate executable ownership correction.
+
+Gate 5 is **READY FOR D5 OWNER BUILD PROOF**.
+`d5-owner-build-review/operator-receipt.json` seals 96 inputs. The prepared
+PowerShell command first runs one named existing injected-cache case. After
+its result passes, it runs the 15-task backend source build once using a new
+local cache under the evidence directory and the pinned toolchain. Each stage
+streams raw logs and records its exit code. The command uses one attempt, zero
+automatic retries and no added timeout. Verify actual compiler task execution
+and preserve the wanted lock. The cache fixture and real source builds remain
+pending operator-owned proof. Following the result, finish the separate owned
+Windows watch/stop case and D5 reconciliation.
+
+### November23 D5 cache and owner build results
+
+Salar's `d5-owner-build-review/operator-5e4f45f9d56041a1bfb96cd3f5cc7176`
+run and the attachment agree. The named injected-cache fixture passed 1/1,
+exit 0, in 6.76 seconds. It restored a shared producer before the changed
+injected consumer built. The separate real source build exited 0 in 1m43.126s.
+The log shows 15/15 tasks and 15 cache misses, with `nest build` for each of
+the ten named applications and nine generated proto contracts. The two runs
+prove different paths and both are accepted.
+
+`owner-build-accepted-evidence.json` verifies all 96 input hashes, ten app
+entry points and five shared producer entry points. The wanted lock stayed at
+`4f657403748aa11d09168436c227659c46f639b88b484c5e74ebacffa122358f`.
+The local post-build policy check exited 0 with 18 projects, 60 matching
+module paths and ten identical `RpcException` constructors. The final check
+read producer directories from `producer-prerequisites.json`. Its first
+pass stopped because the task plan identifies producers by name.
+
+Turbo's deprecated daemon flag/config warnings and Windows PowerShell's
+native-stderr rendering did not change the successful exits. Keep the old
+run intact and omit the deprecated flag in later prepared Turbo handoffs.
+Node emitted DEP0190 on the existing Windows shell path for proto generation.
+The actual generator completed. D10 owns follow-up on that launcher.
+
+### November23 D5 Windows watch preparation
+
+The remaining item 3 proof is one native Ctrl+C on the installed CLI 12.0.15
+after a real TypeScript 6.0.3 watch compile starts its child. The earlier four
+controlled hook cases already exercise shutdown during recompile, after a
+restart, without a child and normal recompile. They use controlled signal and
+process objects. The native case supplies a real console signal and observes
+process exit. It keeps the `start --watch` command's default shell behavior.
+
+| Changed owner or evidence | Consumer and required action |
+| --- | --- |
+| `apps/{user-service,auth-service,realm-auth-service,tenant-authority-service,settings-service,media-service,taxonomy-service,product-service,blog-service,order-service,gateway}/package.json` | All eleven `start:dev` scripts are `nest start --watch`. Leave them and the owner tsc configs unchanged. Run that exact installed CLI subcommand from a separate owned fixture. |
+| `apps/user-service/nest-cli.json`, `apps/user-service/tsconfig.build.json`, and the eleven owner `src/main.ts` bootstraps | Use a representative `src/main.ts` and tsc `dist/main.js` layout. Owner services enable shutdown hooks. Use a minimal compiled child that stays alive until Ctrl+C or termination. Service-specific shutdown hooks and runtime resources stay with D6 and B0. |
+| Installed CLI `bin/nest.js`, `commands/start.command.js`, `actions/start.action.js`, `lib/compiler/{typescript-loader,watch-compiler}.js` and `lib/utils/tree-kill.js` | Verify the pinned entry, actual argument mapping, active tsc resolver and Windows shell process path. The native case must record that both the compiled child and the CLI exit with one real interrupt. Keep the controlled hook cases unchanged. |
+| `scripts/backend-dev.mjs`, `scripts/docker/backend-build-graph.test.mjs`, `turbo.json`, `docker/backend.Dockerfile`, and backend CI | The custom compiled-process runner, graph, build, image and CI contracts have no input change. Preserve their prior scopes and results. |
+| `d5-windows-watch-review/fixture/{package.json,nest-cli.json,tsconfig.json,src/main.ts}` and `run-native-watch.mjs` | Use disposable ignored evidence files. Record the actual child, shell and CLI process identities, console signal, exit codes and output. No install, dependency input change, environment-file load or service startup is needed. |
+| `docs/current-focus.md` and `AI_CONTEXT.md` | Keep one current next action. The report records the accepted build and watch preparation. The adopted TODO keeps phase order. |
+
+Gate 5 is **READY FOR NAMED PROOF**. `d5-windows-watch-review/operator-receipt.json`
+seals 27 inputs, including the wanted lock, fixture, all eleven documented
+entry points and the installed CLI and compiler inputs. CLI help in the
+fixture environment, exact argument parsing into `watch: true` and
+`shell: true`, resolved TypeScript 6.0.3, fixture no-emit types and Node syntax
+all exited 0. The pinned Prettier initially flagged a long launcher line.
+Formatting the fixture launcher brought the five-file check to exit 0. The
+launcher preparation check then validated all 27 hashes with exit 0.
+The post-build installed policy remains current on these unchanged inputs.
+
+The remaining native proof compiles `src/main.ts` to `dist/main.js` then
+announces `WATCH_READY` after the supervisor verifies the actual processes.
+Press Ctrl+C once at that marker in an interactive terminal. The supervisor
+records the terminal signal without forwarding its own signal. It captures
+both output streams and checks that the CLI, compiled child and any separate
+shell PID are gone. The result reports the actual native status, preserving
+Windows interrupt status if returned. `operator/result.json` is due after the
+native run, which has one attempt, zero automatic retries and no added timeout.
+The `operator` directory prevents executing the preparation twice.
+
+Invocation from the repository root in Windows PowerShell allows the pinned
+Node process to receive the console event directly.
+
+```powershell
+& 'C:\Users\asus\AppData\Roaming\fnm\node-versions\v24.22.2\installation\node.exe' '.\.ci-evidence\dependency-review\d5-command-discovery\2026-11-23\d5-windows-watch-review\run-native-watch.mjs'
+```
+
+The expected result is `WATCH_PROOF_PASSED` with `exit` 0. Raw evidence stays
+in `d5-windows-watch-review/operator/`. This case exercises the installed CLI
+against an isolated Node child. Owner-specific application, Docker/Linux,
+Redis, PostgreSQL and release evidence retain their existing D6, D8 and B0
+ownership. There are no application, dependency or image changes in this
+watch preparation. Verify the result and complete item 4 against the saved
+wanted, stored and installed views.
+
+### November23 D5 host cohort closure
+
+**D5 and C1 are accepted on the host.** Salar reported `WATCH_PROOF_PASSED`,
+exit 0. `d5-windows-watch-review/operator/{events.jsonl,stdout.log,result.json}`
+records the installed Nest CLI 12.0.15 starting a real TypeScript 6.0.3 watch
+compile with zero errors. The compiled child reached readiness on Node 24.22.2
+through the default Windows shell. A single console Ctrl+C after readiness
+reached the child. The CLI exited 0, with no remaining CLI, shell or app PIDs.
+The log recorded 44 ms between the supervisor's interrupt event and CLI exit
+in this one run. This closes the native watch receipt alongside the four
+controlled watch-hook cases and the named cache/build result.
+
+The local reconciliation exited 0. The full receipt is
+`d5-windows-watch-review/d5-closure-evidence.json` under the November 23
+evidence directory. It matches the 27 watch and 96 build input hashes,
+the ten app and five producer entry hashes, and the existing accepted
+dependency checks. The final installed policy exited 0 and reproduced the
+post-build result across 18 projects, 60 matching module paths and ten
+identical `RpcException` constructors. The initial policy log reader had
+assumed UTF-8. The corrected read detected the PowerShell UTF-16LE BOM and
+compared the original file without rewriting it.
+
+| Final evidence | Observation and disposition |
+| --- | --- |
+| Wanted lock | SHA-256 `4f657403748aa11d09168436c227659c46f639b88b484c5e74ebacffa122358f`, 1,149 snapshots reachable from the 18 reviewed importers. All importer records match the stored metadata. |
+| Pinned pnpm virtual-store lock | SHA-256 `9a6267d32b09f196e87372b6206caa35f7e5cdfea4b4744d0c6c18631544769c`. The scoped comparison reproduced 1,179 reachable snapshots, 17 differences among retained snapshots, five wanted-only and 35 stored-only. This is the same partial frozen-install metadata as after Turbo linking. Retain both hashes and the exact delta for the next applicable frozen install or D8 parity check. |
+| Saved advisory evidence | Recomputed against the approved November 21 response without a network request. The post-CLI baseline of 54 falls to nine. Forty-five old matches drop out. No new record or affected version pair matched that response. The saved comparison covers its dated registry records. |
+| Retained tooling findings | The two tooling matches are Glob and minimatch. Jest, Istanbul/test-exclude and SWC CLI retain their upstream parent ownership and revisit triggers. The separate Glob 10 prototype stays deferred. |
+| Overrides | 19 selectors, 10 active and nine inactive, retain the recorded decisions. D10 owns review of dormant ranges, the `rimraf` executable gap and the Windows proto launcher warning. |
+| Remaining runtime and release work | D6 owns the seven production-declared matches, framework/runtime cohorts and the Auth Redis data proof. D2 keeps attribution. D8 owns Linux and image parity and D12/B0 own current security and release evidence. D7 Prisma host/native acceptance retains its recorded scope. |
+
+The final scope covers the reviewed tooling and host paths. The original
+four-command gate, other owner cases and contract checks retain their recorded
+inputs. This reconciliation uses source/build artifacts and installed identity
+without repeating prior broad suites. The tracked checkpoint documents are
+`docs/current-focus.md`, `AI_CONTEXT.md` and `TODO-ALTERNATIVE.md`. The product
+order and later Mobile Product Flow phase retain their existing place. No
+implementation or dependency input changed during closure.
+
+#### D6 Auth Redis entry check
+
+The next proof owns eight cases in
+`apps/auth-service/test/redis/auth-redis.service.spec.ts`. It uses direct
+ioredis and `AuthRedisService` for token versions, disable/expiry, logout,
+concurrent refresh rotation and single/all-device revocation. The spec uses
+`REDIS_HOST`, `REDIS_PORT`, `AUTH_REDIS_TEST_DB` and optional
+`AUTH_REDIS_TEST_PASSWORD`. It flushes the chosen DB before each case and
+at teardown. The existing fallback is localhost port 6379, DB15.
+
+`apps/auth-service/jest.config.ts` loads `dotenv/config` then
+`apps/auth-service/test/jest.env.ts`. The latter supplies HTTP, gRPC and S2S
+defaults. Node 24.22.2 and installed Jest 30.5.2 selected exactly the named
+Redis file with `--listTests --runTestsByPath`, exit 0. The bin lookup first
+assumed an object. The corrected lookup reads Jest's declared string entry,
+then runs the selection. Compose describes Redis 7.4.12 for the backend.
+This check prepares selection only. Review a separate disposable instance
+and the environment and connection boundary before handing off the named
+native run. The existing Compose instance and F4 fixtures stay out of scope.
+
+### November23 D6 Auth Redis proof preparation
+
+Run the eight existing Auth Redis cases against one Redis instance owned by
+the proof. The current spec flushes its database in `beforeEach` and `afterAll`.
+Its readiness ping does not establish server identity, teardown can flush
+after failed setup, and installed ioredis 5.11.1 reconnects by default. It can
+warn and continue when a server accepts connections without the supplied
+password. The confirmed preparation gap is establishing which server may be
+flushed. Compare the running Redis identity on the actual test connection,
+disable reconnect for this proof, and gate flushes on successful setup.
+
+| Affected owner or consumer | Action and verification |
+| --- | --- |
+| `apps/auth-service/test/redis/auth-redis.service.spec.ts` | Add test-only owned-instance mode and guard flushes after failed setup. Preserve all eight cases, assertions, DB15 fallback for other callers and teardown of the owned connection. Check correct identity, wrong identity, connection failure and teardown behavior. |
+| `apps/auth-service/src/auth/redis/auth-redis.service.ts` and `apps/auth-service/src/auth/migration/legacy-family-evidence.ts` | Preserve the actual methods, Lua rotation, TTLs, key shapes and imports used by the suite. The native proof exercises the original service. The F4 migration suite retains separate ownership. |
+| `apps/auth-service/package.json`, `apps/auth-service/jest.config.ts`, `apps/auth-service/test/jest.env.ts`, `apps/auth-service/tsconfig.spec.json`, `apps/auth-service/eslint.config.mjs` and root `package.json` test scripts | Preserve normal Auth and security selections. Verify the installed Jest command lists the exact path, the original ts-jest project covers it, and typed lint passes. The disposable proof supplies an empty dotenv file and explicit fixture environment. |
+| `docker-compose.yml`, `docker-compose.release.yml`, `scripts/backend.mjs` and `scripts/backend.test.mjs` | Use the reported pinned 7.4.12 image for an independent disposable Redis. Keep Compose services, storage and F4 runners outside this execution. Check one loopback ephemeral port, the captured container identity and temporary storage. |
+| `auth-redis-proof/run-auth-redis.mjs`, `fixture.env` and the local handoff receipt | Record the one-attempt operator fixture and result. Require the already-present pinned image and positive Redis readiness evidence. Capture exact named Jest results, guard targets and preserve cleanup evidence. |
+| `docs/current-focus.md` and `AI_CONTEXT.md` | Track D6 readiness and result. Keep D5 closure and D8 image parity in their existing scopes. |
+
+Docker supports an ephemeral host port with a loopback binding. The readied
+container provides its `run_id` from `INFO server`; it is checked on the
+driver's actual connection before that connection can flush. The fixture
+uses temporary storage and the already-present pinned image. [Docker port publishing](https://docs.docker.com/engine/network/port-publishing/)
+[Docker temporary storage](https://docs.docker.com/engine/storage/tmpfs/)
+[Redis server source](https://github.com/redis/redis/blob/7.4.12/src/server.c)
+
+The spec now verifies the server ID on its own connected client when supplied
+an owned run ID. The named invocation disables reconnect and offline command
+queuing. Setup failure prevents both per-case and teardown flushes. Teardown
+disconnects even if its flush fails. The direct-invocation defaults remain
+available to existing callers. All eight case bodies and assertions retain
+their coverage, including the stored token-version value check.
+
+| Preparation check | Result |
+| --- | --- |
+| Scoped ESLint on the Redis spec and TypeScript no-emit for Auth `tsconfig.spec.json` | Both exit 0. |
+| Controlled setup and teardown | Seven cases pass, exit 0. Matching and mismatched identity, connect failure, default-mode ping failure, malformed identity, existing direct caller and teardown flush error. Wrong identity and failed setup issue zero flushes. |
+| Prettier and Node syntax | Both exit 0. |
+| Actual launcher preparation check | Pinned Jest 30.5.2 selected only `test/redis/auth-redis.service.spec.ts`, exit 0. The empty fixture dotenv and all 17 sealed inputs matched. Installed ioredis is 5.11.1. |
+| Native readiness and cleanup | Pending Salar's run. The launcher checks the local `desktop-linux` endpoint, retrieves the exact cached image ID, waits for Redis TCP readiness, verifies the container label, loopback port and temporary storage, then obtains the Redis run ID. It deletes only the captured container after a matching ownership check. |
+
+**Gate 5 is READY FOR NAMED PROOF.** The operator receipt is
+`.ci-evidence/dependency-review/d6-runtime/2026-11-23/auth-redis-proof/operator-receipt.json`.
+The wanted lock remains
+`4f657403748aa11d09168436c227659c46f639b88b484c5e74ebacffa122358f`.
+The change is confined to test setup and fixture preparation, so the existing
+contract, native PostgreSQL, D5 build and D8 image scopes keep their receipts.
+The test uses the pinned development/release Redis image from the local
+cache with pulling disabled. [Docker create options](https://docs.docker.com/reference/cli/docker/container/create/)
+
+From the repository root, run once in Windows PowerShell.
+
+```powershell
+& 'C:\Users\asus\AppData\Roaming\fnm\node-versions\v24.22.2\installation\node.exe' '.\.ci-evidence\dependency-review\d6-runtime\2026-11-23\auth-redis-proof\run-auth-redis.mjs'
+```
+
+The expected summary is `AUTH_REDIS_PROOF_PASSED`, eight passed cases,
+Jest exit 0 and cleanup exit 0. The command uses one attempt, zero automatic
+retries and no added timeout. The `operator` directory records stage exits,
+ownership, Redis readiness and the Jest JSON result. An earlier interruption
+can be reviewed using `attempt.json` and the captured container ID.
+
+### November23 D6 Auth Redis native acceptance
+
+Salar reported `AUTH_REDIS_PROOF_PASSED`, exit 0. The local acceptance check
+also exited 0. It rechecked all 17 sealed inputs and cross-checked each of
+the ten stage exits against the saved logs. The wanted lock keeps
+`4f657403748aa11d09168436c227659c46f639b88b484c5e74ebacffa122358f`.
+The accepted receipt lives at
+`.ci-evidence/dependency-review/d6-runtime/2026-11-23/auth-redis-proof/accepted-evidence.json`.
+
+The raw Redis and Docker records agree on the pinned Redis 7.4.12 image,
+container ID, unique run label, ready TCP listener and temporary `/data`.
+The host published only `127.0.0.1:56188`. The Jest process used DB15 on
+that disposable instance, with a matching Redis run ID required on the
+actual connection before any flush. The final cleanup ownership and removal
+exits were 0. Cleanup returned exactly the ID from the create step.
+
+Jest 30.5.2 with ioredis 5.11.1 ran the one intended file, 8/8 passed,
+zero failures or skips in 2.272 seconds. This covers token version reads
+and increments, disable/enable and expiry, logout-style invalidation,
+concurrent refresh rotation/replay, and single-device and all-device
+revocation. The evidence is for the Auth Redis service methods and the
+owned fixture. D6 runtime-family work, D8 image parity and B0 live release
+gates retain their separate acceptance requirements.
+
+#### Nest runtime family baseline
+
+The first read-only D6 framework pass resolved nine package names on the
+18 reviewed root, app and shared projects. `framework-baseline.json` in
+the November 23 D6 evidence directory records each direct declaration,
+wanted importer entry, installed version, real manifest path and peer
+range. The check exited 0. This is the set of directly resolved bindings
+for the reviewed declarations.
+
+| Packages | Installed observations |
+| --- | --- |
+| Common, Core, Microservices, Platform Express, Testing | 11.2.5. Each resolves to one physical location across its direct owner declarations. |
+| Config, JWT, Swagger | 4.0.4, 11.0.2 and 11.4.6 respectively. Each resolves to one physical location across its direct declarations. |
+| Throttler | Nine applications resolve 6.4.0 and Tenant Authority resolves 6.5.0. Wanted and installed versions agree for each. The two installed versions declare the same Nest and reflect-metadata peer ranges. |
+
+The next D6 compatibility task traces actual throttling configuration,
+guards and expressions across the ten owners. Review the behavior
+differences and affected tests before choosing the smallest alignment.
+The Redis acceptance and framework inventory made no dependency changes.
+
+### November23 D6 Throttler compatibility review
+
+The two installed resolutions have the same Nest 11.2.5 and
+reflect-metadata 0.2.2 peer suffix. Nine manifests declare `^6.4.0` and
+carry 6.4.0 in the wanted lock. Tenant Authority declares `^6.5.0` and
+carries 6.5.0. Its declaration entered with the Authority addition in
+`c5ff235`. The peer suffix agrees, so this is a version split. Current
+installed paths match their wanted entries. The installed 6.4.0 and 6.5.0
+storage, module, provider and decorator JavaScript match byte for byte.
+The guard and option declarations differ. The 6.5.0 release adds a header
+control, which the reviewed modules do not configure. [6.5.0 release](https://github.com/nestjs/throttler/releases/tag/v6.5.0)
+
+**Confirmed dependency defect.** The maintainer advisory GHSA-5wh8-6fqf-738g
+covers both installed versions. Upstream 6.7.0 introduces default IPv6
+subnet tracking and eviction of idle records in the built-in storage.
+All ten apps use that storage. Nine also use the default address tracker.
+The November 21 saved npm bulk payload included both versions, and its
+response returned no record for this package. Add this maintainer advisory
+as a separate D6 finding while retaining the dated D5 counts.
+[Maintainer advisory](https://github.com/nestjs/throttler/security/advisories/GHSA-5wh8-6fqf-738g)
+
+The development Compose file publishes all ten HTTP services. The release
+file publishes only Gateway among them. The installed graph, source and
+Compose files establish current wired paths and configured reachability.
+Deployed IPv6 exposure and release-image parity still need their own
+evidence. Gateway's custom tracker uses registry-verified application
+identity and Auth-verified actor identity. For requests without that
+context it uses the direct socket peer. A version upgrade preserves
+that custom callback and improves the built-in storage beneath it. Its
+socket-peer key policy is a separate reachability question.
+
+| Exact consumer paths | Current behavior and focused check |
+| --- | --- |
+| `apps/{user-service,auth-service,tenant-authority-service,taxonomy-service,product-service,blog-service,order-service}/src/app.module.ts`, `apps/settings-service/src/settings.module.ts`, `apps/media-service/src/media.module.ts` | Nine global `ThrottlerGuard` registrations and one default rule each, 120 requests per 60,000 ms. Confirm default guard behavior, IPv4 tracking and headers with the actual versions. |
+| `apps/product-service/src/product/product.controller.ts` and `apps/blog-service/src/blog/blog.controller.ts` | Four public read handlers specify the same positive limit and TTL under the `default` name. Verify decorator metadata and effective header values through the candidate guard. |
+| `apps/gateway/src/app.module.ts`, `apps/gateway/src/config/env.validation.ts`, `apps/gateway/src/http/{configure-http,public-client-boundary,rate-limit,gateway-http-error}.ts`, `apps/gateway/src/auth/gateway-bearer-auth.guard.ts` | Gateway resolves a single named rule from integer Joi settings. Preserve the verified identity flow, guard order, custom tracking, status 429, header names and limit values. |
+| `apps/gateway/test/{rate-limit,gateway-bearer-auth.guard,env-validation}.spec.ts`, `apps/gateway/jest.config.ts` | Existing focused fixture and input assertions. The selected config has no live setup hook. Exercise the original files with the installed package and with the reviewed archive mapped in the isolated candidate run. |
+| `packages/grpc-auth/src/grpc-security.ts`, `packages/grpc-auth/test/service-wiring.spec.ts` and the common bootstrap paths | Retain separate gRPC S2S and token guards and shutdown hooks. The source wiring assertions cover guard ordering. This package alignment uses the existing HTTP wiring. |
+| Ten owner manifests, `pnpm-lock.yaml`, `pnpm-workspace.yaml`, and `scripts/check-backend-dependency-policy.mjs` | Review a single package/version in one peer context. Preserve current backend inventory, Nest bindings, lock configuration and all guard assertions. A lock or manifest change requires a later targeted implementation proof. |
+| `docker-compose.yml`, `docker-compose.release.yml`, API-client and generated Gateway contracts | Preserve topology and contract inputs. Gateways and services use the existing Express adapter and positive numeric rules. D8 retains image parity. |
+
+The public registry metadata identifies 6.8.0 as latest for this package
+at review. It declares no runtime package dependencies and its engine and
+peer ranges accept the pinned Node and Nest cohort. Its package archive
+matched the registry integrity. The exact published contents and metadata
+are in `throttler-review-SPgSKv` under the D6 evidence directory. All three
+candidate peer entry paths resolve to the same installed modules as the
+Gateway. Package code executes only in the focused review. This stage
+leaves workspace dependency selection to the later implementation.
+[Published npm package](https://www.npmjs.com/package/%40nestjs/throttler/v/6.8.0)
+[6.8.0 release](https://github.com/nestjs/throttler/releases/tag/v6.8.0)
+
+#### Candidate behavior and acceptance evidence
+
+6.7.0 is the first advisory fix. Its 6.7.1 successor removes the
+per-hit timers that could retain request context, and 6.8.0 includes
+later guard and address-handling fixes. Gateway Joi produces positive
+integer inputs; the other nine modules and both decorated controllers
+use positive numeric constants. The new zero-value, dynamic TTL and
+async skip options are outside the active configurations. All ten
+bootstraps call `enableShutdownHooks()`. The candidate uses one
+unreferenced idle-sweep timer per storage instance and clears that
+storage on application shutdown.
+[6.7.0 release](https://github.com/nestjs/throttler/releases/tag/v6.7.0)
+[6.7.1 release](https://github.com/nestjs/throttler/releases/tag/v6.7.1)
+[6.8.0 release](https://github.com/nestjs/throttler/releases/tag/v6.8.0)
+
+| Focused check | Result |
+| --- | --- |
+| Three original Gateway suites | Installed 6.4.0 and isolated 6.8.0 each pass 19/19, exit 0. Exact paths cover the real tracker, bearer-auth identity, configured limits and the owned HTTP fixture's 200/200/429 sequence. Jest's effective config retained both workspace mappings and mapped just Throttler to the reviewed archive. |
+| Default guard and storage | Six cases pass, exit 0. Each of 6.4.0, 6.5.0 and 6.8.0 accepts the first 120 ordinary hits and returns 429 on overflow with the existing headers. Candidate recognizes all four Product and Blog decorator arguments, applies the documented default address normalization, evicts an idle record, keeps a live window and clears storage on shutdown. |
+| Named Gateway headers | Two cases pass, exit 0. The actual tracker and guard preserve the three `X-RateLimit-*-gateway` names and `Retry-After-gateway` across the installed and candidate versions. |
+| Shared guard wiring | One selected grpc-auth suite, 28/28, exit 0. Retains hybrid bootstrap and gRPC guard ordering assertions. |
+| Candidate TypeScript declarations | Four scoped projects, exit 0 with zero errors. Actual Gateway, Tenant Authority, Product and Blog call sites resolved the archive declarations with their existing TS options. |
+| Expected scoped lock delta | Exit 0. All 30 direct peer-path comparisons match. The 18-project in-memory projection changes ten importer slots from two snapshots to one and moves the reachable count from 1,149 to 1,148. All unrelated backend snapshots keep their identity. The actual wanted lock retains its prior hash. |
+
+Review artifacts are under `throttler-review-SPgSKv`. The Gateway Jest proof maps
+the archive only in its temporary invocation. The no-emit checks
+independently use the candidate declarations. The lock comparison is
+a projection for the later pinning step. Native frozen linking and D8
+image execution remain to be observed if the candidate proceeds.
+
+Raise the ten existing direct Throttler ranges to `^6.8.0` and lock
+one 6.8.0 resolution in the current Nest peer context. Both current
+ranges already admit the candidate. A common lower bound excludes the
+affected versions during future resolution, in addition to removing
+the current split. Keep the existing guards, tracker callbacks and
+storage provider. The default IPv6 key changes as intended by the fix;
+the Gateway callback retains its verified key policy. Gateway's direct
+peer fallback needs deployed address evidence before any decision to
+change it.
+
+The next implementation receipt should check the actual targeted lock
+delta, preserve each unrelated importer and existing Nest constructor
+identity, and verify a single installed Throttler location across the
+ten consumers. The shipped dependency set still needs that proof.
+This review concludes with the candidate verified in isolation and the
+existing dependency inputs preserved.
+
+### November23 D6 Throttler 6.8.0 implementation
+
+Salar approved proceeding with the verified latest stable release. A fresh
+public npm lookup returned stable 6.8.0, published November 16, and the exact
+integrity of the reviewed archive. The current candidate therefore retains
+the existing compatibility results. [npm package metadata](https://registry.npmjs.org/@nestjs%2fthrottler)
+
+| Affected consumer | Required action and proof |
+| --- | --- |
+| `apps/{user-service,auth-service,tenant-authority-service,settings-service,media-service,taxonomy-service,product-service,blog-service,order-service,gateway}/package.json` | Change the one existing Throttler declaration per owner to `^6.8.0`. Preserve other fields and verify the single locked peer context for each owner. |
+| `pnpm-lock.yaml`, `pnpm-workspace.yaml`, `.npmrc` and the 18-project backend graph | Change only the ten target importer slots, package entry and peer snapshot. The two old package and snapshot records can retire after confirming all their references are the reviewed slots. Validate the exact projected lock with pinned pnpm in a disposable metadata-only copy. Retain the existing workspace settings and all unrelated lock records. |
+| Gateway's `src/{app.module.ts,http/rate-limit.ts,config/env.validation.ts}` and its three original suites, Product and Blog route handlers, and the ten global guard modules in the review table | Retain the original limits, settings, trackers, decorators and 429/header behavior. The exact 6.8.0 archive previously passed focused runtime, header and no-emit checks. Verify actual linked behavior after Salar's frozen link. |
+| `scripts/check-backend-dependency-policy.mjs`, `packages/grpc-auth/test/service-wiring.spec.ts`, Docker graph and CI consumers | Preserve the existing contract, all ten framework constructor identities and current test/wiring assertions. Verify installed peer paths and use one exact Throttler binding for the ten applications. Docker image parity stays with D8. |
+| D6 operator receipt and current-focus | Use the established pinned frozen installation with an exact ten-target selection. The user runs it once. Record wanted-lock and installed identity evidence before certifying the host change. |
+
+### Applied pins and frozen-link handoff
+
+The live patch changes eleven files. The ten application manifests each
+change one value to `^6.8.0`. The exact projected wanted lock replaces the
+ten importer entries, the two old package records and their two snapshots
+with one 6.8.0 package record and one snapshot. The old names have no
+additional lock references. The new package record uses the published
+integrity, engine and peer ranges. The snapshot retains the reviewed Nest
+and reflect-metadata bindings. The candidate deep-compares equal to the
+expected lock structure, preserving all other metadata. The live patch
+uses the exact bytes from the validated fixture. Original file bytes and
+hashes are saved in the preparation evidence.
+
+The wanted lock SHA-256 is
+`3b8df368bc117db0caf9fd3ccf4c4ea262f2cea500a5974c8e9f6e338b62bb5e`.
+The scoped reachable graph moves from 1,149 to 1,148 snapshots and the
+production-declared projection moves from 418 to 417. The two retired and
+one added Throttler snapshots are the full scoped graph delta. The stored
+lock still records pre-link metadata. Record installed paths separately
+from the virtual-store lock after the user run.
+
+| Preparation gate | Result |
+| --- | --- |
+| Exact lock and copied manifests | Pinned Node 24.22.2 and pnpm 10.17.1 accepted 18 projects with frozen, offline, scripts-disabled metadata validation, exit 0. Candidate bytes stayed exact and zero modules directories were created in the fixture. Existing `.npmrc` and `pnpm-workspace.yaml` were copied verbatim. |
+| Pinned executable flags and scope | The exact install flags reached the expected native no-match diagnostic in the owned fixture, native exit 1, control exit 0. The actual `list --depth=-1 --json` check selected ten named projects and exited 0. |
+| Existing dependency policy | Before-link guard exit 0. It observed 18 projects, 60 matching paths and all ten matching `RpcException` constructors. |
+| Focused compatibility | Keep the exact archive receipt. The published integrity still matches the 19 Gateway tests, 28 source-wiring tests, eight guard/header cases and four type checks from the isolated review. The Auth Redis native proof has its direct client and spec inputs unchanged. |
+| Operator input verification | Node syntax, Prettier and Git diff check exit 0. The receipt seals 47 files. It also records six candidate file hashes for checking the actual installed package contents. |
+
+**Gate 5 is READY FOR THROTTLER FROZEN LINK.** The command uses the pinned
+Node and pnpm, the existing store and the official npm registry for any
+missing package bytes. The 6.8.0 store index was absent in preparation; the
+run may fetch that archive. It disables scripts and pnpmfile hooks and
+records the native stage exits. It uses one attempt, zero automatic retries
+and no added timeout.
+
+Run from the repository root in Windows PowerShell.
+
+```powershell
+& 'C:\Users\asus\AppData\Roaming\fnm\node-versions\v24.22.2\installation\node.exe' '.\.ci-evidence\dependency-review\d6-runtime\2026-11-23\throttler-link-preparation-o2K9vO\run-frozen-link.mjs'
+```
+
+The expected report is `THROTTLER_LINKED_REVIEW_PENDING` with frozen-link
+exit 0, ten owners, one package copy, 30 matching Throttler peer paths,
+and 60 matching Nest module paths and ten constructors. The fixed
+`.ci-evidence/dependency-review/d6-runtime/2026-11-23/throttler-link-preparation-o2K9vO/operator` directory holds the stage logs and result.
+After receipt review, use the same scoped Gateway cases through the real
+installed dependency without a test mapper. D8 retains image parity.
+
+### November23 D6 Throttler frozen link verified
+
+Salar's single scoped run completed in 4.8 seconds on pnpm 10.17.1.
+Version verification, exact ten-project selection and frozen linking each
+exited 0. pnpm skipped resolution, reused 17 entries and downloaded one.
+The raw logs and operator result live at
+`.ci-evidence/dependency-review/d6-runtime/2026-11-23/throttler-link-preparation-o2K9vO/operator/`.
+
+The local receipt verification exited 0 and saved
+`.ci-evidence/dependency-review/d6-runtime/2026-11-23/throttler-link-preparation-o2K9vO/verified-link-evidence.json`.
+All 47 sealed inputs matched. All ten apps resolve one physical
+Throttler 6.8.0 location with 30 matching peer paths. Six installed
+files match the reviewed archive. The saved policy receipt confirms
+60 matching Nest module paths and ten identical `RpcException`
+constructors across the existing backend scope.
+
+The wanted lock stayed at
+`3b8df368bc117db0caf9fd3ccf4c4ea262f2cea500a5974c8e9f6e338b62bb5e`.
+The observed post-link stored-lock hash is
+`1f60f094d604766419b78631de28e17604024248a5417dbe3698cea0d536fb64`.
+The one-attempt handoff is consumed.
+
+Salar ended the session at this checkpoint. Resume with
+`apps/gateway/test/{rate-limit,gateway-bearer-auth.guard,env-validation}.spec.ts`
+against the real installed Throttler package. The 19 isolated Gateway
+cases retain their original scope, and the linked behavior result is
+pending. D8 image parity and the remaining D6 cohorts retain their gates.
+
+### November24 D6 Throttler host acceptance
+
+The focused Gateway run against the installed Throttler 6.8.0 passed
+19/19 across three suites, exit 0, in 44.894 seconds. The effective
+Gateway Jest config retained its shared-package aliases and used the
+normally linked Throttler package. Config and exact file selection each
+exited 0 and selected the three files below, with zero setup hooks.
+Node was 24.22.2 and Jest was 30.5.2.
+
+| Selected suite | Passed | Covered boundary |
+| --- | --- | --- |
+| `apps/gateway/test/rate-limit.spec.ts` | 4 | Verified application and actor keys, peer fallback and the fixture's 200/200/429 behavior. |
+| `apps/gateway/test/gateway-bearer-auth.guard.spec.ts` | 8 | Verified identity attachment, actor-aware tracking and the existing authentication outcomes. |
+| `apps/gateway/test/env-validation.spec.ts` | 7 | Effective Gateway defaults, typed environment values and invalid input handling. |
+
+The test titles matched the isolated 6.8.0 review exactly. There were
+zero failures and skips. All 47 sealed inputs and six installed archive
+files matched, and each of the ten owners resolved the same physical
+package. The wanted lock stayed at
+`3b8df368bc117db0caf9fd3ccf4c4ea262f2cea500a5974c8e9f6e338b62bb5e`
+and the stored lock stayed at
+`1f60f094d604766419b78631de28e17604024248a5417dbe3698cea0d536fb64`
+during the check. The accepted receipt, raw logs and Jest output are
+under `.ci-evidence/dependency-review/d6-runtime/2026-11-24/throttler-installed-v5VeTX/`.
+
+Throttler 6.8.0 is accepted on the Windows host for this dependency and
+behavior slice. The prior installed identity, guard/header, wiring and
+type receipts retain their scopes. D8 owns final image parity. The next
+D6 review traces the existing Express/qs query-parsing paths before
+considering any candidate.
+
+### November24 D6 Express and qs review
+
+The 18-project backend closure reaches three `qs` dependency slots. All
+eleven backend apps use `@nestjs/platform-express` 11.2.5 and its exact
+Express 5.2.1 pin. Express resolves `qs` 6.14.0, while the existing
+body-parser 2.4.0 override resolves `qs` 6.16.1. Superagent 10.2.3 resolves
+the same 6.14.0 package through Supertest on development paths. The three
+published parent ranges are `^6.14.0`, `^6.16.1` and `^6.11.2`.
+
+The effective Express default for `req.query` is the simple Node parser.
+The reviewed bootstraps contain no query parser override. Eight apps use
+the Nest adapter's built-in middleware, including its extended form-body
+parser through body-parser. Gateway, Realm Auth and Tenant Authority
+disable that automatic body middleware. Gateway installs its own strict
+JSON parser. Treat installed version attribution separately from each
+request path's actual use. [Express parser documentation](https://expressjs.com/en/guide/migrating-5/#req.query)
+
+| Exact consumers | Evidence or candidate check |
+| --- | --- |
+| `apps/{user-service,auth-service,settings-service,media-service,taxonomy-service,product-service,blog-service,order-service}/src/main.ts` and installed `@nestjs/platform-express/adapters/express-adapter.js` | Eight default middleware owners. Keep the simple query parser and verify a representative ordinary URL-encoded body using the actual adapter and body-parser. |
+| `apps/{gateway,realm-auth-service,tenant-authority-service}/src/main.ts` and `apps/gateway/src/http/configure-http.ts` | Preserve the explicit body middleware choices. Check Gateway-style strict JSON and the existing simple query values in a local fixture. |
+| `apps/gateway/src/{product/gateway-product,order/gateway-order,blog/gateway-blog}.controller.ts`, the query consumer inventory and `packages/config/src/` | Preserve flat query shapes, DTO validation and application limits. The proposed transitive refresh keeps existing parsing configuration. Actual linked Gateway HTTP/DTO evidence belongs to the later implementation stage. |
+| Installed `express/lib/{application,utils}.js`, `body-parser/lib/types/urlencoded.js` and `superagent/lib/node/index.js` | Confirm the exact parent edge and use the real modules in isolated candidate cases. Verify Supertest's ordinary query serialization as well as the server parsers. |
+| `package.json` existing Express and adapter overrides, `pnpm-lock.yaml`, `pnpm-workspace.yaml` and the frozen install consumers | Keep the existing Express, adapter, body-parser and proxy-addr choices. Compare the candidate only through the three existing qs slots and preserve all package/peer ancestry. |
+| Gateway OpenAPI and generated client contracts, backend test and Docker topology | Document the ordinary input forms and retain their test requirements in the implementation receipt. D8 owns image parity. |
+
+#### Advisory comparison and candidate
+
+This is a confirmed dependency finding for the two installed versions.
+The five saved D5 records match 6.14.0. The separately reviewed maintainer
+record GHSA-w4cr-vjpx-p82q matches both 6.14.0 and 6.16.1. It concerns a
+specific stringification option. The reviewed Superagent calls use their
+standard non-indexed query serialization options and the form middleware
+uses parsing. The other compared maintainer record, GHSA-x5fp-wj9c-mxmx,
+matches intermediate releases. These comparisons are version attribution.
+The path review distinguishes the active parser and serializer options.
+[Maintainer advisories](https://github.com/ljharb/qs/security/advisories)
+[Additional matching record](https://github.com/ljharb/qs/security/advisories/GHSA-w4cr-vjpx-p82q)
+
+Across the seven reviewed records, 6.14.0 matches six and 6.16.1 matches
+one. The compared 6.16.2 and 6.17.1 releases each match zero. The direct
+GitHub API request timed out. The comparison retains the five saved
+registry ranges and uses the two additional published advisory pages.
+It preserves the original D5 counts as dated evidence.
+
+Use stable qs 6.17.1 for the three direct transitive slots. Each parent's
+existing range accepts it and it reuses the current
+`es-define-property` 1.0.1 and `side-channel` 1.1.1 bindings. The installed
+Nest adapter pins Express 5.2.1. The scoped qs refresh preserves the
+framework cohort and existing parent overrides. [Published qs package](https://www.npmjs.com/package/qs?activeTab=versions)
+
+#### Isolated compatibility and lock preparation
+
+Evidence is under `.ci-evidence/dependency-review/d6-runtime/2026-11-24/qs-review-g8ucro/`. The published 6.17.1
+archive matched the registry SHA-512 integrity. Two separate Node 24.22.2
+processes used the actual installed Express, body-parser, Nest adapter
+and Superagent, first with their current links and then with only their
+three qs imports mapped to the archive. Each passed all six ordinary
+cases, exit 0, with identical outputs. The candidate used the same local
+helper packages as the installed 6.16.1 copy.
+
+| Focused check | Observed coverage |
+| --- | --- |
+| Default simple query parser | Scalar inputs, ordinary repeated keys and retention of a literal bracket-key name. |
+| Nest form body and Express opt-in extended query | Ordinary nested fields and array data via the actual parsers. The opt-in parser case is confined to the fixture. |
+| Superagent and Gateway-style JSON | Actual Superagent query serialization and strict JSON body behavior for the ordinary fixtures. |
+| Scoped lock projection | Exit 0. The 18-project closure adds qs 6.17.1 and retires both old qs copies and two legacy helper snapshots from backend reachability. Other package choices keep their identity. |
+| Native frozen metadata | pnpm 10.17.1 validated the candidate with all 18 copied backend manifests, exit 0. It created zero modules directories. The only semantic lock edits are the three direct references and the new qs package record and snapshot. Retain old metadata records in the shared lock. |
+
+The fixture lock SHA-256 is
+`72fdc6266fe02ff81a97241efe3b0dcb44af19077408e5b2df6794929a9346f2`.
+The working lock retains its pre-review hash. The actual package link and
+focused Gateway HTTP checks belong to the implementation receipt.
+
+An initial PowerShell search escaped its intended file scope and surfaced
+excluded Web asset lines. The output was discarded for this review. The
+corrected search used explicit backend path arguments, and the recorded
+source inventory keeps that scope.
+
+### November24 D6 qs backend lock refresh
+
+Adopt the reviewed qs 6.17.1 candidate for the three existing transitive
+references. Express 5.2.1 and Superagent 10.2.3 move from qs 6.14.0.
+Body-parser 2.4.0 moves from qs 6.16.1. The three parent ranges already
+admit this release. The pnpm lock change adds one package record and one
+snapshot with `es-define-property` 1.0.1 and `side-channel` 1.1.1. Existing
+importer records, package choices, overrides and old metadata are retained.
+
+#### Preparation and consumer impact
+
+| Consumer | Required check and disposition |
+| --- | --- |
+| `pnpm-lock.yaml` and all 18 root, backend and shared manifests | A parsed comparison reproduced the exact candidate with three changed references and the two new records, exit 0. All 18 manifest copies and the two workspace configuration files match the native frozen-metadata proof. |
+| Root `package.json`, the 11 backend app manifests and `packages/{clients,config,grpc-auth}/package.json` | These 15 importers reach the changed snapshots. Select these owners for the frozen link. Resolve Express and body-parser through each owner's actual Nest adapter. Check framework identity with the existing installed-policy guard. |
+| `apps/{user-service,auth-service,gateway}/package.json` | These three also reach Superagent through Supertest. Verify each real Superagent-to-qs link and check its serializer with ordinary form data. |
+| `packages/{api-client,migration-artifacts,protos}/package.json` | Their 18-project closure entries reach none of the three parent snapshots. No direct refresh is required for these owners. |
+| Backend entrypoints, Nest parser registration, Gateway HTTP setup and DTO query consumers listed in the preceding review | Keep their existing configuration. Use installed Express query functions and form/JSON middleware with in-memory streams. Reuse the six-case isolated HTTP comparison for the listener-based boundary. No application process or listener is needed for the linked checks. |
+| Shared RPC and Gateway/OpenAPI/codegen consumers | The update does not change route, schema, generated source or framework declarations. The contract preflight and source/test type gates are inapplicable to this lock-only handoff. Preserve their earlier evidence. |
+| Container installs and deployed parsers | Final image parity remains D8. Include the adopted lock in the later grouped rollout. No Docker or service operation is required for this host refresh. |
+
+The prior isolated review passed 6/6 cases for each of the installed and
+candidate variants, and pinned pnpm 10.17.1 accepted the exact candidate
+in the 18-project frozen metadata fixture. The live backend policy
+exited 0 before the change, preserving ten constructor identities and
+60 shared module paths.
+
+#### Applied lock and handoff receipt
+
+The wanted lock now matches the native fixture byte for byte. Its SHA-256
+changed from
+`3b8df368bc117db0caf9fd3ccf4c4ea262f2cea500a5974c8e9f6e338b62bb5e`
+to `72fdc6266fe02ff81a97241efe3b0dcb44af19077408e5b2df6794929a9346f2`.
+The stored lock stayed at
+`1f60f094d604766419b78631de28e17604024248a5417dbe3698cea0d536fb64`.
+The new wanted lock is ready for linking. The current installation still
+resolves the earlier two copies.
+
+| Gate | Result and limit |
+| --- | --- |
+| Scope and delta | Exact reachability identified 15 affected importers out of 18. Pinned native selection exited 0 and matched their names and paths. The direct lock diff has five hunks, matching the reviewed semantic changes. |
+| Native command parsing | The exact install options reached the expected zero-target exit 1 in the copied backend fixture. The proof exited 0 with all checked module directories absent and the fixture lock unchanged. |
+| Format, syntax and types | Launcher passed Node syntax and Prettier checks, both exit 0. The changed inputs are the lock and evidence launcher. Source types, typed lint and contracts keep their earlier scope. |
+| Focused behavior | Actual installed baseline resolved 33 expected parent links and two qs copies. Six in-memory cases matched the isolated review, exit 0, including default and extended queries, URL-encoded form data, strict JSON and Superagent serialization. Post-link execution repeats these fixtures against the new real links. |
+| Installed policy | Preparation passed on the applied lock, exit 0. The 18-project guard reported 60 matching module paths and ten matching `RpcException` constructors. Repeat in the operator command after the link. |
+| Runtime, SQL and images | Application processes, HTTP listeners, native data tests and Docker operations are out of this pass. Live Gateway HTTP remains deferred. D8 owns final image parity and no image was rebuilt. |
+| Readiness | **READY FOR NAMED PROOF.** One pinned 15-project frozen link, with scripts disabled and zero automatic retries. The command has no added timeout. The wanted lock and 30 sealed inputs must match. The accepted package bytes must appear through all 33 parent edges as one installed copy. |
+
+Raw preparation, the pre-change lock and the operator receipt are in
+`.ci-evidence/dependency-review/d6-runtime/2026-11-24/qs-link-preparation-5YAXNh/`. This receipt is specific to the sealed inputs.
+Keep the result and logs together under the operator directory.
+
+From the repository root, Salar runs the following once in PowerShell.
+
+```powershell
+& 'C:\Users\asus\AppData\Roaming\fnm\node-versions\v24.22.2\installation\node.exe' '.\.ci-evidence\dependency-review\d6-runtime\2026-11-24\qs-link-preparation-5YAXNh\run-frozen-link.mjs'
+```
+
+Return the printed stage exit codes and result. The expected summary is
+`QS_LINKED_REVIEW_PENDING` with 15 projects, 33 edges, one qs 6.17.1 copy,
+six service-free cases and an unchanged lock. Host acceptance follows
+review of that result.
+
+### November24 D6 qs host acceptance
+
+Salar's 15-project frozen link completed in 6.2 seconds with pinned pnpm
+10.17.1. All six stages exited 0. The saved selection, installed binding
+report, six parser outputs and installed policy report agree with the
+operator summary. Review of the 30 sealed inputs, 33 live resolutions
+and six installed archive files exited 0.
+
+| Result | Verified evidence |
+| --- | --- |
+| Backend library binding | Express 5.2.1 and body-parser 2.4.0 through each of 15 Nest adapters, plus Superagent 10.2.3 through Supertest in User, Auth and Gateway. All 33 resolve one physical qs 6.17.1 entry. |
+| In-process behavior | 6/6 matched both isolated-review outputs. The tests covered simple query keys and repeats, literal brackets, extended form and query fields, Superagent serialization and strict JSON. |
+| Installed framework policy | The 18-project guard retained 60 matching framework module paths and ten matching `RpcException` constructors. |
+| Wanted lock | `72fdc6266fe02ff81a97241efe3b0dcb44af19077408e5b2df6794929a9346f2` remained exact. All three reviewed parent references select qs 6.17.1. |
+| Stored pnpm lock | `b1d1b7818add050460862ea6c6a9f43b014999a7a6206a2531623521111b4261` contains the new package record and retains the previous three parent references. Pinned pnpm's headless partial-install path merges saved snapshots after linking when the selected importer set is smaller than the retained importer set. Record this distinction for subsequent links and D8. |
+
+The operator command is consumed. The original logs and the independently
+reviewed `host-acceptance.json` are under
+`.ci-evidence/dependency-review/d6-runtime/2026-11-24/qs-link-preparation-5YAXNh/`.
+Accept qs 6.17.1 for the recorded host dependency and behavior scope.
+The application HTTP proof is deferred for this pass. D8 retains image
+parity. Continue D6 with Gateway Swagger and its js-yaml override.
+
+### November24 D6 Swagger and js-yaml review
+
+The Gateway is the sole backend owner of `@nestjs/swagger` 11.4.6. The
+published parent pins js-yaml 5.2.1. The existing root
+`@nestjs/swagger>js-yaml` override selects 5.2.3 in the wanted lock and
+the real installed package. The maintainer's GHSA-r3ph-w7gj-g6xm ranges
+cover 5.2.3 and give 5.4.1 as the fixed version. This is a confirmed
+dependency finding for the version; the advisory concerns loading YAML.
+The installed Swagger module imports the library and invokes its
+`dump` only when serving optional raw YAML definitions. The Gateway
+generates a JSON document in a dedicated contract module and does not
+register Swagger's raw-definition handlers in its service bootstrap.
+[Maintainer advisory](https://github.com/nodeca/js-yaml/security/advisories/GHSA-r3ph-w7gj-g6xm)
+
+Use the same scoped override for js-yaml 5.5.0, the stable npm release
+verified on November 24. Keep the Swagger parent and the framework
+peer cohort. This release's own CLI requires argparse `^3.0.3`, resolved
+to published 3.0.4, which declares no further dependencies. The 5.4.3
+option keeps argparse 2.x, but 5.5.0 follows the current stable line and
+keeps the additional helper within this single YAML package path. Other
+js-yaml and argparse consumers keep their current resolutions. The
+published archives for 5.5.0 and 3.0.4 matched their npm SHA-512 digests
+and extracted into the ignored review directory.
+[Release](https://github.com/nodeca/js-yaml/releases/tag/5.5.0) ?
+[Published metadata](https://registry.npmjs.org/js-yaml/5.5.0)
+
+| Consumer | Preparation and disposition |
+| --- | --- |
+| Root `package.json` parent override and `pnpm-lock.yaml` | Update the existing exact override and its one Swagger snapshot reference. Add the compatible published js-yaml and argparse package records and snapshots. Compare all importer and other package selections before attaching a frozen link. |
+| `apps/gateway/package.json`, installed `@nestjs/swagger/dist/swagger-module.js` and its exact framework peers | Keep the declaration and peer resolutions. Test the real Swagger YAML serializer with the Gateway document and an in-memory response. Verify the CLI uses its published helper independently. |
+| `apps/gateway/src/openapi/{gateway-openapi,openapi-file}.ts`, `apps/gateway/openapi/nebula-v1.openapi.json`, `apps/gateway/test/openapi-contract.spec.ts` and the other three named contract preflight suites | Run the existing generator in its stub-provider contract module with listeners and sockets blocked. Require byte equality with the current JSON artifact and preserve the four existing suites. |
+| `packages/api-client/scripts/generate-client.mjs` and generated client | The consumer reads the same JSON artifact. Run its existing generation freshness check without writing regenerated files. |
+| `apps/gateway/src/main.ts`, `apps/gateway/src/http/configure-http.ts`, route contracts and shared client/RPC schemas | Keep source and production HTTP configuration. Service startup and live Gateway HTTP stay deferred. |
+| `scripts/{backend-dev,backend.test,check-backend-dependency-policy}.mjs`, `scripts/docker/benchmark-runtime-packaging.mjs` and tooling YAML consumers | Their YAML parser resolves through installed tooling rather than the Swagger override. Check the exact lock delta and preserve their existing versions and proofs. |
+| Dockerfile and backend build/prune consumers | Carry the adopted lock forward to D8 image parity if host linking and behavior pass. |
+
+Review evidence is stored in
+`.ci-evidence/dependency-review/d6-runtime/2026-11-24/swagger-yaml-review-pgKI7N/`.
+
+#### Behavior, applied lock and operator receipt
+
+| Check | Result |
+| --- | --- |
+| Scope and delta | Exact dependency closure across 18 importers found Gateway as the sole backend owner. The applied root manifest changes one existing override. The lock changes that override, one existing Swagger dependency reference and adds two package records and their snapshots. The wanted lock moved from `72fdc6266fe02ff81a97241efe3b0dcb44af19077408e5b2df6794929a9346f2` to `f7ddca0e771342ce9ac4cbf215c9a985bf5111b3f6bf83c7c1b9fd9891a93958`. |
+| Native metadata and CLI | Pinned pnpm 10.17.1 accepted the candidate with the 18 copied backend manifests and zero module directories, exit 0. Actual workspace selection exited 0 and returned Gateway alone. The frozen-install option list matches the proven pinned zero-target parser case from the qs receipt. |
+| Focused behavior | Four checks exited 0 on each of the installed and isolated candidate versions. Gateway's actual generator produced the checked-in JSON byte for byte, with 69 paths and 93 schemas. Raw Swagger JSON matched. Raw Swagger YAML round-tripped to the exact JSON in both runs. The candidate CLI used argparse 3.0.4 and produced the expected ordinary YAML fixture values. |
+| YAML output differences | The two media delete confirmation and preview schema references use single-quoted scalars in the candidate where the installed version uses folded scalars. The exact decoded strings match. Both YAML outputs and their hashes are saved. Gateway's published artifact is JSON. |
+| Consumer checks | `packages/api-client/scripts/generate-client.mjs --check` exited 0 for `packages/api-client/src/generated.ts`. The named preflight's `apps/gateway/test/openapi-contract.spec.ts`, `apps/gateway/test/contracts/route-policy.aggregate.spec.ts`, `apps/gateway/test/contracts/input-profiles.aggregate.spec.ts` and `apps/gateway/test/r5-v3-receiver-inventory.spec.ts` have no global setup in the selected Jest config. Run that focused preflight against the installed candidate after the link. |
+| Policy and launch context | Read-only installed policy exited 0 on the applied lock with 60 matching module paths and ten matching constructors. Gateway's three qs edges still resolve 6.17.1. The candidate passed again in the exact Windows launcher environment, exit 0, with inherited deployment variables excluded. The proof forbids socket connections and listeners. |
+| Format and evidence | Node syntax, Prettier, PowerShell parse and diff whitespace checks all exited 0. The seal contains 43 hashed inputs. The receipt uses UTF-8 JSON copied from the preserved PowerShell stdout, which was written in UTF-16. |
+| Runtime and image scope | Live Gateway HTTP stays deferred. D8 owns image parity. The qs stored-lock difference remains recorded separately from physical links. |
+| Readiness | **READY FOR NAMED PROOF.** One Gateway-only frozen link, scripts disabled, zero automatic retries and no added timeout. After linking, verify the 22 published files, framework identity, Gateway qs bindings and the four OpenAPI/YAML checks in process. |
+
+Review the raw output and the post-link summary under
+`.ci-evidence/dependency-review/d6-runtime/2026-11-24/swagger-yaml-review-pgKI7N/operator/`. From the repository root, Salar runs the following
+once in PowerShell.
+
+```powershell
+& 'C:\Users\asus\AppData\Roaming\fnm\node-versions\v24.22.2\installation\node.exe' '.\.ci-evidence\dependency-review\d6-runtime\2026-11-24\swagger-yaml-review-pgKI7N\run-frozen-link.mjs'
+```
+
+Return the stage exit codes and `SWAGGER_YAML_LINKED_REVIEW_PENDING`
+summary. Host acceptance follows the installed result and focused
+contract preflight.
+
+### November24 D6 Swagger host acceptance
+
+Salar's Gateway-only frozen link finished in 11.4 seconds with pinned
+pnpm 10.17.1. All eight stages exited 0. The saved selection, real
+installed paths and logs verify the reviewed js-yaml 5.5.0 and argparse
+3.0.4 package pair. All 22 archive files and 43 sealed inputs matched.
+The 18-project policy retained 60 matching framework module paths and
+ten matching constructors. Gateway's three qs edges resolve 6.17.1.
+
+| Proof | Accepted result |
+| --- | --- |
+| OpenAPI and YAML | All four installed checks matched the isolated candidate. The exact Gateway JSON contains 69 paths and 93 schemas. Raw JSON, YAML decoded values and the CLI fixture passed. The two YAML formatting differences recorded above remain the expected candidate rendering. |
+| Linked contract preflight | Pinned `pnpm run test:preflight` exited 0. Gateway OpenAPI and generated client freshness passed. Jest passed 24/24 tests across four selected suites, with zero snapshots. Actual list and configuration each exited 0 and had no startup hooks. The process blocked socket connections and listeners. |
+| Wanted lock | SHA-256 `f7ddca0e771342ce9ac4cbf215c9a985bf5111b3f6bf83c7c1b9fd9891a93958`. The scoped override and Swagger edge select 5.5.0, and that snapshot binds argparse 3.0.4. |
+| Stored pnpm lock | SHA-256 `60eac03a9fba447bea2794443b9ee060df590e9c517a594ffbeadd65484fe495`. The partial install records the new packages and override alongside the old Swagger edge and the three earlier qs references. Actual installed links and the wanted lock verify the reviewed versions. Retain the metadata difference for later D8 checks. |
+
+The first local preflight launcher exited 1 at the pnpm-version check
+because quoted Windows backslashes in `NODE_OPTIONS` reached Node as
+escape characters. It stopped before test discovery. Normalizing the
+preload path to forward slashes corrected the launcher. The actual
+preflight and its native selection/configuration receipts are in
+`.ci-evidence/dependency-review/d6-runtime/2026-11-24/swagger-yaml-review-pgKI7N/linked-preflight-Bja821/`. The original attempt remains in the sibling
+`linked-preflight-9uIeBo/` directory.
+
+The operator command is consumed. Accept this Swagger/js-yaml slice on
+the host, with live Gateway HTTP deferred and D8 image parity pending.
+Continue with the scoped Prisma config/effect override and preserve D7's
+accepted Prisma, generated-client and native evidence.
+
+### November24 D6 Prisma config and Effect review
+
+The carried dependency record matches Effect 3.20.0. The maintainer
+lists 3.22.1 as the first fixed 3.x release for GHSA-7589-6fvf-x4pw.
+Prisma and its config package are both exactly 7.10.1. The current public
+`@prisma/config` manifest and the existing project override both select
+Effect 3.20.0. The ten Prisma CLI declarations are dev dependencies.
+The installed config package uses Effect to decode CLI schemas, paths
+and datasource options with structs, strings, arrays and booleans.
+This is a confirmed dependency version finding in the CLI config
+chain. The reviewed app config paths exercise local config exports.
+[Maintainer advisory](https://github.com/Effect-TS/effect/security/advisories/GHSA-7589-6fvf-x4pw)
+[Prisma config manifest](https://registry.npmjs.org/%40prisma%2Fconfig/7.10.1)
+
+Use the existing parent-scoped override with Effect 3.22.5, the latest
+published stable 3.x release verified on November 24. It includes the
+fix and retains the same two dependency ranges. Reuse the locked
+`@standard-schema/spec` 1.1.0 and `fast-check` 3.23.2 resolutions.
+The 3.22.5 archive matched the published SHA-512 and all 2,722 regular
+entries were inventoried in `.ci-evidence/dependency-review/d6-runtime/2026-11-24/prisma-effect-review-dBwgTX/`.
+[Effect 3.22.5 release](https://github.com/Effect-TS/effect/releases/tag/effect%403.22.5)
+
+| Consumer | Required check and disposition |
+| --- | --- |
+| Root `package.json`, `pnpm-lock.yaml` and the ten Prisma CLI declarations | Update the existing override, its one config snapshot reference and the new Effect package and snapshot. Compare the whole 18-project backend closure and target only the owners reaching the change. Keep the CLI/config 7.10.1 package pair and the two Effect helper resolutions. |
+| `apps/{user-service,realm-auth-service,tenant-authority-service,settings-service,media-service,taxonomy-service,product-service,blog-service,order-service}/prisma.config.ts` | Copy exact config bytes into disposable fixtures. Load with the installed Prisma config loader, the real `prisma/config` export and synthetic URL inputs. Require the same resolved schema path, seed command and datasource fields for all nine. |
+| Each selected owner's `prisma/schema.prisma`, configured `prisma/seed.ts` or Realm Auth's `prisma/seed-shadow-boundary.ts` | Verify the named schema and seed entry exist for the config being loaded. Preserve source and D7 evidence. Config proof exercises export and normalized paths in process. |
+| `scripts/backend.mjs`, `scripts/backend-dev.mjs`, `scripts/docker/backend-build-graph.mjs` and `docker/backend.Dockerfile` | These consumers call generation/provision/migration commands or preserve config build inputs. The scoped proof validates what the CLI receives. Retain native generation and SQL results with their prior D7 scope. D8 owns installed image parity. |
+| Root and shared producer/runtime manifests, Gateway contracts and generated clients | Compare the exact lock delta. The change concerns Prisma config loading. It leaves route, protobuf, OpenAPI and generated-client sources outside this slice. |
+
+#### Config proof, applied lock and operator receipt
+
+| Check | Result |
+| --- | --- |
+| Active graph | Exact comparison of all 18 backend importer closures exited 0. The root and nine Prisma owners reach the changed slot. The root manifest changes one existing override. The lock changes that override, one `@prisma/config` snapshot reference and adds the new Effect package record and snapshot. Prisma CLI/config and the two Effect helpers keep their reviewed versions. |
+| Wanted and stored locks | Wanted SHA-256 moved from `f7ddca0e771342ce9ac4cbf215c9a985bf5111b3f6bf83c7c1b9fd9891a93958` to `fd3293d9dd236ffb7207c381442da79448d52529afee84f59bd13cb950a17a3d`. The stored pnpm lock still has the accepted Swagger checkpoint hash `60eac03a9fba447bea2794443b9ee060df590e9c517a594ffbeadd65484fe495` at preparation. |
+| Native metadata | Pinned pnpm 10.17.1 passed `--lockfile-only --frozen-lockfile --offline` in the 18-project copied backend fixture, exit 0. It left the candidate bytes exact and created zero modules directories. Actual selected-project listing exited 0 and matched all ten expected names and paths. The option tail matches the previously exercised frozen-install parser proof. |
+| Installed and candidate config behavior | Both runs passed 12/12 cases, exit 0, with identical contract results. These are nine byte-copied owner configs plus an absent shadow URL, a rejected wrong schema field type and a missing file. The actual config loader normalized paths, retained seed commands and used only synthetic dotenv inputs. Both `effect` imports were verified. |
+| Proof correction | The first two local probes stopped at the helper manifest check because `@standard-schema/spec` keeps its package manifest private. The corrected check follows the actual pnpm helper link for the metadata and verifies its name and version. Logs for the stopped probes are preserved. |
+| Installed policy | Read-only preparation exited 0 with 60 matching framework module paths and ten constructors. Gateway's three qs links and its scoped js-yaml binding matched their accepted versions. The operator runner checks those again after the link. |
+| Scope and hygiene | The config tests block listeners and sockets, and use no real dotenv input. No schema, seed, application, RPC or generated sources changed. The accepted linked Swagger preflight still covers its contract inputs. D7 native results stay scoped to their original receipts and D8 owns image parity. |
+| Readiness | **READY FOR NAMED PROOF.** One root-and-nine-owner frozen link, scripts disabled, zero automatic retries and no added timeout. The 74 sealed inputs, compiled config behavior and 363 loaded Effect runtime/manifest files are checked. Node syntax, formatting, PowerShell parsing and diff whitespace checks exited 0. |
+
+Salar runs this command once from the repository root in PowerShell.
+
+```powershell
+& 'C:\Users\asus\AppData\Roaming\fnm\node-versions\v24.22.2\installation\node.exe' '.\.ci-evidence\dependency-review\d6-runtime\2026-11-24\prisma-effect-review-dBwgTX\run-frozen-link.mjs'
+```
+
+Return the exit codes and the printed
+`PRISMA_EFFECT_LINKED_REVIEW_PENDING` result. The result and raw logs
+belong under `.ci-evidence/dependency-review/d6-runtime/2026-11-24/prisma-effect-review-dBwgTX/operator/`.
+Host acceptance requires the ten owners to resolve one installed
+Effect 3.22.5 copy and pass all 12 in-process configuration cases.
+
+### November24 D6 Prisma Effect host acceptance
+
+Salar's ten-project frozen link finished in 1 minute 18.2 seconds with
+pinned pnpm 10.17.1. All eight stages exited 0. The saved operator result
+and an independent read-only review verify one physical Effect 3.22.5
+copy across the root and nine owners. All ten use Prisma CLI and config
+7.10.1 with the same two Effect helpers.
+
+| Proof | Accepted result |
+| --- | --- |
+| Config behavior | 12/12 matched the isolated candidate. The nine config files resolved the same schema and seed inputs using synthetic URLs. The absent shadow URL, rejected schema field and missing file matched. The checks blocked listeners and sockets. |
+| Installed bytes and links | All 74 prepared input hashes and 363 Effect files matched. Gateway still resolves qs 6.17.1 through three parents and js-yaml 5.5.0 through Swagger. The backend policy retained 60 matching module paths and ten `RpcException` constructors. |
+| Wanted lock | SHA-256 `fd3293d9dd236ffb7207c381442da79448d52529afee84f59bd13cb950a17a3d`. The override and Prisma config snapshot select Effect 3.22.5. The operator retained the exact lock. |
+| Stored pnpm lock | SHA-256 `ecfe6dc23f54a5110f2eb4da030009f811a5fb9cb832a7c0ddd1ea07ac00a60d`. The new override and package record coexist with the previous Effect edge, the old Swagger edge and three older qs references in the partial-install metadata. The live files and wanted lock verify the reviewed choices. D8 retains packaging parity. |
+
+The command is consumed. The independent `host-acceptance.json` and
+raw operator files are in `.ci-evidence/dependency-review/d6-runtime/2026-11-24/prisma-effect-review-dBwgTX/`.
+Accept Effect 3.22.5 within the Prisma config host scope. D7's SQL,
+generation and native receipts retain their scope.
+
+The three D6 host dispositions cover the seven version records carried
+from the dated D5 comparison. D12 owns final security sign-off, D8 owns
+image parity and D10 retains the scoped override review. Continue D6
+with Media's paired S3 dependencies and the separate Smithy notice.
+
+### November24 D6 Media S3 and Smithy review
+
+Media is the sole backend importer of the paired S3 client and presigner.
+Both resolve 3.1106.0 through their existing `^3.1106.0` declarations.
+The three Media S3 constructors leave the SDK logger at its default.
+The actual installed client resolves `NoOpLogger`. Trace the installed
+dependency finding separately from application log exposure.
+
+The AWS maintainer notice applies to the installed Smithy core 3.31.1.
+The Smithy changelog records the fix in 3.38.1. Use that first
+fixed release with Smithy types 4.19.0. This keeps the compatibility
+slice below the standard retry behavior switch introduced in core 3.40.0.
+Published stable S3 packages are 3.1176.0 each, and published Smithy
+core is 3.41.1 on November 24. A wider SDK or retry policy upgrade
+belongs to a separate compatibility review.
+[AWS notice](https://github.com/aws/aws-sdk-js-v3/issues/8393) ?
+[Smithy core changelog](https://github.com/smithy-lang/smithy-typescript/blob/main/packages/core/CHANGELOG.md) ?
+[Published core 3.38.1](https://registry.npmjs.org/%40smithy%2Fcore/3.38.1)
+
+The active 18-project graph attributes 19 core references to Media.
+Each parent declares `^3.31.1`. The new core declares types `^4.19.0`.
+All 22 other references to the Media cohort's existing Smithy types
+declare `^4.16.1`. Update those compatible references together to
+preserve a single core and a single types copy for Media. Both releases
+use the existing tslib 2.8.1. The current AWS XML builder has no
+fast-xml-parser edge, so the existing parent-specific XML override has
+no active slot in these 18 importer closures. D10 retains its review.
+
+| Consumer | Required check and disposition |
+| --- | --- |
+| `apps/media-service/package.json` and `pnpm-lock.yaml` | Keep the identical S3 pair declarations. Compare only the 19 core and 22 types references plus the two new records and snapshots. Use the exact Media importer for the frozen link. |
+| `apps/media-service/src/media.service.ts` and `apps/media-service/src/processing/media-processing.storage.ts` | Verify actual SDK signing with path-style endpoints, binding metadata, unknown-body checksum behavior and explicit checksums. Exercise internal Head/Get/Put/Delete request shapes and ordinary error translation with an in-memory response handler. |
+| `apps/media-service/test/media-upload-binding.unit.spec.ts`, `apps/media-service/test/media.service.access.spec.ts` and `apps/media-service/jest.unit.config.ts` | Preserve the assertions. Use the unit configuration and controlled dotenv fixture when checking the linked SDK. The selected tests use fixtures and mock persistence. |
+| `scripts/storage/{seaweed-setup,seaweed-transfer,seaweed-s3-proof}.mjs` and `scripts/storage/seaweed-transfer.test.mjs` | These paths use the Media SDK resolution and keep the same S3 API. Verify real request and XML response handling in process. Preserve historical live migration, object inventory and ownership evidence. |
+| `docker/backend.Dockerfile`, backend prune/build scripts, Media Gateway contracts and generated clients | Preserve application paths and schemas. Image and live storage acceptance remain with the existing D8/B0 gates. |
+
+#### Media compatibility proof, applied lock and operator receipt
+
+| Gate | Result |
+| --- | --- |
+| Exact lock delta | Changed 19 core and 22 types references in the Media closure. Added two verified package records and snapshots. Parsed comparison across all 18 importer closures passed, with Media alone affected. The lockfile-only change moved wanted SHA-256 from `fd3293d9dd236ffb7207c381442da79448d52529afee84f59bd13cb950a17a3d` to `e99884afe85924893aaee6035847c717e355fc8fdb9b606e97d15b3458a4cd2b`. |
+| Published packages | Both archive SHA-512 values matched npm. The two scoped public advisory queries returned HTTP 200 with zero records for those exact proposed coordinates. D12 retains final security sign-off. |
+| In-process behavior | The actual SDK passed all eight named fixtures on both the installed versions and the mapped candidate, exit 0. The two deterministic presigned PUTs matched, including signed metadata and explicit checksum behavior. Head/Get/Put/Delete, an ordinary XML listing and the modeled 404 matched. Both resolved the default no-op logger and standard retry mode with three attempts. |
+| Candidate launch correction | The initial mapped process stopped before tests because the unpacked types package cannot self-resolve its bare name. Use its verified published main entry for bare imports and preserve actual exports resolution for core subpaths. The corrected run and both archive digests are retained. |
+| Metadata and selection | Pinned pnpm passed frozen offline metadata across 18 copied manifests, exit 0, with zero modules directories. The live selection command returned Media alone, exit 0. The install option tail matches the established pinned parser proof. |
+| Media focused tests | Actual Jest configuration and exact file selection each exited 0. The two named Media specs use the unit config, its two verified setup files, a controlled dotenv fixture and zero global hooks. The linked unit and Media source-type checks follow the operator result. |
+| Policy and syntax | Preparation kept 60 matching module paths and ten constructors. Media's Prisma CLI remains 7.10.1 with Effect 3.22.5. Node syntax, actual scoped formatting, PowerShell parsing and working diff checks exited 0. |
+| Scope | One project, scripts disabled, zero automatic retries and no added timeout. The link runner checks all 41 real Smithy paths and the 15 loaded runtime/manifest bytes, and compares the eight cases with the isolated result. Live S3 and image parity retain the M-series and D8/B0 gates. |
+| Readiness | **READY FOR NAMED PROOF.** The command verifies 48 sealed inputs and the installed graph. Existing S3 endpoint and storage configuration remain applicable. |
+
+Salar runs this command once from the repository root in PowerShell.
+
+```powershell
+& 'C:\Users\asus\AppData\Roaming\fnm\node-versions\v24.22.2\installation\node.exe' '.\.ci-evidence\dependency-review\d6-runtime\2026-11-24\media-smithy-review-hOljM3\run-frozen-link.mjs'
+```
+
+Return the printed stages and `MEDIA_SMITHY_LINKED_REVIEW_PENDING`
+summary. Saved output is under `.ci-evidence/dependency-review/d6-runtime/2026-11-24/media-smithy-review-hOljM3/operator/`.
+Codex then reviews the linked evidence and runs the named Media unit
+specs and focused source types before host acceptance.
+
+### November24 D6 Media Smithy host acceptance
+
+Salar's Media-only frozen link finished in 44.5 seconds with pnpm 10.17.1.
+All seven stages exited 0. Independent review of the saved logs and
+actual links matched all 48 prepared inputs, all 41 parent references
+and all 15 loaded package files. Media resolves one copy each of
+Smithy core 3.38.1 and types 4.19.0 with the paired S3 packages at
+3.1106.0. The installed SDK matched all eight isolated cases, including
+the default no-op logger and the tested standard retry settings.
+
+| Proof | Accepted result |
+| --- | --- |
+| Media focused behavior | Jest 30.5.2 passed 32/32 tests in `media-upload-binding.unit.spec.ts` and `media.service.access.spec.ts`, exit 0, with zero failed or skipped tests. The prepared unit config used controlled dotenv values and blocked network connections and listeners. |
+| Source types | Installed TypeScript 6.0.3 passed `tsc -p tsconfig.build.json --noEmit` for Media, exit 0. |
+| Preserved installed identity | Shared policy retained 60 matching module paths and ten matching constructors. Media still resolves Prisma 7.10.1 and Effect 3.22.5. |
+| Wanted lock | SHA-256 `e99884afe85924893aaee6035847c717e355fc8fdb9b606e97d15b3458a4cd2b`. All 41 reviewed references select the candidate pair. |
+| Stored pnpm lock | SHA-256 `b63d6e78a0f3e1f41142073287a04b260b654b93e4500c24edc1ecc6db5fc899`. The new package records coexist with 41 older references after the partial link. The live paths and wanted lock verify the reviewed pair. |
+
+The operator command is consumed. The accepted receipt and operator output
+are in `.ci-evidence/dependency-review/d6-runtime/2026-11-24/media-smithy-review-hOljM3/`. The exact unit and source-type logs are under
+`.ci-evidence/dependency-review/d6-runtime/2026-11-24/media-smithy-review-hOljM3/linked-media-checks-z1wdm3/`.
+Accept the scoped Media S3/Smithy host slice. The inactive XML override
+retains D10 ownership. Live object storage and image parity retain
+their existing evidence scopes. Continue D6 with the gRPC runtime,
+protobuf wire libraries and generator inputs.
+
+### November24 D6 gRPC protobuf parser review
+
+The active backend inventory resolves gRPC JS 1.14.6 and proto-loader
+0.8.1 across 15 projects. One proto-loader dependency slot selects
+protobufjs 7.6.5 under its declared `^7.5.5` range. The current
+supported 7.x patch is 7.6.6. Its upstream bug-fix backport stays in
+range and has exactly the same published dependencies and Node floor.
+Prepare a lockfile-only refresh of that single active edge.
+[protobufjs support policy](https://github.com/protobufjs/protobuf.js/security) ?
+[7.6.6 release](https://github.com/protobufjs/protobuf.js/releases/tag/protobufjs-v7.6.6)
+
+The registry also offers gRPC JS 1.14.7, whose release changes retry
+and cancellation behavior. Track that separately with a focused
+transport proof. The active code-generation layer has ts-proto 2.7.7,
+protoc 32.1.0 and `@bufbuild/protobuf` 2.9.0 for the generated codecs.
+The inherited 2.17.0 resolution has separate parents. The parser slice
+keeps the generator and transport boundaries. Code-generation updates
+retain their own native output and compatibility gates.
+[gRPC release notes](https://github.com/grpc/grpc-node/releases)
+
+| Consumer | Required check and disposition |
+| --- | --- |
+| `pnpm-lock.yaml` and root, backend and shared manifest importers | Exact closure comparison across 18 scoped projects. Update only the proto-loader edge and new package/snapshot records. Select the 15 projects reaching the slot. Verify actual installed gRPC, loader and parser paths with the existing policy. |
+| `apps/gateway/src/downstream/gateway-grpc-clients.module.ts`, `apps/blog-service/src/taxonomy-client.module.ts`, `apps/order-service/src/{auth,product,settings}-client.module.ts` | Load the real linked protos and exercise both named casing profiles. Compare every RPC path and baseline wire result. Cover field presence, nested responses and map headers on ordinary fixtures. |
+| `apps/{auth-service,blog-service,media-service,order-service,product-service,settings-service,taxonomy-service,user-service}/test/grpc/helpers.ts`, `apps/product-service/test/taxonomy-list-response.unit.spec.ts`, and Order checkout, resource authorization, order status, cart and admin-read specs | Preserve their existing transport method, payload and status semantics. The named parser check uses the same loader without invoking any endpoint. Live transport evidence remains with its existing owners. |
+| `packages/protos/*.proto`, `packages/protos/generated/*.ts`, `packages/protos/scripts/generate.mjs` and `packages/protos/index.ts` | Compare all nine schemas through the actual dynamic loader. Keep the accepted generated-code outputs and the native compiler inputs. The linked contract preflight follows the frozen link. |
+| `packages/grpc-auth/src/`, `packages/clients/src/` and `scripts/check-backend-dependency-policy.mjs` | Preserve the accepted module/constructor identity and existing API contracts. Check the installed policy before and after the link. |
+| Docker/prune, B0 live contracts and D12 | Carry the exact lock into existing image and release gates. No service starts are required for the host parser checks. |
+
+#### Wire comparison, applied lock and operator receipt
+
+| Gate | Result |
+| --- | --- |
+| Exact lock delta | The lock changes the single active proto-loader protobufjs reference and adds the 7.6.6 package record and snapshot. The parsed comparison retains other package choices and all manifest inputs. Fifteen of the 18 backend projects reach the edge. Wanted SHA-256 moved from `e99884afe85924893aaee6035847c717e355fc8fdb9b606e97d15b3458a4cd2b` to `39175feef20054f4005aab45cc0124dfaf7ff1995ebe16ce881a15a977278d57`. |
+| Published package | The 7.6.6 archive SHA-512 matches npm. Both exact public coordinate queries returned HTTP 200 with zero records. The earlier fetch error is superseded by those successful responses. The published postinstall script reports parent version range warnings and requires no generated runtime artifact. |
+| Dynamic and compiled codecs | Both versions parsed all nine linked schemas in process and matched the declared service inventory, 171 unique RPC paths and default request/response wire and decoded values under three actual loader profiles. Fifteen representative round-trips matched, covering Media upload header maps, explicit false and zero fields versus omissions in Product, Auth's imported User response and the Order idempotency key. Real generated codecs read the ordinary fixture bytes in both directions. |
+| Proof corrections | The first baseline runner put all proto paths in one loader invocation, which counted duplicate imported User definitions. The first mapped runner treated bundled JSON descriptors as CommonJS. The corrected proof loads each schema independently, compares duplicate imported RPC signatures and preserves JSON format. All original logs remain. |
+| Metadata, selection and installed policy | Pinned pnpm passed the 18-project offline frozen metadata check with zero module directories. Actual selection and the read-only installed policy each exited 0. The guard retains 60 matching module paths and ten constructors. Media still resolves its accepted Smithy pair. |
+| Source and contract checks | Node syntax, Prettier, PowerShell parser and diff checks passed. The focused linked Gateway contract preflight follows the operator result. Application, proto, generated output and native compiler files keep their existing scope. The separate gRPC retry/cancellation update retains its transport evidence gate. |
+| Readiness | **READY FOR NAMED PROOF.** One pinned 15-project frozen link with scripts disabled, zero automatic retries and no added timeout. It checks 64 sealed inputs, the actual transport chains, the 42 loaded parser files and the in-process wire proof. Live transport and D8 image evidence retain their existing scopes. |
+
+Salar runs this command once from the repository root in PowerShell.
+
+```powershell
+& 'C:\Users\asus\AppData\Roaming\fnm\node-versions\v24.22.2\installation\node.exe' '.\.ci-evidence\dependency-review\d6-runtime\2026-11-24\grpc-protobuf-review-H2riNu\run-frozen-link.mjs'
+```
+
+Return the printed stages and `GRPC_PROTOBUF_LINKED_REVIEW_PENDING`
+summary. Raw output is under `.ci-evidence/dependency-review/d6-runtime/2026-11-24/grpc-protobuf-review-H2riNu/operator/`.
+Codex reviews the linked evidence and runs the bounded contract preflight
+with network connections and listeners blocked.
+
+### November24 D6 protobufjs host acceptance
+
+Salar's 15-project frozen link finished in 11.4 seconds with pnpm
+10.17.1. All eight stages exited 0. Independent review verifies all 64
+sealed inputs, the 42 loaded parser files and one physical gRPC,
+proto-loader and protobufjs copy across the 15 owners.
+
+| Proof | Accepted result |
+| --- | --- |
+| Installed wire codecs | Protobufjs 7.6.6 matched the reviewed result across nine schemas, 171 RPCs, three loader profiles and 15 representative cases. Network connections and listeners were blocked. |
+| Linked contract preflight | Pinned `pnpm run test:preflight` exited 0. The Gateway and generated-client freshness checks passed. The four selected Jest suites passed 24/24 with zero snapshots. Effective config and exact selection each exited 0 and had no global hooks. |
+| Framework and Media | The installed guard retained 60 matching module paths and ten constructors. Media still resolves Smithy core 3.38.1 and types 4.19.0. |
+| Wanted lock | SHA-256 `39175feef20054f4005aab45cc0124dfaf7ff1995ebe16ce881a15a977278d57` selects 7.6.6 through proto-loader 0.8.1. All prepared lock bytes matched. |
+| Stored pnpm lock | SHA-256 `c4b9179206742a2ff1238bea4ee303404abd613e1b55711efed82926465575e0` contains the 7.6.6 record and retains the old 7.6.5 parent reference after the partial link. The verified installed path selects 7.6.6. |
+
+The operator command is consumed. The accepted receipt and raw logs are
+in `.ci-evidence/dependency-review/d6-runtime/2026-11-24/grpc-protobuf-review-H2riNu/`. The linked preflight evidence is under
+`.ci-evidence/dependency-review/d6-runtime/2026-11-24/grpc-protobuf-review-H2riNu/linked-preflight-J8nqtI/`.
+Accept this parser slice on the host. Continue the gRPC retry and
+cancellation review under D6. Native code-generation and D8 image
+parity retain their separate evidence scopes.
+
+### November24 D6 gRPC JS retry and cancellation review
+
+The published 1.14.7 patch fixes two upstream client transport defects.
+Cancellation now disarms pending retry and hedge timers. The asynchronous
+write callback preserves the stream reset code that the load balancer uses
+to classify a refused call. Nebula's installed baseline was 1.14.6.
+[Release notes](https://github.com/grpc/grpc-node/releases/tag/@grpc%2Fgrpc-js@1.14.7)
+[Cancellation change](https://github.com/grpc/grpc-node/pull/3102)
+[Write status change](https://github.com/grpc/grpc-node/pull/3111)
+
+The published archive matches the registry SHA-512. Its dependencies stay
+within the current loader and ordered-map resolutions. Its Node engine range
+includes 24.22.2. Comparing release JavaScript identified two changed files
+under `build/src`. The six isolated cases exercised pending retry and hedge
+cancellation, ordinary configured and transparent retry, and asynchronous
+write-error status propagation. Both releases exited 0 against their
+expected behavior. Version 1.14.7 made one attempt in each cancellation
+fixture, compared with two in 1.14.6, and preserved the original reset code.
+Fixtures used fake child calls, streams and timers in one process.
+[npm release metadata](https://registry.npmjs.org/@grpc%2Fgrpc-js/1.14.7)
+
+#### Dependency and consumer impact before implementation
+
+| Consumer | Reviewed disposition |
+| --- | --- |
+| `pnpm-lock.yaml` and direct runtime declarations | Refresh the gRPC resolution within the existing `^1.14.6` contract. Trace all 18 backend importer closures, including the root, and carry only the affected gRPC, Nest microservices and injected config snapshots forward. |
+| `package.json`, `apps/{auth,blog,media,order,product,settings,taxonomy,tenant-authority,user}-service/package.json`, `apps/gateway/package.json` and `packages/{clients,grpc-auth}/package.json` | These 13 owners declare gRPC directly. Keep their current compatible ranges and dependency slots. |
+| `apps/realm-auth-service/package.json` and `packages/config/package.json` | Follow Realm's injected config and Nest microservices to its own peer context. Verify the same gRPC package in both Redis contexts while retaining the distinct Realm Redis resolution. |
+| `scripts/check-backend-dependency-policy.mjs`, `scripts/backend.test.mjs` and the root `test:backend-tooling` entry | Distinguish the reviewed installed/locked patch from the declared compatibility range. Keep the ten constructor and sixty module checks. Add a fixture that rejects the stale gRPC lock and installed resolution with the declared range still valid. |
+| `apps/order-service/src/order/order.service.ts`, `apps/gateway/src/gateway-readiness.service.ts`, `apps/gateway/src/downstream/gateway-grpc-clients.module.ts`, `packages/grpc-auth/src/grpc-token-auth.guard.ts` and `packages/clients/src/s2s-metadata.ts` | Checkout and readiness have bounded deadlines. Client registration and auth/metadata consumers retain their inputs and statuses. The reviewed backend paths use the default retry behavior. Explicit retries and hedges are exercised only by the isolated fixtures. |
+| `packages/grpc-auth/test/grpc-unary.security.spec.ts`, Gateway's four contract files, `packages/protos` and `packages/api-client` | Retain existing contract assertions and generated inputs. Run the bounded linked contract preflight after the frozen operator link. The live gRPC cases and native code generation retain their existing proof ownership. |
+| `pnpm-workspace.yaml`, `.npmrc`, CI frozen installs and Docker/prune | Existing package membership, injection, build and transport configuration apply. Validate the candidate in a disposable backend metadata fixture, then prepare the exact selected frozen link. D8 retains final image parity and D12 retains final security disposition. |
+
+#### Preparation results and handoff receipt
+
+| Gate | Observed result |
+| --- | --- |
+| Exact lock delta | Across 18 backend importer closures, 15 changed. There are 38 scoped importer reference updates, five new snapshots, two retained snapshot reference updates and one package record. The old identities remain as lock metadata outside the selected backend closures. Nest 11.2.5 and the approved Redis contexts are retained. |
+| Frozen metadata | Pinned pnpm 10.17.1 exited 0 in an 18-project disposable workspace, with zero module directories. The first pass reordered YAML without changing the parsed graph. A second pass on pnpm's canonical bytes exited 0 and preserved those bytes. Wanted SHA-256 moved from `39175feef20054f4005aab45cc0124dfaf7ff1995ebe16ce881a15a977278d57` to `40802c595a33945ccb5ad52a095a0586406729dcbd7e3062c4d22707f95be601`. |
+| Source and focused checks | The exact-version regression and ten other policy fixtures passed, exit 0. Four Node syntax checks and the scoped Prettier check exited 0. Both transport runs exited 0 with six cases each under the network guard. The preparation log preserves the first relative preload path error and the successful absolute-path run. |
+| Actual lock and installed policy | The lock guard passed across all 18 owners with zero issues. The only installed issues are ten expected gRPC patch mismatches while the old links are present. All ten `RpcException` constructors and 60 module paths match. The read-only precheck confirms all 15 selected projects, one current transport copy, 37 indirect Nest/config paths and the accepted protobufjs and Media bindings. |
+| Seal | The operator receipt binds the pinned tool, exact project list and 36 inputs. The named PowerShell entry executes one frozen link with scripts disabled, zero automatic retries and no added timeout. |
+| Pending evidence | Live gRPC, native generator and image parity remain pending in their owning scopes. After the frozen link, require zero installed policy issues, ten constructors, 60 module paths, all 37 indirect bindings on the new transport, one gRPC copy across 15 owners, six linked cases, seven matching archive files and the retained protobufjs/Media bindings. Codex then runs the four bounded contract preflight suites. |
+
+**Historical handoff — consumed on November 24.** The recorded
+preparation was ready for the named proof. Salar ran the following
+once from the repository root in PowerShell.
+
+```powershell
+& 'C:\Users\asus\AppData\Roaming\fnm\node-versions\v24.22.2\installation\node.exe' '.\.ci-evidence\dependency-review\d6-runtime\2026-11-24\grpc-retry-review-JBwgx4\run-frozen-link.mjs'
+```
+
+The receipt, preparation and raw operator logs are under
+`.ci-evidence/dependency-review/d6-runtime/2026-11-24/grpc-retry-review-JBwgx4/`.
+The fresh-process checks below complete this consumed handoff.
+
+### November24 D6 gRPC JS host acceptance
+
+Salar's pnpm 10.17.1 frozen link exited 0 in 18.4 seconds across
+the selected 15 projects. The original post-link policy exited 1 and
+reported ten stale 1.14.6 resolutions. Its policy report is byte-identical
+to the pre-link report. The runner had resolved and loaded dependencies
+before invoking pnpm, then checked the new links in the same Node process.
+The four direct link samples already pointed to 1.14.7. A Windows junction
+fixture with two synthetic versions reproduced the stale resolution in the
+warmed process. A fresh process read the updated junction. [Node CommonJS caching](https://nodejs.org/api/modules.html#caching)
+
+| Consumer or stage | Observed result |
+| --- | --- |
+| Frozen link and original guard | Preserve the original pnpm-version 0, selection 0, pre-link-policy 0, frozen-link 0 and installed-policy 1. The frozen link is consumed. Seven operator artifacts and all 36 sealed inputs are verified against their hashes. |
+| `run-frozen-link.mjs` and `scripts/check-backend-dependency-policy.mjs` | The recovery executes the original post-link assertions in a clean Node process with the existing network guard. The installed guard passed on 18 backend projects, with zero issues, 60 module paths and ten `RpcException` constructors. Preserve the original sealed runner and receipt. The preparation checklist now specifies a fresh process for installed verification. |
+| `@nestjs/microservices`, `@nestjs/core`, `@nestjs/testing`, and `@packages/config` | All 15 selected owners resolve one gRPC JS 1.14.7 copy. All 37 indirect Nest and config bindings, the loader 0.8.1 and the protobufjs 7.6.6 checks passed, exit 0. |
+| `transport-behavior.mjs` and Media's S3 dependencies | The six installed transport cases and seven archive file hashes matched, exit 0 in each stage. Each cancellation case ended after one attempt. The retained Media SDK and Smithy checks exited 0. |
+| Gateway and API client contract consumers | `pnpm run test:preflight` passed with connections and listeners blocked. Gateway OpenAPI and generated client checks passed. Four suites passed 24/24 with zero snapshots. Pnpm version, effective Jest configuration, selected tests and preflight each exited 0. |
+| Wanted and stored lock | Wanted SHA-256 is `40802c595a33945ccb5ad52a095a0586406729dcbd7e3062c4d22707f95be601`. Stored SHA-256 is `838c796f45fc6d4f8249ebef4648b0af8d7308fd24d89107149aeff256ac3430`. All 38 scoped importer references match. Two retained stored Core and Testing snapshot edges still reference the old microservices context. Fresh installed resolution verified the new transport through both parents. |
+
+The host acceptance receipt is `host-acceptance.json` in the original
+evidence directory. `fresh-link-review-SQA2dj/` contains the five fresh
+checks, raw output, stored transport delta and junction-cache fixture.
+`linked-preflight-aAtsxj/` contains the bounded contract results.
+Live gRPC and D8 image parity retain their separate proof scopes.
+
+#### Next D6 generator review
+
+`packages/protos/package.json` resolves protoc 32.1.0, ts-proto 2.7.7
+and `@bufbuild/protobuf` 2.9.0. The existing generated Order contract
+records native protoc 6.32.1 and ts-proto 2.7.7. It imports
+`@bufbuild/protobuf/wire` and uses gRPC JS client types.
+`packages/protos/index.ts` exports the nine generated contract modules
+and the registry. `packages/protos/scripts/generate.mjs` owns the
+generator invocation and ten-file inventory. Root `proto:check` and the
+CI job invoke its isolated generation mode. Use the recorded D5 native
+owner build as the installed baseline. Candidate evaluation must account
+for generated public types, runtime imports and representative wire
+round-trips. D10 owns the Windows launcher follow-up.
+
+### November24 D6 native protobuf generator compatibility review
+
+The accepted D5 owner build supplies the native baseline. Its build log
+records nine generated schemas and 15 successful owner tasks. The current
+`packages/protos/generated` inventory has nine schema modules and
+`typeRegistry.ts`. The staged comparison uses the exact `proto3` inputs
+and the current generator flags, including `env=node`,
+`outputServices=grpc-js` and `useOptionals=messages`. The only local
+schema import is Auth's `user.proto`.
+[D5 owner build](#november23-d5-cache-and-owner-build-results)
+
+**Confirmed support gap.** The installed npm protoc 32.1.0 wraps
+upstream 32.1. The publisher's support table lists 36.x as active and
+omits 32.x. The public npm registry resolves the highest stable version
+in the existing `^32.1.0` range to 32.1.0. The isolated compiler
+candidate is npm protoc 36.2.0, which wraps upstream v36.2.
+[Compiler support](https://protobuf.dev/support/version-support/)
+[Upstream v36.2](https://github.com/protocolbuffers/protobuf/releases/tag/v36.2)
+
+The published ts-proto 2.23.8 candidate stays within the existing
+`^2.7.7` declaration. It requires Buf protobuf `^2.14.1`,
+ts-poet `^6.12.1` and descriptors 2.1.0. The published Buf 2.17.0
+candidate satisfies both that range and the eight direct runtime
+declarations of `^2.9.0`. Its release notes include wire-decoder
+behavior changes for map entries and leading U+FEFF. First compare
+the plugin/runtime pair on 32.1, then compare both compiler versions
+with that same pair. Treat the compiler range change as a promotion
+decision after the native comparison.
+[ts-proto 2.23.8](https://github.com/stephenh/ts-proto/releases/tag/v2.23.8)
+[Published ts-proto manifest](https://registry.npmjs.org/ts-proto/2.23.8)
+[Buf protobuf 2.17.0](https://github.com/bufbuild/protobuf-es/releases/tag/v2.17.0)
+
+| Consumer | Review and proof |
+| --- | --- |
+| `packages/protos/package.json`, `scripts/generate.mjs` under that package, `index.ts`, `tsconfig.json` and nine schema files | Own the compiler, plugin and emitted API. Compare the exact ten-file inventory and compile with the installed TypeScript 6.0.3 and production options. Preserve schema sources, public entrypoint and generation flags. |
+| Root and `apps/{user,auth,taxonomy,product,blog,order}-service/package.json` plus `packages/protos/package.json` | Eight reviewed Buf runtime declarations, including the root. The six app owners and Protos also declare ts-proto. The actual generation command belongs to Protos. Inspect all affected owner bindings before any promotion. |
+| `packages/clients/src/{auth,order,product,media}.client.ts`, `packages/grpc-auth/src/{s2s,grpc-token-auth.guard}.ts`, `apps/gateway/src/downstream/gateway-grpc-clients.module.ts` and `apps/order-service/src/order/grpc/order-grpc.controller.ts` | Consume the generated namespace exports, service methods and DTO shapes. Compare public declarations and the compiled codecs against the existing loader, including optional false/zero, headers maps, imported User messages and checkout idempotency keys. |
+| `apps/gateway/test/{openapi-contract,gateway-order-api.service,gateway-media-api.service,gateway-product-api.service}.spec.ts`, `apps/order-service/test/checkout.unit.spec.ts` and `packages/grpc-auth/test/grpc-unary.security.spec.ts` | Preserve existing contract assertions. Reuse the accepted service-free transport fixtures and retain the live suites in their existing scopes. |
+| Root `proto:gen` and `proto:check`, `.github/workflows/ci.yml`, `scripts/docker/backend-build-graph.test.mjs` and `scripts/docker/benchmark-build-graph.mjs` | Continue using the current generator entrypoint and build inventory. D10 retains the Windows launcher and D8 retains final image parity. |
+
+The candidates are for a disposable comparison. Workspace declarations,
+lock, links and generated outputs serve as sealed baseline inputs.
+
+#### Isolated checks and native handoff receipt
+
+| Check | Result |
+| --- | --- |
+| Published artifacts | The npm SHA-512s match protoc 36.2.0, ts-proto 2.23.8, Buf 2.17.0, ts-poet 6.12.1 and ts-proto-descriptors 2.1.0. Extracted bytes are sealed. The compiler fixture uses the archived Windows x64 executable and wrapper. Retained case-anything 2.1.13 and dprint-node 1.0.8 come from the installed baseline. |
+| Accepted D5 baseline | The raw owner log records nine schemas and 15 successful tasks. The D5 generator script, Protos manifest and compiler config still match their sealed hashes. The actual current ten generated TypeScript files and compiled outputs are copied and sealed. The named control compares regenerated files against these bytes, allowing only line-ending normalization. |
+| Node plugin protocol | Both versions exited 0 on the same ordinary descriptor with a proto3 optional field and unary gRPC method. Both produced the expected schema module and registry file. Each of the three staged Windows plugin shims also exited 0 with the same output as its direct Node invocation. The installed dynamic loader's descriptors omit source information and optional-field flags, so actual schema generation uses the native compiler. |
+| Buf runtime alone | TypeScript 6.0.3 compiled the D5-generated code on Buf 2.9.0 and 2.17.0, exit 0 on both, with 11 identical declaration files. The aligned type check confirmed all 273 exported symbols. The initial independently linked comparison also captured private class identity differences across two Buf copies. The reviewed comparison uses the same Buf binding for both surfaces and retains exact declarations for unchanged generic exports. |
+| Real codecs with Buf 2.17.0 | Both installed and candidate runtime fixtures exited 0. Across nine schemas, 171 RPC paths, 182 registry entries and three loader profiles, all 15 ordinary cases matched across runtime versions for both generated and dynamic wire bytes and decoded behavior. The focused text decoder comparison preserved the same bytes and confirmed the documented change to retain a leading U+FEFF in decoded strings. |
+| Cheap preparation | Node syntax and pinned Prettier both exited 0. The previous 24/24 contract preflight remains bound to all 36 verified inputs and the same wanted lock. The native runner's read-only preparation exited 0 against 1,074 input hashes. |
+| Pending proof | Salar's native command records the actual inventory for the installed control, the new plugin/runtime on protoc 32.1 and that pair on protoc 36.2. Codex then compiles each output, reviews generated declarations and compares registry, RPC and wire behavior. Decide on promotion after that comparison. D10 retains the launcher review. |
+
+**Historical handoff — consumed.** The comparison was ready for the
+named proof. Salar ran this once from the repository root in PowerShell.
+The three distinct generation cases had zero automatic retries and no
+added timeout.
+
+```powershell
+& 'C:\Users\asus\AppData\Roaming\fnm\node-versions\v24.22.2\installation\node.exe' '.\.ci-evidence\dependency-review\d6-runtime\2026-11-24\proto-generator-j39lmE\run-native-comparison.mjs'
+```
+
+The consumed attempt and native outputs are stored under
+`.ci-evidence/dependency-review/d6-runtime/2026-11-24/proto-generator-j39lmE/`.
+
+### November25 D6 native protobuf comparison accepted
+
+Salar's `NATIVE_PROTO_GENERATION_REVIEW_PENDING` result agrees with the
+saved operator log and exit records. Native control, plugin, compiler
+and D5 output parity each exited 0. Independent review verified 1,074
+sealed inputs and all 30 output hashes. Each case produced the nine
+schema modules and the registry file. The control reproduced the
+accepted D5 output after line-ending normalization.
+
+| Check | Observed result |
+| --- | --- |
+| Compiler delta | With ts-proto 2.23.8 and Buf 2.17.0 held constant, moving from protoc 32.1 to 36.2 changes only the compiler version comment in each of the ten generated files. The emitted declaration hashes match between those two cases. |
+| Plugin delta | The newer plugin adds `protobufFileName` in all nine schema modules, changes their generic `Exact` helper, and adds a decode-depth guard. The public surface review matched 264 existing exports and found zero removals. The generic `Exact` comparison flagged all nine helper changes. The upstream release notes describe the `Exact` change as a TypeScript compatibility fix. [ts-proto change](https://github.com/stephenh/ts-proto/releases/tag/v2.18.1) |
+| Generated and consumer types | TypeScript 6.0.3 compiled 11 modules and emitted 11 declaration files for each case, exit 0. The actual source configs for Clients, grpc-auth, Gateway and Order loaded the selected 36.2 candidate declarations. They passed on 16, 20, 85 and 45 source inputs respectively, exit 0. The control and candidate message-input probes both accepted valid optional values and rejected an extra nested field and an invalid stock type. |
+| Wire and registry | All three network-blocked checks passed, exit 0. The generated service paths and existing loader agree on all 171 RPC paths. Fifteen representative cases across three profiles match across variants for generated and dynamic wire bytes and decoded values. All 182 registered default codecs and consecutive ordinary decodes through one reader also matched. The separately recorded Buf change retains a leading U+FEFF. |
+| Windows and workspace scope | All native logs retain DEP0190 from the existing shell launcher. D10 owns that follow-up. The wanted lock SHA stayed at `40802c595a33945ccb5ad52a095a0586406729dcbd7e3062c4d22707f95be601`. The generated comparison and TypeScript outputs are isolated. D8 owns image parity. |
+
+The acceptance receipt is `native-comparison-acceptance.json` in the
+original comparison directory. It records the operator stage exits,
+compiler comment-only comparison and focused check hashes. The
+supplemental TypeScript probes initially hit relative-path handling and
+a diagnostic comment that Prettier moved away from its target line.
+The corrected probes use absolute evidence paths and preserve both
+negative type assertions. First-run logs remain available.
+
+**Promotion decision.** The tested cohort is protoc 36.2.0, ts-proto
+2.23.8 and Buf 2.17.0. The compiler support gap requires changing
+`packages/protos/package.json` from `^32.1.0` to `^36.2.0`.
+The existing ts-proto and Buf ranges admit the seven plugin and
+eight runtime resolutions. Carry the tested ts-poet 6.12.1 and
+ts-proto-descriptors 2.1.0 edges with the selected plugin. Prepare a
+scoped lock and Salar-owned link and native proof after the compiler
+range decision. Linked Protos outputs and the contract preflight are
+production acceptance evidence.
+
+### November25 D6 generator promotion version recheck
+
+Salar authorized promotion of the tested trio if the check found only
+the tested stable versions or prereleases. The npm registry confirmed
+protoc 36.2.0 as the highest stable package release, with
+`37.0.0-rc2` tagged `next`. The ts-proto registry and npm version
+history confirm that 2.23.9 is stable and tagged `latest`. Buf's
+publisher release lists 2.17.0 as latest, agreeing with the npm
+version listing. The newer stable ts-proto holds the promotion.
+[protoc registry](https://registry.npmjs.org/protoc)
+[ts-proto versions](https://www.npmjs.com/package/ts-proto?activeTab=versions)
+[Buf release](https://github.com/bufbuild/protobuf-es/releases/tag/v2.17.0)
+
+| Check | Result |
+| --- | --- |
+| Published 2.23.9 | The archive matched npm SHA-512, exit 0. The same 54 files are present. Only `build/src/options.js` and the package manifest changed. The declared runtime and tooling dependencies match 2.23.8. |
+| Actual generator flags | `packages/protos/scripts/generate.mjs` supplies five unique keys. The new parser branch flattens repeated values for the same key. Both plugins returned identical parsed settings, exit 0. [Patch release](https://github.com/stephenh/ts-proto/releases/tag/v2.23.9) |
+| Focused generator comparison | Pinned Node ran both archived plugins against the same ordinary optional-field and unary-method descriptor. Both produced the expected two files. The complete responses matched after normalizing the plugin version comments, exit 0. |
+| Workspace and next proof | Both lock hashes match the baseline from the accepted native comparison, as does the existing protoc declaration. Keep the 2.23.8 evidence and compare the actual 2.23.9 native output against it with the same compiler, Buf runtime and nine schemas before choosing the promotion. |
+
+The version receipt, archive comparison and plugin output are under
+`.ci-evidence/dependency-review/d6-runtime/2026-11-25/ts-proto-stable-review-tJ2Jru/`.
+
+### November25 D6 ts-proto 2.23.9 native handoff
+
+Salar continued with review of the newer stable plugin. This one-case
+trial uses the same protoc 36.2.0 executable, Buf 2.17.0, helper
+packages and generator flags as the accepted 2.23.8 candidate. The nine
+schemas and generator in `packages/protos` still match their accepted
+source hashes. The live source, lock and generated outputs are inputs
+to the review. This runner writes to its own isolated fixture.
+
+| Consumer or check | Evidence and disposition |
+| --- | --- |
+| Nine `packages/protos/*.proto` inputs and `packages/protos/scripts/generate.mjs` | The copied generator uses the original nine schemas, output inventory assertion and active flags. The compiler shim and its archive binding follow the accepted case. The staged plugin shim points to the verified ts-proto 2.23.9 archive. D10 owns the repository launcher review. |
+| Published plugin and runtime paths | All 54 plugin files match the published tarball. The pinned compiler, Buf, descriptor and formatter inputs retain their previous hashes. The five direct and transitive junction bindings are checked by real path. |
+| Plugin launch and source checks | The isolated Windows shim reproduced the two direct Node fixture outputs, exit 0. Syntax and pinned Prettier exited 0. Read-only runner preparation exited 0 and sealed 520 inputs. |
+| `packages/protos/index.ts` and emitted API consumers | Require the same ten generated files as the accepted 36.2/2.23.8/2.17 case. Compare the entire source allowing the version comment update and line-ending normalization. Exact output parity carries the accepted declaration and consumer-type checks for Clients, grpc-auth, Gateway and Order and the 171 RPC, 15 wire and 182 codec cases forward. Review any other generated difference before promotion. |
+| Active preflight and deployment | Prior host contract preflight remains attached to its 36 verified inputs and 24 passing cases. Production dependency linking, native regeneration and its linked contract preflight follow the selected promotion. D8 owns image parity. |
+
+**Historical handoff — consumed.** Salar ran this command once from the
+repository root in PowerShell. The one native generation had zero
+automatic retries and no added timeout.
+
+```powershell
+& 'C:\Users\asus\AppData\Roaming\fnm\node-versions\v24.22.2\installation\node.exe' '.\.ci-evidence\dependency-review\d6-runtime\2026-11-25\ts-proto-stable-review-tJ2Jru\run-ts-proto-2.23.9-native.mjs'
+```
+
+Salar returned `TS_PROTO_2_23_9_NATIVE_MATCH_REVIEW_PENDING` with
+`native-generate_exit_code=0` and `accepted-output-comparison_exit_code=0`.
+The consumed result is under
+`.ci-evidence/dependency-review/d6-runtime/2026-11-25/ts-proto-stable-review-tJ2Jru/operator-native-2.23.9/`.
+
+### November25 D6 protobuf 2.23.9 acceptance and promotion
+
+Salar completed the isolated native generation and output comparison,
+both exit 0. Independent review checked 520 input hashes, five resolved
+dependency bindings, both recorded exits and all ten output hashes.
+The entire generated source matches the accepted 2.23.8 candidate after
+the plugin version comment changes to 2.23.9 and line endings are
+normalized. The accepted 11 declaration modules, four consumer type
+checks, 171 RPC paths, 15 wire cases and 182 default codecs carry forward
+on that exact parity. The accepted result is
+`native-2.23.9-acceptance.json` in the comparison directory. The operator
+logs still record the existing Windows launcher warning.
+
+The publisher and npm recheck selects the tested stable trio, protoc
+36.2.0, ts-proto 2.23.9 and Buf 2.17.0. Protoc 37 is a prerelease.
+Continue with the narrow backend promotion requested by Salar.
+[Protoc release](https://github.com/protocolbuffers/protobuf/releases/tag/v36.2)
+[ts-proto release](https://github.com/stephenh/ts-proto/releases/tag/v2.23.9)
+[Buf release](https://github.com/bufbuild/protobuf-es/releases/tag/v2.17.0)
+
+| Affected consumer | Preparation and disposition |
+| --- | --- |
+| `packages/protos/package.json` and `pnpm-lock.yaml` | Move the compiler declaration to `^36.2.0`. Align the seven ts-proto and eight Buf importer edges within their current ranges. Carry the tested ts-poet 6.12.1 and descriptors 2.1.0 edges. Compare the exact parsed lock across all 18 backend importers. |
+| Root and `apps/{user,auth,taxonomy,product,blog,order}-service/package.json` | These direct declarations account for the remaining ts-proto and Buf selections. Their locked versions update within the existing ranges. |
+| `@nebula/protos@file:packages/protos` and its 13 importers | The existing injected snapshot already selects Buf 2.17.0. Keep that edge and verify its physical binding for every affected consumer after linking. Select the root, ten apps, Clients, grpc-auth and Protos for the frozen link. |
+| `packages/protos/scripts/generate.mjs`, nine schema files, `index.ts`, `tsconfig.json` and `pnpm-workspace.yaml` | Use Protos' existing build and injected-output synchronization. Check the live output directory ownership before generation. Compare the actual generated source and compiled artifacts against the accepted isolated candidate. D10 keeps the launcher follow-up. |
+| `packages/clients/src/{auth,order,product,media}.client.ts`, `packages/grpc-auth/src/s2s.ts`, `apps/gateway/src/downstream/gateway-grpc-clients.module.ts` and `apps/order-service/src/order/grpc/order-grpc.controller.ts` | Recheck the installed codec and injected paths as the consumer boundary. Preserve prior type evidence through the exact output comparison and run the named linked contract preflight before broader work. |
+| Root `proto:check`, four contract preflight suites, generated API client and CI/Docker graph | Keep the contract registrations and normal entrypoints. Linked host evidence follows the frozen link and generation. D8 owns final image parity. |
+
+#### Production preparation and handoff receipt
+
+| Check | Observed result |
+| --- | --- |
+| Reviewed lock delta | The parsed lock comparison checked all 18 backend importer closures. Fourteen projects reach the promoted cohort. The 16 direct importer resolutions and four package/snapshot pairs are the full semantic lock delta. The existing Buf 2.17.0 record and injected Protos edge are reused. The old records are retained as lock metadata outside the active backend closures. |
+| Frozen metadata and applied inputs | Pinned pnpm 10.17.1 offline frozen metadata exited 0 for 18 disposable projects with zero module directories. Pnpm canonicalized the YAML and a second metadata-only check exited 0 with identical canonical bytes. Applied wanted SHA-256 is `1e685564462d0c82f226319a37e7b25f88c5dec8fdb1f6d1f275606712aaa21a`. The independent 18-project lock guard has zero issues. |
+| Executable preparation | Node syntax, formatting and the read-only handoff exited 0. All 536 sealed inputs match. Version and selection checks resolve exactly 14 install projects and one build project, `@nebula/protos`. The lifecycle path resolves Node 24.22.2 and pnpm 10.17.1. Baseline policy confirms ten matching constructors and 60 module paths. |
+| Protos consumer boundary | Thirteen consumers resolve one injected Protos copy. The 22 current compiled files match the accepted D5 outputs and share their file identity with that copy. The installed verification uses a fresh Node process, checks the actual version paths and archive files after linking, then verifies the rebuilt source, declarations and injected outputs after Protos' build. |
+| Linked behavior and pending acceptance | Require the accepted 171 RPC, 15 wire and 182 registry checks against the installed codecs. The previously accepted candidate sources and types cover preparation. Codex runs the four bounded contract preflight suites after the actual link and build. Image parity remains with D8. |
+
+**Historical handoff — consumed.** This command selected the 14
+projects and isolated the Protos build. It stopped during the link.
+See the offline link recovery below for the current handoff.
+
+```powershell
+& 'C:\Users\asus\AppData\Roaming\fnm\node-versions\v24.22.2\installation\node.exe' '.\.ci-evidence\dependency-review\d6-runtime\2026-11-25\protobuf-promotion-JM5LkH\run-protobuf-promotion.mjs'
+```
+
+The first-run evidence is under
+`.ci-evidence/dependency-review/d6-runtime/2026-11-25/protobuf-promotion-JM5LkH/operator/`.
+
+### November25 D6 offline protobuf link recovery
+
+Salar's pinned pnpm invocation passed version, 14-project link
+selection, one-project build selection and the baseline generator,
+all exit 0. Frozen link exited 1 with `ECONNRESET` while downloading
+`ts-proto-2.23.9.tgz`. The version and artifact checks and native
+build are pending. The operator exits and `frozen-link.stdout.log`
+preserve the first failure and partial link progress.
+
+| Consumer or boundary | Review and disposition |
+| --- | --- |
+| `pnpm-lock.yaml`, `node_modules/.pnpm/lock.yaml` and `packages/protos/package.json` | Both lockfiles and all 536 original input hashes still match their receipts. The reviewed version and ranges stand. The frozen link can repair the selected graph without resolving new versions. |
+| `packages/protos/node_modules/protoc`, the seven `ts-proto` declarations and the eight `@bufbuild/protobuf` declarations | All 16 direct package links are unavailable. The 13 injected `@nebula/protos` consumer paths still resolve to one copy. The recovery checks this observed state and the 33 local layout and output hashes before linking. |
+| Verified archives and the pinned pnpm store | All five candidate archives match their published SHA-512. The four companion entries in the active store have intact content. The registry `ts-proto@2.23.9` index is absent. A one-package fixture ran pinned pnpm `fetch` from the verified archive into a private store, exit 0, with workspace discovery and module directory creation disabled. Its index matches all 54 published files. A separate fixture used the regular registry resolution and reused that entry offline, exit 0, with zero downloads and zero module directories in both fixtures. |
+| Protos generator, `.proto` inputs, consumers and assertions in the preceding impact table | The recovery uses the unchanged `inspect-promotion.mjs`, existing Protos build, and accepted wire proof. It verifies all installed archive files, ten generated sources, 22 compiled outputs, 13 injected consumers and the existing wire matrix. The pre-link dependency policy passed for all 18 backend importers with ten matching constructors and 60 module paths. Require a fresh post-link policy result. |
+| Gateway contract preflight, API client, CI and Docker | The previously recorded proof stays linked to the earlier installed graph. Codex runs the bounded contract preflight after link and regeneration. No feature, test registration, SQL fixture, build config or image inputs changed during recovery. D8 owns image parity. |
+
+Pinned pnpm uses the same cache entry for both fixtures because the
+package ID and tarball integrity match. The recovery uses pnpm itself
+to seed that entry from a sealed scratch lock, then installs from the
+existing production lock in offline, frozen mode with install scripts
+disabled. [pnpm fetch](https://pnpm.io/10.x/cli/fetch)
+[Offline and frozen options](https://pnpm.io/10.x/cli/install)
+
+**Historical handoff — consumed.** Runner syntax, pinned Prettier
+and the read-only preparation all exited 0. Preparation checked 551
+input hashes, the 33 state hashes, the active store path, both
+selections and the lifecycle Node 24.22.2 and pnpm 10.17.1. The two
+cache fixtures and their logs are retained alongside the new receipt.
+Salar ran one cache seed, one 14-project frozen link and one Protos
+build, with zero automatic retries and no added timeout.
+
+```powershell
+& 'C:\Users\asus\AppData\Roaming\fnm\node-versions\v24.22.2\installation\node.exe' '.\.ci-evidence\dependency-review\d6-runtime\2026-11-25\protobuf-link-recovery-H8P7tp\run-protobuf-recovery.mjs'
+```
+
+The `PROTOBUF_LINK_RECOVERED_REVIEW_PENDING` result and all 11 stage
+logs are under
+`.ci-evidence/dependency-review/d6-runtime/2026-11-25/protobuf-link-recovery-H8P7tp/operator/`.
+
+### November25 D6 linked protobuf host acceptance
+
+Salar's recovery completed all 11 stages, exit 0. The local cache
+seed verified all 54 ts-proto files. The frozen link selected the
+specified 14 backend workspace projects and reused all 48 resolved
+packages with zero registry downloads. The only build was the normal
+`@nebula/protos` entrypoint on Windows using Node 24.22.2 and pnpm
+10.17.1. The original registry failure remains in its own evidence.
+
+| Consumer or boundary | Reviewed result |
+| --- | --- |
+| Wanted and stored locks | All 551 sealed inputs match. The wanted SHA-256 is `1e685564462d0c82f226319a37e7b25f88c5dec8fdb1f6d1f275606712aaa21a`. The post-link stored SHA-256 is `f20860bccca6e4cd1ede7f8fd3a9231cada1a8b06f24ac95b26e11be956a2755`. Both lockfiles agree on all 16 promoted direct edges, 13 injected Protos edges, five published package and snapshot records and the injected Buf edge. |
+| Installed policy and archives | The fresh guard and linked generator verification both exited 0. The 18-project policy matched ten `RpcException` constructors and 60 runtime paths. Direct owners resolve protoc 36.2.0, ts-proto 2.23.9 and Buf 2.17.0, with 450 published files checked and the expected ts-poet and descriptor bindings. |
+| Protos generated and compiled artifacts | The operator build and fresh artifact comparison exited 0. Ten generated files from nine schemas and 22 compiled files match the accepted comparison. The 13 consumers resolve one injected Protos copy with matching schema and compiled bytes. |
+| Codec and transport behavior | The linked wire stage exited 0. Its full recorded result equals the accepted matrix of nine schemas, 171 RPC paths, 15 representative cases and 182 codec registrations. |
+| Gateway and generated API client | `pnpm test:preflight` ran with the pinned tools and network guard, exit 0. Effective Jest config selected only `apps/gateway` and had no setup or teardown hooks. The OpenAPI and API-client freshness checks passed. All four original suites passed 24/24. Both locks and the 34 affected Protos, OpenAPI and client artifacts kept their preflight hashes. |
+
+All seven independent review and preflight stages exited 0. The
+effective config, selected specs, fresh installed and artifact checks,
+preflight logs and `linked-acceptance.json` are under
+`.ci-evidence/dependency-review/d6-runtime/2026-11-25/protobuf-link-recovery-H8P7tp/linked-acceptance-1ugRRm/`.
+
+The linked host slice is accepted. The Protos build recorded Node
+`DEP0190` in `packages/protos/scripts/generate.mjs`. D10 owns that
+Windows launcher review and D8 owns image parity. The remaining D6
+framework review starts with Nest Config and JWT consumers.
+
+### November25 D6 framework compatibility review
+
+The resumed read-only inventory covered 18 backend projects and 156
+relevant direct declarations, exit 0. All prior changes were present
+on the development branch. All 156 installed versions matched their
+declarations and wanted and stored importer edges. The 51-input
+`installed-cohorts.json` records the actual landed paths and peer
+ranges. Common, Core, Microservices, Platform Express and Testing
+each resolve one physical copy at 11.2.5 across direct declarations.
+The separate Realm Redis peer context remains governed by the earlier
+C1 and gRPC evidence. Throttler retains its accepted 6.8.0 cohort.
+
+| Consumer | Reviewed result |
+| --- | --- |
+| `apps/auth-service/src/app.module.ts`, `src/config/env.validation.ts`, `src/auth/auth.module.ts` and `src/auth/token/access-token-validation.service.ts` under Auth | Config 4.0.4 is shared across 13 direct declarations. JWT 11.0.2 is shared by the root, User and Auth and resolves jsonwebtoken 9.0.3. Auth owns the active `JwtModule` registration. The actual module with synthetic dotenv inputs preserved file order, variable expansion, process precedence and Joi coercion. The real JWT service preserved access and refresh lifetimes, token family and the existing validation reasons with an in-memory Redis provider. |
+| Auth's `test/env.validation.unit.spec.ts`, `test/redis/access-token-validation.service.spec.ts` and `test/redis/auth.service.security.spec.ts` | Pinned Jest selected the three exact files. The original schema tests cover valid controls for missing secrets and ambiguous lifetimes. All 23 tests passed, exit 0. The dotenv hook used an owned empty file. This proof used no service connections and retains the separately recorded eight-case native Redis result. |
+| `packages/config/src/validation.ts`, `packages/grpc-auth/src/grpc-validation.ts`, `packages/grpc-auth/src/grpc-error.util.ts` and `apps/gateway/src/openapi/gateway-openapi.ts` | The maintained Nest 11.2.12 line changes code used by these HTTP validation, gRPC error and OpenAPI paths. Published dependencies and peer ranges match 11.2.5 across the five packages except for Platform Express's Multer 2.5.0 declaration. The existing adapter override already resolves 2.5.0. Keep the framework pins coordinated through one compatibility proof. |
+| Conditional methods and retained major lines | Current Config and JWT releases are the highest on their installed major lines. Config 12 introduces Standard Schema validation options and new error formatting. JWT 12 changes package format to native ESM. Review those migrations separately when the runtime plan requires them. [Config migration notes](https://github.com/nestjs/config/releases/tag/12.0.0) [JWT migration notes](https://github.com/nestjs/jwt/releases/tag/12.0.0) |
+| `scripts/check-backend-dependency-policy.mjs`, `scripts/backend.test.mjs`, `apps/user-service/test/user-list.unit.spec.ts`, Gateway and images | The isolated proof uses the existing assertions. Any installed candidate needs the exact policy and fixture pins updated together, fresh constructor and path checks, the original User test and linked contract preflight. D8 owns image parity. |
+
+All five Nest 11.2.12 registry archives match published SHA-512,
+exit 0. In the isolated Auth peer context, 11 candidate peer bindings
+resolve within the cohort, 28 other bindings resolve their accepted
+installed files, and eight optional peers remain absent. The four
+original specs `packages/config/test/http-validation.spec.ts`,
+`packages/grpc-auth/test/grpc-validation.spec.ts`,
+`packages/grpc-auth/test/grpc-error.util.spec.ts` and
+`apps/gateway/test/openapi-contract.spec.ts` passed on each version.
+The exact selections and case names match, with 5 HTTP validation,
+27 gRPC and 8 OpenAPI tests per variant. This test used published
+archives and a temporary Jest resolver mapping. The native pnpm
+installed proof is pending.
+[Nest 11.2.12 release](https://github.com/nestjs/nest/releases/tag/v11.2.12)
+[Changes since 11.2.5](https://github.com/nestjs/nest/compare/v11.2.5...v11.2.12)
+
+The raw scope, published package metadata, Auth checks and isolated
+comparison are under
+`.ci-evidence/dependency-review/d6-runtime/2026-11-25/framework-runtime-review-nLqV5l/`.
+
+### November25 D6 retained runtime versions
+
+The direct owner inventory and published versions are in
+`installed-cohorts.json` and `published-scope.json`. These dispositions
+apply to the current backend architecture and the cited host evidence.
+
+| Cohort and owners | Disposition and revisit trigger |
+| --- | --- |
+| Gateway Swagger 11.4.6 | The current override supplies js-yaml 5.5.0, which also ships with 11.4.8. The Gateway Nest CLI configuration has no Swagger compiler plugin. Retain the linked OpenAPI and generated-client evidence. Revisit Swagger when a used generator, UI or advisory fix warrants that comparison. [Swagger 11.4.7](https://github.com/nestjs/swagger/releases/tag/11.4.7) [Swagger 11.4.8](https://github.com/nestjs/swagger/releases/tag/11.4.8) |
+| Express 5.2.1 and `@types/express` 5.0.3 | Retain the aligned Express declarations and types. The linked parser evidence uses qs 6.17.1, body-parser 2.4.0 and proxy-addr 2.0.8. Express 5.3 has additional response and dependency changes. Revisit Express and its types as a pair for an applicable fix, using the Gateway parser, response and Media stream checks. [Express release history](https://github.com/expressjs/express/blob/master/History.md) |
+| `class-validator` 0.14.4 and `class-transformer` 0.5.1 | Retain the aligned versions and validator 13.15.35 in the actual validator graph. The Nest comparison ran the original HTTP and gRPC DTO tests against these owners. Class-validator 0.15.1 is outside the current range. Revisit the DTO, error and owner-type checks together when a fix calls for a validator upgrade. [Class-validator release](https://github.com/typestack/class-validator/releases/tag/v0.15.1) |
+| Joi 18.3.1 across 14 declarations | The reviewed 18.3.2 change concerns object-array uniqueness. Gateway's application registry uses `unique()` on at most eight strings per record. The existing Auth and Gateway schema tests retain the current pin. Revisit for a relevant validation fix. [Joi comparison](https://github.com/hapijs/joi/compare/v18.3.1...v18.3.2) |
+| Helmet 8.1.0 across five declarations | `packages/config/src/http-policy.ts` sets HSTS by environment and uses stock CSP. The newer changes concern custom CSP directives and an additional COOP option. Retain the current headers and shipped types. Revisit with a change to those active options or a relevant fix. [Helmet changelog](https://github.com/helmetjs/helmet/blob/main/CHANGELOG.md) |
+| Auth, Gateway, grpc-auth and dormant Realm Redis clients | Three direct declarations resolve ioredis 5.11.1, the highest stable v5 observed. Realm keeps the explicitly bounded 5.9.2 context and F4 retains its lifecycle ownership. Revisit with a required v5 fix or the planned Realm activation, keeping the existing eight-case native Auth proof. [ioredis releases](https://github.com/redis/ioredis/releases) |
+| Media S3 client and presigner | Both remain on 3.1106.0 with the accepted Smithy correction. The two publications advance together to 3.1177.0 in the dated registry query. Revisit as a pair when a required SDK fix or supported feature changes the active S3, signing or retry paths. [S3 publication](https://registry.npmjs.org/%40aws-sdk%2Fclient-s3/latest) [Presigner publication](https://registry.npmjs.org/%40aws-sdk%2Fs3-request-presigner/latest) |
+
+D12 owns final advisory and current-source clearance, and D8 owns
+image parity. Runtime scope stays aligned with the D6 evidence above.
+
+### November25 D6 Nest 11.2.12 frozen link preparation
+
+The isolated comparison supports a coordinated patch of Common, Core,
+Microservices, Platform Express and Testing. The 15 manifest files are
+the root, User, Auth, Realm Auth, Tenant Authority, Settings, Media,
+Taxonomy, Product, Blog, Order, Gateway, Clients, Config and grpc-auth.
+The 72 pin changes include peer declarations and the existing Testing
+override. `scripts/check-backend-dependency-policy.mjs` and
+`scripts/backend.test.mjs` carry the same pin in the policy and its
+fixtures. Both original Redis peer contexts keep their reviewed edges.
+
+| Preparation gate | Observed result |
+| --- | --- |
+| Exact scoped lock | Across 1,145 active snapshots, 97 importer references change across 15 importers, with five added package records and 11 added peer snapshots. The two same-key records are the injected Config snapshots for the separate Redis contexts. The scoped review found 15 importers reaching the candidate and zero older Nest framework snapshots in the reviewed active closures. |
+| Frozen metadata and production inputs | Pinned pnpm checked exactly 18 disposable importers, twice, exit 0. The canonical lock stayed semantically exact and the second run preserved its bytes. The staged 18-project lock policy passed. The 18 tracked changes were applied from that verified candidate and checked against their original file hashes. Wanted SHA-256 `9d9155d0a7540a8442b51290b83b895d06e03d6fa7748cb9318ffbec15fa53fe`. |
+| Offline archive cache | Five verified registry tarballs were seeded in a disposable pnpm store. All 1,136 files matched the archived bytes. The second fixture reused all five from the cache using the normal registry keys with zero downloads. Both stages exited 0 and produced no module directories. |
+| Candidate advisory scope | The reviewed GitHub queries returned zero records for the four 11.2.12 runtime packages. The Testing query timed out and the npm bulk advisory check for that single public package/version returned zero records, exit 0. The result covers those five candidate records at this checkpoint. [GitHub endpoint](https://docs.github.com/en/rest/security-advisories/global-advisories) [npm endpoint](https://docs.npmjs.com/cli/v11/commands/npm-audit/#bulk-advisory-endpoint) |
+| Policy, existing checks and runtime boundary | Runner syntax and format and `git diff --check` exited 0. All 11 focused policy tests passed, exit 0. The 40 cases per variant and 23 original Auth tests passed as recorded above. Database, images and deployed services retain their separate owners. The linked contract preflight follows the actual offline link. |
+| Command preparation | The pinned versions, active store, 40 sealed inputs, lock policy and exact 15-project selection passed, exit 0. The named proof seeds the verified archives and performs one frozen link with install scripts disabled. It checks the installed package files and the fresh policy with ten matching constructors and 60 module paths. |
+
+**Historical handoff — consumed.** Salar ran this once from the
+repository root in PowerShell with zero automatic retries and no added
+timeout. The installed result is recorded below.
+
+```powershell
+& 'C:\Users\asus\AppData\Roaming\fnm\node-versions\v24.22.2\installation\node.exe' '.\.ci-evidence\dependency-review\d6-runtime\2026-11-25\framework-runtime-review-nLqV5l\nest-11.2.12-proof-7KWST3\lock-preview-uzMMJa\run-nest-frozen-link.mjs'
+```
+
+The `NEST_FRAMEWORK_11_2_12_LINKED_REVIEW_PENDING` result and sealed
+receipt are under
+`.ci-evidence/dependency-review/d6-runtime/2026-11-25/framework-runtime-review-nLqV5l/nest-11.2.12-proof-7KWST3/lock-preview-uzMMJa/`.
+
+### November25 D6 Nest 11.2.12 linked host acceptance
+
+Salar completed all seven stages of the 15-project offline link, exit
+0. The installed policy and cohort checks passed after linking. pnpm
+resolved 53 packages, reused 51 and added 14 with zero downloads. The
+operator command is consumed. Its raw logs and receipt remain under
+`framework-runtime-review-nLqV5l/nest-11.2.12-proof-7KWST3/lock-preview-uzMMJa/operator/`
+in the November 25 D6 evidence directory.
+
+| Consumer or boundary | Verified installed result |
+| --- | --- |
+| Wanted and stored locks | All 40 inputs matched the handoff. Wanted SHA-256 `9d9155d0a7540a8442b51290b83b895d06e03d6fa7748cb9318ffbec15fa53fe` remained exact. Stored SHA-256 `5bc0b84737db7bd46b694244db3ca8166575017ec98fec6e08ce7de48040bab9` matched the operator receipt. Both locks agree on 97 changed importer edges, five package records and 11 new snapshots. |
+| `packages/config` injected by 11 applications | The first strict stored-snapshot assertion exited 1 on two Config records that retain the prior 11.2.5 metadata. Both actual injected copies resolve the wanted Nest 11.2.12 entries, gRPC JS 1.14.7 and their respective ioredis 5.11.1 and 5.9.2 contexts. The corrected review checked the previous records and current physical bindings, exit 0. |
+| Framework and C1 identity | Fresh checks verified 156 direct declarations and all 1,136 archive files across the five 11.2.12 packages. The 63 direct framework edges resolve one copy per package. The 18-project guard matched ten `RpcException` constructors and 60 module paths, exit 0. |
+| Actual security header middleware | The five direct Helmet declarations resolve 8.1.0. Both injected Config contexts resolve the previously locked 8.3.0. Six in-process checks matched the complete production and test header sets across the direct and both injected copies, exit 0. Retain the actual version dispositions above with these observed paths. |
+| Named User, shared validation and Auth cases | The original User unit suite passed 6/6. Shared HTTP validation passed 5/5 and gRPC validation/error mapping passed 27/27. Auth environment and token suites passed 23/23. The effective configurations used an owned empty dotenv file where applicable and all five scopes were checked with network use blocked. |
+| Gateway and API-client contracts | `pnpm test:preflight` exited 0. OpenAPI and API-client freshness passed, and four original Gateway suites passed 24/24. Both lockfiles and the two contract artifacts kept their hashes during the checks. |
+| Test types and remaining ownership | No-emit test types passed 15 projects and 231 files with zero errors, exit 0. Prior owner, native Redis, Media and SQL evidence retains its recorded scope. D8 owns updated packaged outputs and image parity. |
+
+The installed checks total 11 suites and 85 tests. The accepted links,
+effective test configs, stage exits, type results and header comparison
+are under the link preparation directory in `linked-review-Je7N0E/`,
+`installed-contracts-ASZ2u0/`, `linked-test-types.log` and
+`linked-helmet-header-parity.json`. The initial metadata assertion is
+retained in `linked-acceptance-LTyEJ3/`. D6 is accepted on the host.
+
+### November25 D8 backend packaging scope
+
+The default Bake/Compose graph compiles selected backend owners and
+copies runtime dependencies from `prod-deps`. That stage inherits its
+metadata from `dependency-metadata`, which explicitly copies
+`apps/web/package.json`. The standalone context checker and benchmark
+snapshot also consume every local COPY source, so the same entry reaches
+their input inventories. The scoped host pnpm permissions cover automatic
+discovery. An explicit backend Docker context copy needs correction.
+
+| Consumer | Prepared scope |
+| --- | --- |
+| `docker/backend.Dockerfile` | Remove the excluded application manifest from `dependency-metadata`. Preserve the full list of backend and shared metadata, production filters, frozen install and cache structure. |
+| `.dockerignore` and the backend Compose/Bake contexts | Exclude the retired Web tree at the context boundary. The local build callers and the eleven-target Bake group use the shared backend recipe. |
+| `scripts/docker/check-build-context.mjs`, `scripts/docker/benchmark-build-graph.mjs` and `scripts/docker/backend-build-graph.test.mjs` | Preserve all local COPY assertions. Add a regression against excluded input in the existing context test, and verify the exact filtered production metadata before a native copy-only check. |
+| `scripts/docker/backend-build-graph.mjs` and `scripts/docker/verify-runtime-imports.mjs` | Keep graph pruning, injected synchronization and runtime import verification. The actual packaged cohort and version checks follow context eligibility. |
+
+The applied change removes one COPY line from the production metadata
+path and excludes `/apps/web` through the repository-root `.dockerignore`.
+Docker applies the ignore rules before transferring the build context.
+The existing context regression now checks both entries, with all
+prior COPY and selection assertions retained. The repository workspace
+membership and frozen lock stay exact. [Docker build context rules](https://docs.docker.com/build/concepts/context/#dockerignore-files)
+
+| Preparation gate | Observed result |
+| --- | --- |
+| Graph and metadata | Read-only `selectedGraph` resolved 11 backend services and five shared producers. Host Turbo and the graph pruner both identify 2.9.14. The fixture copied the 20 eligible production metadata inputs, including 17 manifests and the accepted wanted lock. Pinned pnpm selected all 11 backend and five shared production projects. Frozen, offline metadata validation exited 0 with all lock records preserved and zero module directories. |
+| Existing context and wiring tests | The pinned context and excluded-application cases passed 2/2. The existing Compose and runtime packaging inventory case passed 1/1, exit 0. The initial direct graph test call stopped at its pnpm path assertion, exit 1. Supplying the verified pinned path for the two exact cases corrected the launcher. The two log files preserve both results. |
+| Format, syntax and named proof | Prettier, Node syntax and scoped `git diff --check` all exited 0. Read-only command preparation checked 29 sealed inputs and 59 local COPY sources, exit 0. The generated probe contains one scratch COPY step. SQL, storage, service readiness, packaged artifacts and security retain the existing later gates. |
+
+**Copy-only proof consumed, exit 0.** Salar ran the existing BuildKit
+context checker from the repository root in PowerShell.
+
+```powershell
+& 'C:\Users\asus\AppData\Roaming\fnm\node-versions\v24.22.2\installation\node.exe' '.\.ci-evidence\dependency-review\d8-packaging\2026-11-25\metadata-scope-5usvrh\run-context-copy.mjs'
+```
+
+The selected metadata, proof receipt and operator logs are under
+`.ci-evidence/dependency-review/d8-packaging/2026-11-25/metadata-scope-5usvrh/`.
+
+### November25 D8 copy acceptance and grouped image proof
+
+Salar reported `context-copy_exit_code=0`, 59 inputs and a null signal.
+The operator JSON and BuildKit log agree. All 29 sealed preparation hashes
+still match. The scratch probe used the real context and `.dockerignore`,
+and completed the COPY checks before install, compilation or image export.
+This accepts the D8 context gate.
+
+| Consumer | Reviewed result |
+| --- | --- |
+| `docker/backend.Dockerfile`, `.dockerignore` and saved copy proof | The filtered source snapshot sealed 612 files and the wanted lock `9d9155d0a7540a8442b51290b83b895d06e03d6fa7748cb9318ffbec15fa53fe`. It follows the recipe's explicit COPY inputs. Build and runtime base pins are the recorded Node 24.22.2 Bookworm and Bookworm-slim digests. |
+| `scripts/docker/backend-build-graph.mjs`, pinned Turbo 2.9.14 and pnpm 10.17.1 | Actual prune and recursive selection passed. The pruned graph contains root, 11 backend apps and five shared producers. Nine owners need Prisma. The earlier 16-project result measured production metadata selection. |
+| Frozen pruned lock | Both offline frozen metadata checks exited 0. The first adds one empty `@packages/config@file:packages/config` package record. The reviewed semantic delta is exactly that record. Resolution edges, settings, importers, the two Config peer snapshots and other records match. The second check preserves the normalized bytes. The wanted workspace lock remains unchanged. |
+| `scripts/backend.mjs build-images`, `docker-bake.hcl` and local Compose | The actual all-owner plan lists 11 one-at-a-time exports with the `all` graph. The two-owner CLI plan uses one shared `user-service,gateway` graph. Both exited 0. The wrapper uses this existing command with the observed affected selection. The release Compose and CI cache definitions retain their own later parity checks. |
+| Local image version witnesses | The prepared probe matched 160 direct runtime dependency versions across the 11 live host owner directories, exit 0. It reads manifests resolved from the owner and records Node, platform and owner identity. Package versions only trigger the rebuild decision. Archive bytes, full resolution and native imports have separate parity requirements. |
+
+The first selection used a root-only `pnpm list` and failed its
+project-count assertion. The recursive selection verified the complete
+inventory. The first strict lock comparison flagged the single empty
+record described above. Both original stop receipts remain beside the
+passing `source-review.json` and actual pnpm logs.
+
+| Preparation gate | Result |
+| --- | --- |
+| Format, syntax, lint and types | Prettier and pinned Node syntax checks for the two ignored runner files passed, exit 0. This checkpoint adds no production code or type changes. The relevant accepted D5 lint and D6 no-emit test-type evidence carry forward. |
+| Focused contract and behavior | D6 installed contract preflight 24/24 and 85 total cases remain applicable. The D5 injected-cache case and earlier graph assertions retain their recorded scope. Native frozen metadata, actual CLI plan and 11-owner probe preparation each passed. The synthetic Bake parser controls cover full/subset selection and reject a changed tag, context, export or cold-build setting. |
+| SQL, seed, runtime and image evidence | The real BuildKit copy gate passed. D7 host/native evidence retains its prior inputs. Local package versions, selected exports and loaded image IDs are operator-owned proofs. Full artifact/native parity, current image/dependency security and live readiness remain pending. |
+| Image drift and build decision | Observe 11 existing local tags by image ID and compare Node and declared, accepted runtime versions. The disposable probes use a read-only filesystem and no network. The native Bake print validates the exact affected targets, context, runtime stage, tags and bounded graph before the existing sequential build starts. Missing or version-drifted tags select the affected targets. A complete version match skips the build and advances to parity review. [Bake print and local load](https://docs.docker.com/reference/cli/docker/buildx/bake/#print) |
+| Known scope and deferrals | The selected targets are the primary backend group. D4 scanner operations, F4, legacy Web, release publication and service recreation are outside this run. Before-image IDs are recorded for rollback review. |
+| Handoff receipt | `--check-preparation` verified the seals, reviewed inventory and controls, exit 0. One operator attempt, zero automatic retries, no added timeout. A failed stage preserves its exit and logs. |
+
+**Original grouped proof consumed, exit 1.** The original PowerShell
+invocation is retained with the result below.
+
+```powershell
+& 'C:\Users\asus\AppData\Roaming\fnm\node-versions\v24.22.2\installation\node.exe' '.\.ci-evidence\dependency-review\d8-packaging\2026-11-25\grouped-build-preparation-59aL0I\run-grouped-image-build.mjs'
+```
+
+The original source review, receipt and operator logs are under
+`.ci-evidence/dependency-review/d8-packaging/2026-11-25/grouped-build-preparation-59aL0I/`.
+The actual result and the next proof are recorded in the following section.
+
+### November25 D8 frozen fetch failure and repair
+
+The existing grouped proof is consumed. Salar reported
+`grouped-build_exit_code=1`, and the saved logs show the first selected
+owner, User, stopped after 1,394.5 seconds. The native Bake plan passed.
+All 11 local image tags showed drift from the accepted Node and runtime
+versions. The build reached the shared production dependency layer and
+pruned the intended graph before `graph-fetch` failed. The log contains
+no completed image export.
+
+The full pnpm 10.17.1 stack fails at `pkgSnapshot.resolution` in its
+headless dependency graph. The saved raw Turbo 2.9.14 output contains
+two Config snapshots backed by `file:packages/config`. Turbo omitted
+their base `@packages/config@file:packages/config` package record. The
+wanted lock has the exact directory resolution. The previous host
+`--lockfile-only` gate could validate importer settings and still write
+an empty package record. It did not exercise the fetch consumer that
+requires the actual resolution.
+
+The bounded pinned pnpm fixture reproduces the same error for both the
+omitted record and an empty record. Restoring the exact resolution moves
+the same fixture to a missing-directory error. With the retained local
+directory present and empty, the fetch succeeds. The pinned implementation
+scans the resolution directory while building the virtual store. Keep this
+behavior in the regression for the current version.
+
+| Affected consumer | Repair and preparation |
+| --- | --- |
+| `scripts/docker/backend-build-graph.mjs` and the raw, `fetch` and `json` pruned locks | Preserve the exact original directory record for each retained injected workspace snapshot. Carry the corrected lock through both dependency stages. Give pinned fetch the referenced empty workspace directories without adding source or changing the wanted lock. |
+| `docker/backend.Dockerfile` graph-pruner, graph-fetch and graph-deps | The existing graph stages read the corrected partition. Exercise the actual pinned fetch and offline install with a controlled fixture, then prepare a cache-only native check through graph-deps. Preserve lifecycle, fetch/install flags and the production dependency layer. |
+| `scripts/docker/backend-build-graph.test.mjs` and `scripts/docker/benchmark-build-graph.mjs` | Verify the real pruning inventory, directory records and partition contents across leaves, a batch and the full inventory. Assert pinned fetch and the subsequent real manifest overlay on a local fixture. Retain the existing source/schema/cache assertions. |
+| `scripts/backend.test.mjs`, local Bake/Compose, release Compose and CI | The normal entry points keep using the existing graph and stage definitions. Runtime import checks, native scripts and export selection keep their existing gates. The first failed grouped attempt stays available for comparison. |
+| Dependency declarations, generated contracts, owner source and established host proofs | Application inputs and dependency resolution in the wanted lock keep their accepted hashes. D6 preflight and D7 host/native evidence carry forward. Packaged outputs and final parity remain pending. |
+
+The pruner now copies the missing base record from the wanted lock and
+uses the same repaired lock for both dependency partitions. It creates
+empty fetch directories for the retained injected packages. The following
+Docker stage overlays the real package manifests before installing. This
+keeps source and unrelated script edits out of the fetch cache inputs.
+
+| Preparation gate | Result |
+| --- | --- |
+| Format, syntax and scope | Pinned Prettier and Node syntax checks passed, exit 0. The backend build helper is the only changed file in the 612-file context projection. The wanted lock still hashes to `9d9155d0a7540a8442b51290b83b895d06e03d6fa7748cb9318ffbec15fa53fe`. Application, types and contract inputs are unchanged. |
+| Actual pruned lock | Pinned Turbo's full prune and pnpm's frozen metadata check both exited 0. All 17 importers and both Config peer snapshots are retained. The exact semantic delta from the original raw prune is the missing Config package record. The fetch partition contains empty `packages/config` and `packages/protos` directories. The two pruned partitions receive the same lock before pnpm runs. |
+| Focused behavior and wiring | Four focused graph cases passed with exit 0. They cover 13 actual prunes, COPY wiring, the pinned fetch-to-install sequence, and the existing partition isolation assertions. The isolated install resolves the real Protos manifest from the injected store. Both backend/CI wiring cases passed, exit 0. |
+| Preparation corrections | The first host test read the live source tree and Turbo hit Windows symlink privilege error 1314. Using the existing Docker-context snapshot preserves the test's assertions on the proper inputs. The synthetic fixture disables deduplication so it actually creates injected slots. The initial source replay used a relative output argument under the snapshot cwd. The passing replay uses the actual absolute output form. The original logs and fixture material stay in the repair evidence. |
+| Actual image drift and build decision | The consumed grouped run independently measured all 11 tags and found Node v22.23.2 and older Nest versions. All 11 remain candidates for the warmed sequential build after the dependency-stage gate. The production dependency step completed in the failed run. Existing image IDs remain recorded for rollback review. |
+| Native proof and remaining gates | The next operator command targets only `graph-deps` with the full backend selection and the cache-only exporter. This exercises the real Linux fetch and offline install, with the existing approved lifecycle behavior. Image export, compiled-artifact and native parity, current security and live readiness remain pending. [BuildKit exporter behavior](https://docs.docker.com/build/exporters/) |
+| Readiness | `--check-preparation` verifies the receipt and live source hashes, exit 0. One operator attempt with zero automatic retries and no added timeout. D4, F4 and legacy Web retain their existing deferrals. |
+
+**Dependency-stage proof consumed, exit 0.** The original PowerShell
+invocation is retained below.
+
+```powershell
+& 'C:\Users\asus\AppData\Roaming\fnm\node-versions\v24.22.2\installation\node.exe' '.\.ci-evidence\dependency-review\d8-packaging\2026-11-25\pruned-fetch-review-rkagQB\graph-deps-preparation-rTSdHN\run-graph-deps.mjs'
+```
+
+The receipt and operator logs are under `.ci-evidence/dependency-review/d8-packaging/2026-11-25/pruned-fetch-review-rkagQB/graph-deps-preparation-rTSdHN/`.
+The November 28 review records the native result.
+
+### November28 D8 container health check
+
+Docker Desktop's `desktop-linux` server answered on `linux/amd64`.
+The project container listing and backend inspection both exited 0.
+PostgreSQL, Redis, Realm Redis, Seaweed and the scanner reported healthy.
+All 11 backend app containers were exited with code 255 and restart
+policy `no`. The completed Seaweed initializer and retired MinIO were
+also exited, both with code 0.
+
+The prepared cache-only `graph-deps` command passed its 612-file
+preparation check, exit 0. At this check, the named proof was unattempted
+and the backend containers were stopped.
+The Docker status and preparation results are in
+`.ci-evidence/dependency-review/d8-packaging/2026-11-28/container-health-5exkoC/container-health.json`.
+
+### November28 D8 Linux dependency acceptance and grouped build handoff
+
+Salar reported `graph-deps_exit_code=0`. The saved result records build
+exit 0, a null signal, target `graph-deps` and selection `all`. BuildKit
+on `desktop-linux` ran the repaired prune in 8.1 seconds, frozen fetch in
+94.6 seconds and the frozen offline install in 7.7 seconds. The install
+reported all 17 workspace projects and pnpm 10.17.1. Approved lifecycle
+steps completed. pnpm still reported skipped scripts for `@parcel/watcher`
+and `@scarf/scarf` under the existing build-script policy. The run used
+the cache-only exporter and completed dependency-stage acceptance.
+
+| Preparation gate | Evidence |
+| --- | --- |
+| Changes and consumers | The initial and repaired snapshots contain the same 612 paths. Only `scripts/docker/backend-build-graph.mjs` changed between those snapshots. All repaired file hashes match the native proof's captured context and the live inputs. The wanted lock and the packaged dependency version expectations match the earlier review. |
+| Format, syntax and focused verification | The revised ignored runner passed Prettier, Node syntax and `--check-preparation`, exit 0. The 11-target repository CLI plan matched the earlier plan exactly. The six focused repair checks, graph/cache cases, type and contract checks retain their recorded scope. |
+| Actual image drift and build decision | The first attempt measured drift in all 11 local tags and recorded their image IDs before the failure. The prepared runner refreshes the tag identities and compares their accepted runtime version claims. It uses the existing sequential graph command for any affected targets, with one common selected graph and warm layers. |
+| Native and runtime evidence | The real Linux fetch and offline install have passed. The grouped run still owns Prisma generation, compilation, the recipe's runtime import checks and local image exports. Recorded D6/D7 host results, image artifact parity, current security and live readiness keep their respective scope. |
+| Handoff receipt | The renewed receipt seals the successful native result and BuildKit log and retains the consumed failure. It allows one operator attempt with zero automatic retries and no added timeout. The local build checks image IDs and runtime versions and logs the first failed stage if one occurs. |
+
+**Grouped build proof consumed, exit 0.** The original PowerShell
+invocation is retained below.
+
+```powershell
+& 'C:\Users\asus\AppData\Roaming\fnm\node-versions\v24.22.2\installation\node.exe' '.\.ci-evidence\dependency-review\d8-packaging\2026-11-28\grouped-build-recovery-EPoSHg\run-grouped-image-build.mjs'
+```
+
+The receipt and operator logs are under `.ci-evidence/dependency-review/d8-packaging/2026-11-28/grouped-build-recovery-EPoSHg/`.
+The accepted export and next proof are recorded below.
+
+### November28 D8 grouped image acceptance and packaged runtime proof
+
+Salar reported `grouped-build_exit_code=0` and all 11 selected images.
+The saved result and per-target logs confirm eleven local exports. All
+11 inspected image IDs match their BuildKit export records. The old IDs
+remain in the evidence for recovery. The build steps logged 824.1 seconds
+in total. The first target ran the shared graph compiler and the next ten
+reused that layer. The nine Prisma owners generated clients at 7.10.1,
+and the shared build passed the runtime import gate for all 11 services.
+The finished Media target passed its Sharp PNG check.
+
+The post-build disposable probes resolve Node v24.22.2 in all 11 images
+and all 160 recorded direct runtime versions with zero differences. The
+same 612 source hashes and wanted lock were verified when accepting the
+result. The build receipt and raw logs are under `.ci-evidence/dependency-review/d8-packaging/2026-11-28/grouped-build-recovery-EPoSHg/operator/`.
+The acceptance inventory is in `.ci-evidence/dependency-review/d8-packaging/2026-11-28/image-parity-preparation-wCXD8k/grouped-image-acceptance.json`.
+
+| Packaging consumer | Remaining proof |
+| --- | --- |
+| `scripts/docker/benchmark-runtime-packaging.mjs` and each of the 11 final image working directories | Reuse the existing in-image artifact probe against the accepted immutable IDs. Verify the owner, resolvable production entries, compiled artifact hashes, shared package outputs, proto files, Prisma inputs and the Media assets. |
+| `scripts/check-backend-dependency-policy.mjs`, `packages/grpc-auth` and ten app consumers | Check the six framework module paths and the actual `RpcException` constructor identity within each production consumer. The original User and contract results keep their recorded host scope. |
+| Nine compiled Prisma clients and options modules, User/Auth bcrypt and Media Sharp | Verify the loaded generated Prisma version and the owner options' PostgreSQL adapter against a synthetic URL. Exercise the bundled native bcrypt implementation and preserve the existing Media font and PNG proof. |
+| Framework/Joi, transport, Gateway and Media SDK resolutions | Compare selected production package entry bytes and versions with the accepted installed packages. Include the active Express/qs, gRPC/protobufjs, Swagger YAML and S3/Smithy paths. |
+| Local and release Compose, CI, D8 image security and B0 | Image export acceptance is recorded here. Running-container readiness, integrated data checks, current security disposition and release/CI proofs keep their existing owners. |
+
+| Preparation gate | Result |
+| --- | --- |
+| Source, format and command | The accepted build inputs and lock hashes matched. The two ignored probe files passed Prettier and pinned Node syntax. The ready check bound all 11 jobs to their export IDs and parsed each exact stdin program, exit 0. |
+| Focused host preparation | Eleven isolated owner probes passed using the installed runtime. They verified 132 selected package entry hashes and version bindings, 60 peer paths, ten constructors, nine generated clients/options and both bcrypt owners. The artifact plan binds 177 shipped source entries by hash, including the nine Protos files in their owners. |
+| Measured image drift and execution | The build already corrected the measured drift. The next proof checks the current tag identity and opens one read-only, network-disabled disposable container per accepted immutable image ID. The existing runtime probe checks compiled outputs and native Media font rendering. |
+| SQL, service state and security evidence | The compiled Prisma check constructs and disconnects a client with a synthetic URL. Live queries, readiness, image and dependency security, and final release proof remain under their existing gates. |
+| Handoff | The receipt seals 12 inputs. It runs each image once, with zero automatic retries and no added timeout. The build's logs and image IDs are part of the receipt. |
+
+**Packaged runtime proof consumed, exit 0.** The original PowerShell
+invocation is retained below.
+
+```powershell
+& 'C:\Users\asus\AppData\Roaming\fnm\node-versions\v24.22.2\installation\node.exe' '.\.ci-evidence\dependency-review\d8-packaging\2026-11-28\image-parity-preparation-wCXD8k\run-image-parity.mjs'
+```
+
+The receipt and probe logs are under `.ci-evidence/dependency-review/d8-packaging/2026-11-28/image-parity-preparation-wCXD8k/`.
+The accepted result is recorded below.
+
+### November28 D8 packaged runtime acceptance and image security
+
+Salar reported `image-parity_exit_code=0`. All 22 saved tag and probe
+stages exited 0. The eleven probe records and stdout logs match the
+accepted export IDs. Review confirmed 2,080 artifact hashes across the
+images, consistent compiled output from five shared packages and 132
+selected package bindings. The images retain 60 matching framework
+module paths, ten matching `RpcException` constructors, nine Prisma
+clients/options, two bcrypt owners and the Media font probe. The
+receipt and per-owner artifacts remain at `.ci-evidence/dependency-review/d8-packaging/2026-11-28/image-parity-preparation-wCXD8k/operator/`.
+
+| Consumer | Image security preparation |
+| --- | --- |
+| `package.json` and `scripts/backend.mjs` image security command | Reuse the backend Trivy runner, report sanitizer and severity policy for exactly the eleven accepted local image IDs. Check raw scan identity and package inventory before retaining its sanitized result. |
+| Trivy runtime and advisory database | Local Trivy 0.74.0 reports a November 4 database, with its November 5 next-update time already passed. Refresh one database in the named proof and record its metadata for the full sequential scan. |
+| `scripts/backend.test.mjs` image security cases and `.github/workflows/ci.yml` | Retain the current distinction between blocking findings and unfixed Debian exceptions. The local scan uses Trivy 0.74.0. The hosted job's version and its own evidence retain the recorded CI scope. |
+| Backend dependency audit and release readiness | The existing dependency report calls root `pnpm audit` and explicitly inventories Web for attribution. A scoped current dependency proof remains to be prepared under the Web exclusion. Running-service readiness, vendor image and release/CI evidence are separate pending items. |
+
+| Preparation gate | Result |
+| --- | --- |
+| Format, syntax and scope | Pinned Prettier and Node syntax passed, exit 0. The ready check matches all eleven scan targets with the current backend inventory and accepted export IDs. The operator receipt seals ten inputs. |
+| Focused policy and CLI | The four existing Trivy evidence, image selection, failure and Debian disposition cases passed, exit 0. The pinned native CLI accepted the scan flags in a missing-archive control and rejected the intentionally conflicting database flags. Both controls exited 1 as expected. The saved-log review exited 0 after correcting its expected conflict wording. |
+| Database and image evidence | The operator first verifies the eleven local tags against the exported IDs in Docker Desktop. One DB refresh records the new metadata and verifies its next-update time. The individual scans read that cache, use the accepted immutable IDs and bind the results to the exported digests and actual Debian/Node package inventories. Sanitized reports retain the existing policy and evidence format. [Trivy databases](https://trivy.dev/docs/latest/guide/configuration/db/) [Trivy image sources](https://trivy.dev/docs/latest/guide/target/container_image/) |
+| Actual SQL, live versions and release | The completed read-only parity proof establishes the packaged inputs. Current image vulnerability results, the scoped dependency check and running-service readiness remain pending. Previous D6/D7 SQL and host evidence retain their original scope. |
+| Handoff | Existing scanner and Docker context are used for one operator attempt, with zero automatic retries and no added timeout. The ready check passed with the installed Trivy 0.74.0, exit 0. |
+
+**Image security proof consumed, exit 1.** The original PowerShell
+invocation is retained below.
+
+```powershell
+& 'C:\Users\asus\AppData\Roaming\fnm\node-versions\v24.22.2\installation\node.exe' '.\.ci-evidence\dependency-review\d8-packaging\2026-11-28\image-security-preparation-6FoA7N\run-image-security.mjs'
+```
+
+The receipt, database metadata and scan evidence are under
+`.ci-evidence/dependency-review/d8-packaging/2026-11-28/image-security-preparation-6FoA7N/`. The next section records the blocking findings.
+
+### November28 D8 shared Debian runtime blockers
+
+Salar's image security gate exited 1. All eleven native scans and report
+stages exited 0 and bound to the accepted image IDs. The refreshed Trivy
+0.74.0 database was updated at 07:04:51 UTC on November 28. The eleven
+reports repeat the same seven fixable Debian records for three advisories.
+They also retain 34 unfixed Debian records per image under the existing
+policy. The counts 77 and 374 count records across images. The blocking
+records are all OS packages. The saved comparison is under
+`.ci-evidence/dependency-review/d8-packaging/2026-11-28/runtime-os-preparation-hzIqWL/runtime-os-review.json`.
+
+| Bookworm packages | Advisory and fixed version |
+| --- | --- |
+| `apt` and `libapt-pkg6.0` | CVE-2026-109518, 2.6.1 to 2.6.2. [Debian tracker](https://security-tracker.debian.org/tracker/CVE-2026-109518) [amd64 package](https://packages.debian.org/bookworm/libapt-pkg6.0) |
+| `libpam-modules`, `libpam-modules-bin`, `libpam-runtime` and `libpam0g` | CVE-2025-6020, 1.5.2-6+deb12u2 to 1.5.2-6+deb12u3. [Debian tracker](https://security-tracker.debian.org/tracker/CVE-2025-6020) [Bookworm runtime package](https://packages.debian.org/bookworm/libpam-runtime) |
+| `libzstd1` | CVE-2026-124851, 1.5.4+dfsg2-5 to 1.5.4+dfsg2-5+deb12u1. [Debian tracker](https://security-tracker.debian.org/tracker/CVE-2026-124851) [amd64 package](https://packages.debian.org/bookworm/libzstd1) |
+
+| Consumer | Correction and evidence |
+| --- | --- |
+| `docker/backend.Dockerfile` shared `runtime-base` and eleven final runtime stages | Add the seven existing Debian packages to the explicit APT transaction so Bookworm selects the fixed versions. Disable APT retries during this transaction while it upgrades the affected APT client. Require the index refresh to succeed. [APT advisory](https://security-tracker.debian.org/tracker/CVE-2026-109518) [Bookworm APT options](https://manpages.debian.org/bookworm/apt/apt-get.8.en.html) |
+| `scripts/backend.test.mjs` and `scripts/docker/benchmark-runtime-packaging.mjs` | Update the runtime APT assertion to cover the changed command and selected packages alongside the existing base packages. The packaging helper copies the existing runtime OS section for its comparison. Verify Docker COPY inputs and build-stage source fingerprints. |
+| `docker-bake.hcl`, local/release Compose and hosted CI | Their existing runtime targets inherit the shared APT change. Test the full graph inputs through one existing User target at a dedicated local tag. A successful candidate is required before replacing the audited eleven tags. |
+| Runtime parity and image security | Compare fixed Debian versions in the candidate. Reuse the earlier User artifact, framework and native probe and the existing Trivy policy. The previous image IDs retain their own artifact parity results. Scoped dependency security, live readiness and release evidence remain open. |
+
+The shared runtime installation now requests the seven Bookworm packages
+alongside the original runtime dependencies. APT runs noninteractively
+with retries disabled during the upgrade. The native pilot checks installed
+versions against Debian's fixed minimums. A prepared package version is
+pending until that evidence arrives.
+
+| Preparation gate | Result |
+| --- | --- |
+| Source and affected contracts | Of the 612 sealed context files, only `docker/backend.Dockerfile` changed. Its diff is confined to the runtime APT block. The 59 COPY inputs, Node base digests, application sources, contract files and wanted lock match the previous build. The accepted contract and Linux dependency-stage results retain their scope. |
+| Syntax, format and focused checks | POSIX shell syntax, Node syntax, Prettier and the source comparison passed, exit 0. Two runtime/CI wiring cases and the existing packaging template case passed, exit 0. The first direct template test invocation lacked `npm_execpath` and stopped at discovery. The pinned launcher proof corrected it. |
+| Native image drift and build decision | The old User tag is bound to an image with all seven vulnerable package versions. The candidate checks the native Bake plan and exports the existing User target under `nebulanv-d8-user-security:nov28-hziqwl`. The plan uses the full graph and warm cache. The old User tag's identity is verified after export. |
+| Actual dependency and artifact proof | The disposable candidate probe checks all seven installed Debian floors, the User compiled and shared artifacts and the earlier framework, Prisma and bcrypt results. Trivy binds its report to the candidate ID and uses the existing blocking/unfixed Debian rule. It uses the previous database while its recorded next-update time is in the future and refreshes once if needed. |
+| Handoff | The ready check passed, exit 0. One operator attempt with zero automatic retries and no added timeout. Review the native versions and Trivy result before preparing the grouped rebuild. |
+
+**User image pilot consumed, exit 0.** The original PowerShell invocation
+is retained below.
+
+```powershell
+& 'C:\Users\asus\AppData\Roaming\fnm\node-versions\v24.22.2\installation\node.exe' '.\.ci-evidence\dependency-review\d8-packaging\2026-11-28\runtime-os-preparation-hzIqWL\run-user-image-os-pilot.mjs'
+```
+
+The receipt and operator logs are under `.ci-evidence/dependency-review/d8-packaging/2026-11-28/runtime-os-preparation-hzIqWL/`.
+
+### November28 D8 Bookworm pilot acceptance and grouped rebuild
+
+Salar reported pilot exit 0. The saved BuildKit export and Trivy report
+both identify
+`sha256:d2bae5ad0eb8edcd2bc953bbc6ea32d50bdf14ba93a9e5dbc4521c4111371f8c`.
+The runtime step installed APT 2.6.2, the four PAM packages at
+1.5.2-6+deb12u3 and libzstd1 at 1.5.4+dfsg2-5+deb12u1. The full backend
+compiler graph was cached. The separate pilot tag's 124 artifact hashes,
+framework bindings, Prisma setup and bcrypt probe match the saved User
+baseline. Every pilot stage exited 0. Its scan recorded zero blockers
+and 34 unfixed Debian findings under the existing policy.
+
+| Preparation gate | Result |
+| --- | --- |
+| Source and consumers | The pilot receipt and hashes for all 612 context files match the current input set. The shared runtime APT section is the production change for this slice. Local/release/CI target wiring still consumes that section. The reviewed Node base and 59 COPY paths match the dependency-stage proof. |
+| Syntax, format and focused checks | The ignored runner passes Prettier and Node syntax. Its ready check parses all eleven exact in-image probe programs, exit 0. A pinned Node check of the embedded User version probe matched 17 recorded bindings. The runtime wiring, packaging template and scope-specific contract checks retain their sealed evidence. |
+| Measured drift and build plan | The previous eleven IDs all contain the seven fixable Debian records. The live guard verifies those tag identities before any export. The repository CLI's 11-target sequential plan matches the prior checked plan, exit 0. The verified warm graph and runtime APT layer are eligible for cache reuse. |
+| Runtime and final image security | Bind each export to its loaded ID, compare the seven Debian version floors and require one common package set. Recheck runtime package versions and compare the earlier per-owner files and native behavior in disposable probes. Run the existing Trivy policy on all eleven rebuilt IDs. Retain the common database freshness evidence and per-owner disposition. |
+| Handoff and remaining scope | The 26 sealed inputs and ready check pass, exit 0. The operator command runs once with zero automatic retries and no added timeout. Running-service readiness, SQL and the scoped dependency audit retain their existing pending scope. |
+
+**Grouped OS rebuild consumed, exit 1.** The original PowerShell
+invocation is retained below.
+
+```powershell
+& 'C:\Users\asus\AppData\Roaming\fnm\node-versions\v24.22.2\installation\node.exe' '.\.ci-evidence\dependency-review\d8-packaging\2026-11-28\runtime-os-rollout-BcvXqz\run-runtime-os-rollout.mjs'
+```
+
+The original tag IDs, plan, build log and failure result are under
+`.ci-evidence/dependency-review/d8-packaging/2026-11-28/runtime-os-rollout-BcvXqz/operator/`.
+
+### November28 D8 Gateway export recovery
+
+The grouped rebuild returned exit 1 after ten successful exports, with
+499.7 seconds recorded across those ten. Each successful build log
+matches its intended tag, retains the three export digests and shows the
+shared graph compiler layer cached. Gateway failed after resolving the
+Dockerfile frontend. Its log has no image export. The BuildKit record is
+`q701p784r2d6ikdetip0ms87z`. The compiled parity and scan stages did not
+run after this failure. All 612 prepared source hashes still match.
+
+The Desktop daemon answered its version request. The batched image
+inspection stalled, and the agent stopped its own read-only client
+after 179 seconds. A separate Gateway-only inspection reached
+`ETIMEDOUT` after 20 seconds. The current tag binding remains pending
+a responsive Docker image lookup. The initial BuildKit error and these
+reads establish where execution stopped. The available logs leave the
+cause of the frontend shutdown unresolved.
+
+| Preparation gate | Result |
+| --- | --- |
+| Source and consumers | The original sealed inputs and full source projection still match, exit 0. The recovery reuses the same Dockerfile, Bake target and full compiler graph. The original rollout receipt and build log are retained. |
+| Syntax and focused preparation | Prettier, pinned Node syntax and `--check-preparation` passed, exit 0. The recovery compares the original eleven-target receipt with the ten success exports and the one missing Gateway result. The already prepared runtime probe and Trivy policy stay sealed. |
+| Rebuild decision | The recovery binds each of the ten current tags to its successful export and requires Gateway's old ID. The native Bake print must select only Gateway with `BACKEND_BUILD_SERVICE=all`. It then issues one warm Gateway export and records all eleven IDs. |
+| Pending runtime and security | Reuse the existing artifact and native probes and Trivy policy across the accepted eleven IDs after the Gateway export. Image verification and current disposition depend on those actual results. Live service and scoped dependency security gates remain open. |
+| Handoff | Preparation exit 0. Execution awaits the Docker image lookup. The named attempt uses zero automatic retries and no added timeout. |
+
+**Gateway export recovery consumed, exit 1.** The original invocation
+is retained below.
+
+```powershell
+& 'C:\Users\asus\AppData\Roaming\fnm\node-versions\v24.22.2\installation\node.exe' '.\.ci-evidence\dependency-review\d8-packaging\2026-11-28\gateway-os-recovery-XAl99I\run-gateway-os-recovery.mjs'
+```
+
+The sealed partial build review, image lookup result and handoff are under
+`.ci-evidence/dependency-review/d8-packaging/2026-11-28/gateway-os-recovery-XAl99I/`.
+
+### November28 D8 Gateway recovery blocked at image lookup
+
+The saved first attempt ended at `user-service-pre-recovery-tag`, exit 1.
+Docker Desktop returned HTTP 500 from its Linux-engine API for
+`nebulanv-main-user-service:latest`. The repeated invocation exited 1 at
+`mkdir` with `EEXIST` because the original attempt had created `operator/`.
+Both stopped before the Gateway build. The first attempt's result and
+stdout/stderr remain in `operator/`. Gateway's earlier failed build
+reference and the ten completed export digests remain in the sealed
+partial rollout receipt.
+
+A fresh agent-owned read-only request for the same User image reached
+`ETIMEDOUT` with no native exit code or output. The Docker VM daemon log
+also recorded timeouts while starting container health checks. Current
+container health and tag bindings remain unverified. The API failure is
+confirmed and the underlying cause remains unresolved. The narrow lookup
+and daemon observations are in `docker-image-lookup-after-stop.json`.
+
+| Consumer or gate | Result |
+| --- | --- |
+| Original recovery runner, sealed plan and `operator/` | The runner's existing evidence directory guard prevented a second attempt. The first raw result has only the User pre-build lookup stage. The original receipt and probe inputs stay valid for preparation. |
+| Docker Desktop and retained image IDs | Restore the engine as an operator step. Confirm the User and Gateway tag lookups, then bind all eleven live tags to the saved digests before issuing a fresh handoff. Any tag drift requires a reviewed owner scope. |
+| Gateway Bake, runtime probes and Trivy | Pending Docker access. Keep the native Gateway-only selection, warm graph, all artifact/dependency assertions and the existing Trivy policy. The final scans and live readiness require their actual results. |
+
+Use **Troubleshoot → Restart Docker Desktop** once when a local service
+interruption is acceptable. After Desktop reports the engine is running,
+check the two tags in PowerShell. [Docker Desktop troubleshooting](https://docs.docker.com/desktop/troubleshoot-and-support/troubleshoot/)
+
+```powershell
+docker.exe --context desktop-linux image inspect --format '{{.Id}}|{{.Os}}|{{.Architecture}}' nebulanv-main-user-service:latest nebulanv-main-gateway:latest
+Write-Output "image-lookup_exit_code=$LASTEXITCODE"
+```
+
+### November28 D8 Gateway build handoff after Docker recovery
+
+Salar returned two complete User and Gateway inspections, both exit 0.
+The agent independently inspected all eleven tags on `desktop-linux`, exit 0.
+All are `linux/amd64`. The ten patched tags match the index digests in the
+partial rollout receipt, and Gateway retains its earlier ID. The native
+Bake print and named-pipe check passed, exit 0. The confirmed target is
+Gateway's runtime image with graph scope `all`, concurrency 1 and the
+existing cache configuration.
+
+| Consumer or preparation gate | Result |
+| --- | --- |
+| Evidence and runner | The prior attempt's exit 1 and HTTP 500 log are sealed in the fresh receipt. The byte-identical runner and two staged inputs are in a new directory. The 41 receipt inputs and all 612 source hashes match. The fresh run's evidence directory is available for its first attempt. |
+| `docker-bake.hcl`, `docker-compose.yml` and `docker/backend.Dockerfile` | Native dry-print selects only `gateway-runtime` for `nebulanv-main-gateway:latest`, with the full graph eligible for cache reuse. The runner repeats the tag and scope checks before building. |
+| Packaged artifacts, OS packages, framework and security | The runner reuses `scripts/docker/benchmark-runtime-packaging.mjs`, the packaged runtime details and `scripts/backend.mjs`'s Trivy policy. It binds the new Gateway export, rechecks the ten retained tags and requires their recorded artifact hashes, runtime bindings and all seven Debian version floors. Contract and source evidence retain their recorded scope. |
+| Handoff | Pinned Node syntax and `--check-preparation` passed, exit 0. One Salar-run attempt, zero automatic retries and no added timeout. The Gateway build, eleven runtime probes and eleven Trivy dispositions remain pending. Running-service readiness remains a separate proof. |
+
+**Gateway-only handoff consumed, exit 0.** The original command is
+retained below.
+
+```powershell
+& 'C:\Users\asus\AppData\Roaming\fnm\node-versions\v24.22.2\installation\node.exe' '.\.ci-evidence\dependency-review\d8-packaging\2026-11-28\gateway-os-resume-9Hq0zB\run-gateway-os-recovery.mjs'
+```
+
+The receipt, native preparation and operator results are under
+`.ci-evidence/dependency-review/d8-packaging/2026-11-28/gateway-os-resume-9Hq0zB/`.
+
+### November28 D8 patched local image acceptance
+
+Salar returned `d8-gateway-recovery_exit_code=0`. The saved operator
+result includes 59 successful native stages. Gateway exported under
+`sha256:67ce8a60f06a183bc3da51998ae22e346a248b659d4f5c5687c4c8f3c73b72c8`,
+with the full compiler graph served from cache. The ten other patched
+image IDs match their earlier exports and their pre-recovery tag lookups.
+The prior image IDs are retained in the before/after evidence.
+
+| Evidence | Verified result |
+| --- | --- |
+| Source and operator inputs | Rehashed all 41 receipt inputs and 612 sealed source files, exit 0. The new Gateway manifest, configuration and index digests match the BuildKit log. The saved post-build tags, runtime receipts and scan reports bind to the same eleven loaded image IDs. |
+| In-image runtime parity | All eleven disposable probes exited 0. The receipts match the prior 2,080 artifact hashes across the eleven owners and five shared packages, 160 direct runtime binding checks, 60 framework module paths and ten matching constructors. Nine Prisma 7.10.1 client/adapter probes, two bcrypt probes and the Media Sharp check retain their observed results. |
+| Debian runtime baseline | All eleven images contain APT and libapt-pkg 2.6.2, the four PAM packages at 1.5.2-6+deb12u3 and libzstd1 at 1.5.4+dfsg2-5+deb12u1. Against the original scan, the seven fixable package records for CVE-2025-6020, CVE-2026-109518 and CVE-2026-124851 are absent in each report. |
+| Trivy disposition | All eleven HIGH/CRITICAL vulnerability scans exited 0 with zero blockers. Each retained the same 34 unfixed Debian records, for 374 image occurrences. The saved database was updated at 2026-11-28T07:04:51.381284779Z and remained within its recorded update window during the scans. The deferred records retain production hardening ownership under the existing gate. |
+| Agent reconciliation | Evidence review exited 0. `acceptance-review.json` holds the accepted owner/image bindings, report and probe hashes, and original operator result digest. The stopped rollout, HTTP 500 guard and consumed attempt remain available as historical evidence. |
+
+The package audit is the next scoped D8 check. The existing
+`scan:dependencies:backend` entrypoint invokes a workspace-wide
+`pnpm audit --prod`, then separately inventories legacy Web for
+attribution. Its current CI wiring remains recorded. The saved D8 prune
+has seventeen importers comprising the root, eleven backend applications
+and five shared producers. Its source lock matches the current wanted
+lock at
+`9d9155d0a7540a8442b51290b83b895d06e03d6fa7748cb9318ffbec15fa53fe`.
+The pruned lock
+`3a646be1bdbc481218ad1784afbe0eadbbd1207b8c7f97093682e2bad7433f61`
+is the reviewed input candidate. Validate production reachability and
+owner attribution before the scoped advisory check. Retain separate
+evidence for standalone SDK and tooling consumers. Running-service
+readiness, backing-service recovery and current hosted/release evidence
+remain open.
+
+### November28 D8 backend production dependency audit
+
+The production layer in `docker/backend.Dockerfile` installs from the
+wanted lock with the eleven service filters, `--prod`,
+`--ignore-scripts` and `--frozen-lockfile`. The Gateway build log confirms
+that cached layer and its exact command. Pinned pnpm 10.17.1 selected
+eleven apps and five shared producers from the staged metadata, exit 0.
+The saved prune retains a seventeenth root importer. Traversal starts at
+the eleven production app roots and follows linked and injected shared
+projects, optional edges and exact peer-qualified snapshots.
+
+| Input or consumer | Reviewed evidence |
+| --- | --- |
+| Wanted lock, pruned lock and production metadata | The wanted lock and all sixteen app/shared manifests match the sealed image inputs. The root and fetch prune copies are byte-identical. The JSON metadata copy has a different serialization and identical parsed YAML. Every reachable snapshot and package resolution matches the wanted lock, including both injected Config peer contexts. |
+| Owner paths and runtime scope | Verified 413 reachable snapshot records and 409 exact registry package/version pairs across 385 package names. Retained a dependency path for each matching app owner and the eligible Linux/amd64/glibc paths separately. The scan includes all 23 additional platform alternatives. The standalone SDK and development tooling retain their own evidence scopes. |
+| Trivy scan coverage | Trivy 0.74.0 read the sealed local database updated 2026-11-28T07:04:51.381284779Z, within its update window. The scan uses an exact CycloneDX production inventory, offline mode, skip-update flags, empty config/ignore inputs and HIGH/CRITICAL severity. Both the scoped and unscoped npm controls detected known findings. The report returned every one of the 409 inventory identities. Trivy's generic third-party SBOM warning is retained. [SBOM scanning](https://trivy.dev/docs/latest/target/sbom/) [Advisory data sources](https://trivy.dev/docs/latest/guide/scanner/vulnerability/) |
+| Native lockfile cross-check | A separate offline Trivy filesystem scan of the verified prune reported the same 409 registry versions and two version-free injected workspace entries, Config and Protos. The package-set comparison and scan exited 0 with zero high or critical findings. [pnpm coverage](https://www.trivy.dev/docs/latest/guide/coverage/language/nodejs/) |
+| Audit outcome | Native scanner, controls, inventory and final review all exited 0. Zero high or critical findings. The saved result covers this production graph and database snapshot. The existing image scan disposition remains in the local image acceptance. |
+| Existing command and CI | `package.json` exposes `scan:dependencies:backend`. `scripts/backend.mjs` invokes workspace-wide pnpm audit and inventories legacy Web. `.github/workflows/ci.yml` uses that wrapper. The local proof runs against the verified production inventory. A scoped hosted audit entrypoint is a remaining B5/D10 consumer. |
+
+The inventory, scan inputs, controls, raw report and `audit-result.json`
+are under `.ci-evidence/dependency-review/d8-packaging/2026-11-28/backend-dependency-audit-yvjn2a/`.
+
+The read-only container inspection at 2026-11-28T13:03:37.079Z exited 0.
+All eleven expected backend containers exist in `nebulanv-main`, are exited
+with code 255 and reference earlier image IDs. Eight recorded the Seaweed
+Compose file set. Realm Auth, Tenant Authority and Gateway recorded the
+base Compose file. The observation is saved as
+`backend-container-observation.json`.
+
+The four-file Seaweed configuration rendered successfully for all eleven
+apps, exit 0, and selects their accepted image tags. The rendered
+environment entries match the old container values for those keys. The
+published ports and default network match across all eleven. Nine service
+hashes differ from the container labels. The base-only render matches the
+Realm Auth and Tenant Authority hashes and differs for Gateway. Compose
+2.39.4 excludes dependency ordering from the service hash, so changes in
+the dependency labels leave the hash differences unresolved. The saved
+redacted comparisons record the exact affected owners and field checks.
+[Compose service hash implementation](https://github.com/docker/compose/blob/v2.39.4/pkg/compose/hash.go)
+
+Docker returned `No such image` for all eleven images referenced by the
+stopped containers, exit 1. The separate pre-OS-patch D8 image lookup
+also returned exit 1, with zero of eleven IDs available by digest.
+This leaves the previous images' local rollback path unverified.
+Reconcile the Compose differences and recoverable rollback inputs before
+the scoped startup handoff. Current readiness remains pending.
+
+### November28 D8 local closeout and release handoff
+
+Local packaging closed on the eleven patched image IDs. The Gateway-only
+recovery, all runtime probes and the image gate exited 0. The probes
+matched 2,080 hashes, 160 direct runtime versions and nine Prisma bindings.
+The seven Debian package fixes are present in every image. Trivy recorded
+zero blockers and 34 unfixed Debian records per image under the existing
+policy. The backend production audit covered all 409 locked versions
+with zero high or critical findings, exit 0. The closeout rechecked the
+original result, 22 runtime/scan receipt hashes, audit report and wanted
+lock, exit 0.
+
+| Pending proof | Owner and preparation |
+| --- | --- |
+| Scoped startup and live behavior on the accepted IDs | B1/B2. Eleven older containers were stopped at the last observation. Reconcile the nine Compose hash differences, qualify backing-service and readiness checks and run only missing or invalidated live proofs. Keep the demo scanner limit. |
+| Fresh-machine Seaweed and demo setup | B3. Verify clean-environment selection and bootstrap with the prepared private storage inputs and the existing demo workflow. |
+| Recoverable image and data rollback | B4. Both sets of earlier image IDs returned zero successful Docker lookups. Establish a usable rollback source and verify the image archive round trip, database and object/filer recovery. Preserve the retained MinIO data. |
+| Hosted selection and security | B5 with D10 for command ownership. Review the unfiltered frozen install, workspace dependency audit, Web test and wildcard e2e wiring under the exclusion. Current hosted proof and publication remain pending. |
+
+D9 proceeds with canonical documentation. D12 retains the maintenance
+sign-off and required dispositions. B0 retains release acceptance.
+
+### November28 D9 canonical documentation reconciliation
+
+The active scope is the repository entrypoints, setup and index, and the
+operational, architecture, service and package notes that describe the
+maintenance inputs. The initial local link review covered 38 documents
+and 324 links. It found the missing maintenance D8 bookmark in the adopted
+roadmap. The matched commands and claims are reviewed against the exact
+owners below.
+
+| Documentation owner | Source and disposition |
+| --- | --- |
+| `README.md`, `Setup.md` and `docs/README.md` | Use `package.json`, `.node-version`, the backend inventory and the D8 receipts for the active setup and acceptance. Preserve the project's future vision and label the replacement admin as a separate F7/D3 plan. |
+| `docs/current-focus.md`, `AI_CONTEXT.md` and `TODO-ALTERNATIVE.md` | Keep immediate work, compact session context and phase order in their existing owners. Link D8 evidence and B0 carryover. Preserve older roadmaps, compatibility anchors and dated acceptance. |
+| Boot, Docker, deployment and testing guides | Check `docker/backend.Dockerfile`, `docker-compose.yml`, `docker-compose.release.yml`, `scripts/backend.mjs` and `.github/workflows/ci.yml`. Describe current commands and prerequisites, flag Web-inclusive wrappers, and retain the difference between dated proofs and live readiness. |
+| Service and package notes | Use the nine-owner D7 and D8 receipts and installed D5/D6 contracts. Preserve individual owner results, dormant F4 architecture and the demo-only D4 deferral. |
+
+The canonical documentation reconciliation is accepted. README describes
+the eleven-service backend and keeps the replacement admin's architecture
+and reuse decisions in the later F7/D3 plan. Setup and the Auth/User READMEs
+point to the selected workspace install and repository deployment flow.
+The boot, testing and contract notes use the verified backend entrypoints
+and mark the broader hosted callers as pending work. The storage and
+release notes identify the accepted prepared topology and current B0 limits.
+
+The nine Prisma service notes retain their dated preparation details and
+link to D7 host/native acceptance and D8 image parity. The Protos and
+gRPC Auth notes link the accepted generator and framework cohorts. The
+current checklist owns open execution. The dated reports retain the
+migration, storage move, native checks and supply/rollback history.
+
+| Check | Result |
+| --- | --- |
+| Local navigation and anchors | Reviewed 38 documents and 383 local links, exit 0. The roadmap's D8 anchor now resolves. Older Setup and Seaweed bookmarks remain available. The legacy Web link remains an archive pointer. |
+| Documented entrypoints and runtime map | 84 command references match their manifests. All 11 default HTTP/gRPC rows match the backend inventory. The Node and pnpm pins and release script paths match, exit 0. |
+| Scope and evidence continuity | The wanted lock matches the accepted D8 audit. The checklist retains all six open B0 work items and D4's demo-only disposition. The checked-in CI still has four callers requiring scope review, owned by D10/B5. The local diff check passed, exit 0. |
+
+D10 starts with the hosted selection and existing command ownership
+follow-ups. B0 retains the actual startup, recovery and hosted results.
+
+### November30 D10 CI workspace scope
+
+At 15:55 Tehran time, read-only Docker inspection exited 0. PostgreSQL,
+the two in-scope Redis containers and Seaweed reported healthy. MinIO
+was stopped. All eleven app containers were stopped with exit 255
+and reference IDs older than the accepted D8 images. B1/B4 still own
+scoped startup, the nine Compose differences and rollback.
+
+The confirmed CI scope defect is four Web-inclusive entrypoints across
+the two jobs. Begin with selection in the frozen install and backend e2e
+dispatch, and move the explicit Web test outside the active backend lane.
+The pinned pnpm 10.17.1 read-only selector proof matched the prior
+18-project install receipt. The selected lock closure contains
+1145 snapshots, with all reached workspace links
+and directory packages inside the backend selection. The e2e selector
+matches eleven app names. Eight declare the existing `test:e2e` script.
+
+| Consumer | Preparation and verification |
+| --- | --- |
+| `package.json`, `scripts/backend.mjs`, `.github/workflows/ci.yml` | Route both frozen installs through the existing pnpm invocation in the backend tool. Select the root, each app from `backendServices`, and the shared package workspace. Preserve the frozen lock, lifecycle policy and original CI cache inputs. |
+| Root `test:e2e` and the live CI step | Keep the source build prerequisite, serial pnpm dispatch and `--if-present`. Derive only the eleven app filters from the backend inventory. Preserve each of the eight test scripts, Jest configs and fixtures. |
+| Legacy compatibility alias and `scripts/backend.test.mjs` | Keep the standalone Web alias, shift the hosted assertion to require only eligible backend testing, and retain the CI evidence/cache/quality checks. Verify exact commands and failed-child exits with the existing injected runner and a synthetic pinned-pnpm run. |
+| `scan:dependencies:backend`, CI report artifact and tests | The pinned audit walker starts at every importer in the wanted lock, and the wrapper separately runs an explicit Web inventory. Filters on the command do not provide a scoped audit. D10 retains this gate for a separate scope correction before B5. |
+| Docker graph, shared clients and preparation | The Docker recipe copies the root manifest and backend tool. The accepted D8 image receipts retain their exact dated input hashes. B5 owns packaged proof for later build inputs. The service/contract inputs and standalone preflight fixtures retain their D6 evidence. |
+| `Setup.md`, `docs/architecture/testing-and-health.md`, `docs/services/gateway.md` | Point the active paths to the selected install and e2e entrypoints. Record the remaining audit blocker and preserve historical test receipts. |
+
+The selector and container receipts are in
+`.ci-evidence/dependency-review/d10-tooling/2026-11-30/ci-workspace-scope-R8bsbK/`.
+
+#### Focused implementation checks
+
+Both CI jobs call `pnpm install:backend`. The backend runner selects the
+root, eleven app owners and six shared projects before the frozen install.
+The root e2e entrypoint still builds first and dispatches serially to the
+eight owners with an e2e script. The explicit Web test step is outside
+the backend job. The legacy command remains available as a standalone
+entrypoint.
+
+| Gate | Result |
+| --- | --- |
+| Source and test preparation | Node syntax and Prettier checks on the changed source, test, manifest and workflow passed, exit 0. The scoped Git whitespace check passed, exit 0. |
+| Focused tooling checks | All ten selected registration, workflow, dispatch and policy/report tests passed, exit 0, including with `CI=true` and `GITHUB_ACTIONS=true`. Node emitted the existing module-type warning for `packages/config/src/clamav-maintenance.ts`. |
+| Native fixture | pnpm 10.17.1 ran eight unique synthetic suites after the build and forwarded `--runInBand`, exit 0. The excluded marker stayed absent. A deliberate build exit 27 dispatched zero suites. A deliberate child failure returned root exit 1. pnpm finished three unique eligible tasks in that scenario, and the fixture checked the membership and failure label. |
+| Installed dependency policy | Exit 0 for 18 projects, 60 matching module paths and ten matching `RpcException` constructors. The wanted lock SHA-256 remains `9d9155d0a7540a8442b51290b83b895d06e03d6fa7748cb9318ffbec15fa53fe`. |
+| Affected contracts and packaged inputs | This patch changes command selection. Existing suite files, test configs, runtime dependency declarations, Gateway contracts, proto inputs and generated clients retain their prior evidence. The Docker recipe copies the changed root manifest and backend runner. B5 owns fresh packaged verification on the later inputs. |
+
+The native dispatch receipt is
+`final-runtime-nJKhnm/native-e2e-result.json`. The native selection proves
+the matched projects, and the synthetic run proves CLI dispatch and
+failure propagation. Fresh hosted install, live e2e and package builds
+remain pending at B5.
+
+#### Dependency audit input proof
+
+Pinned pnpm derives its audit tree from every importer in the lock fed to
+the command. Its HTTP path is `/-/npm/v1/security/audits`. Synthetic empty
+requests to that path and npm's bulk advisory path returned HTTP 200.
+Those requests used empty fixture payloads and measured reachability.
+
+A separate local receiver captured one `pnpm audit --prod --json`
+request from a disposable metadata copy of the accepted D8 prune. Both
+the wanted and pruned lock hashes matched the D8 receipt. Pinned pnpm
+exited 0. The request held the 17 expected root/app/shared importers and
+all 409 D8 production package/version pairs. The coverage comparison
+exited 0 with zero missing or extra versions. The receiver supplied a
+synthetic response and the package data stayed local. The result is in
+`pnpm-audit-loopback-coverage.json`.
+
+This proves the existing scanner accepts the scoped input with the
+required package coverage. D10 still owns wiring a current scoped graph
+into `scan:dependencies:backend` and preserving runtime attribution,
+blocking unknown findings and the `backend-dependencies.json` artifact.
+Treat the current hosted workflow as preparation pending that correction.
+B5 retains the actual fresh CI result. D8's dated advisory and image
+receipts retain their existing scope.
+
+### November30 D10 scoped dependency audit handoff
+
+The confirmed defect is audit input ownership. Pnpm 10.17.1 recursively
+walks the importers in the lock it reads, and the existing wrapper also
+selects a Web inventory. The accepted D8 prune already supplies the
+required 409 production versions. An empty fixture POST to npm's pinned
+audit endpoint returned HTTP 200 with the expected JSON fields. The
+implementation uses Turbo 2.9.14 and the existing backend prune to
+prepare current metadata, then runs pnpm audit in that scope.
+
+| Exact consumer | Required disposition and verification |
+| --- | --- |
+| `scripts/backend.mjs` security/dependencies dispatch and `generateBackendDependencyReport` | Stage the scoped graph, check the importer and injected directory ownership, and execute one production audit from the staged metadata. Keep backend installed-path attribution and the fail-closed HIGH/CRITICAL policy. Active classification treats unrecognized paths as unresolved, including unexpected excluded-owner results. |
+| `scripts/docker/backend-build-graph.mjs` `prepareGraph`, `selectedGraph` and partitioned JSON lock | Reuse the existing pruner and its corrected injected workspace records. Pass in the existing pnpm runner for native Turbo dispatch. Leave Docker's fetch, offline install and runtime commands with their current inputs. |
+| `scripts/check-backend-dependency-policy.mjs` lock reader and policy CLI | Share the existing installed-tool YAML reader for the staged scope check. Validate the actual installed owner paths and exception identities with the unchanged policy checks. |
+| `scripts/backend.test.mjs` report, classification, and CI policy tests | Preserve the historical attribution fixtures and report fields. Check exact audit and inventory invocation paths, blocking runtime/unresolved responses, invalid responses, and valid empty responses. Verify the actual CLI using a loopback registry with the 409-version D8 set as the comparison. |
+| `package.json` `scan:dependencies:backend` and `.github/workflows/ci.yml` scan and upload | Keep the command name, scanner purpose and `.security-reports/backend-dependencies.json` artifact. The fresh hosted result remains B5-owned. |
+| `docs/architecture/testing-and-health.md`, `docs/current-focus.md`, `AI_CONTEXT.md` | Record the current caller and prerequisites. Retain the dated audit evidence and separately track the real scoped registry result. |
+| `docker/backend.Dockerfile` and service/contract owners | The image recipe copies `backend.mjs`. This edit changes the host audit branch only. Service declarations, the wanted lock, runtime source, wire/generated contracts, configurations and fixtures preserve their prior evidence. B5 owns packaged verification on the later source inputs. |
+
+The first native probe tried to prune the checkout and exited 1 on
+Windows error 1314 before sending a request. It remains in
+`scoped-audit-native-YsWIoL/`. The corrected path copies the selected
+package manifests and the root metadata into a new owned workspace,
+along with the Prisma schema files required by the existing pruner.
+Turbo reads that workspace, and the audit reads its verified JSON
+partition. The output importer set and injected directory owners must
+match the selected graph. The scoped lock directory takes precedence
+over inherited pnpm settings for the audit alone.
+
+| Preparation gate | Checked result |
+| --- | --- |
+| Native payload scope | The corrected Windows run used Node 24.22.2, pnpm 10.17.1 and Turbo 2.9.14. Each captured request matched all 17 staged importers and all 409 expected D8 package/version pairs. The three comparisons and fixture returned exit 0. |
+| Clean and blocking results | The clean response returned exit 0 and the existing report shape. A synthetic HIGH result was attributed to an installed backend runtime path, preserved the report and returned exit 1. A synthetic HTTP 503 returned exit 1 with exactly one request and no fresh report. Temporary backend audit workspaces were removed in all three cases. |
+| Source and installed policy | Syntax and Prettier each exited 0. The 13 focused tooling tests with hosted flags passed, exit 0, including the installed graph policy and existing classification regressions. The existing ClamAV module-type warning remained visible. |
+| Launch and registry | The actual `fnm exec --using=24.22.2 pnpm.cmd run` lifecycle fixture passed, exit 0, and supplied `npm_execpath` for Node 24.22.2 and pnpm 10.17.1. The PowerShell handoff parsed, exit 0. Pinned configuration resolved the public npm registry, exit 0, and the empty public probe confirmed the expected JSON shape. |
+| Consumer review and preserved inputs | The root command and hosted gate retain their original names and report path. The wanted lock hash matched D8 after every native case. The temporary copy and loopback fixture use the existing graph and schemas. The database, images, generated contracts and app runtime behavior retain their owned D6–D8/B0 proofs. |
+
+**Readiness** `READY FOR NAMED PROOF`. The only prepared operator run is
+the live scoped `scan:dependencies:backend` gate. The script checks 36
+sealed inputs, invokes the pinned launch once with zero automatic retries
+and preserves the exit, log and any fresh report. A clean registry result
+exits 0, and a blocking or failed query exits nonzero. This is the first
+real advisory result for the scoped hosted entrypoint. Record it
+separately from the loopback fixture. Hosted CI remains B5-owned.
+
+Evidence and PowerShell handoff are under
+`.ci-evidence/dependency-review/d10-tooling/2026-11-30/ci-workspace-scope-R8bsbK/scoped-audit-native-sq2e9W/`.
+
+#### Live operator audit acceptance
+
+The named operator run completed at 16:53 Tehran time on November 30.
+The preserved exit record is 0. The fresh JSON matches the canonical
+report byte for byte and contains zero HIGH, CRITICAL or unresolved
+findings. Its SHA-256 is
+`ad05fa1d198f1b6d148acd7584729dfdc45181a0bb646648ea1df302a05ba704`.
+All 36 sealed inputs still matched at review. The PowerShell
+`NativeCommandError` line wraps Turbo's version banner on stderr.
+The same log records the selected backend prune and the successful gate.
+
+The accepted local result is specific to this graph and registry response.
+B5 retains the fresh hosted workflow proof. The operator log, fresh and
+previous reports, and exit record are in `.ci-evidence/dependency-review/d10-tooling/2026-11-30/ci-workspace-scope-R8bsbK/scoped-audit-native-sq2e9W/operator/`.
+
+### November30 D10 owned dist cleanup commands
+
+The confirmed defect is six declared `clean` scripts pointing to
+`rimraf dist` with zero owner or root shims and no dependency declaration.
+The lock contains an inactive override and no resolved rimraf package.
+Each of the six build configurations emits to the owner's `dist`.
+Route the existing scripts through the Node backend tool. Resolve the
+package cwd and the fixed output path before deletion. Require an
+approved owner and a real `dist` directory, and accept a missing output.
+
+| Exact consumer | Required disposition and verification |
+| --- | --- |
+| `apps/gateway/package.json`, `apps/gateway/tsconfig.json` | Clean the Nest build's `dist` only. Retain `nest build` and its existing Docker copy source. |
+| `packages/api-client/package.json`, `packages/api-client/tsconfig.json` | Clean the standalone SDK's `dist` only. Preserve clients, exports and the documented compiler workflow. |
+| `packages/clients/package.json`, `packages/clients/tsconfig.json` and `packages/config/package.json`, `packages/config/tsconfig.json` | Keep the TypeScript build outputs and all authored files. The normal package command removes only the current owner's compiler directory. |
+| `packages/grpc-auth/package.json`, `packages/grpc-auth/tsconfig.json` and `packages/protos/package.json`, `packages/protos/tsconfig.json` | Keep `dist` as the output target. Preserve proto schemas, generated source and existing generator/compiler commands. |
+| `scripts/backend.mjs`, `scripts/backend.test.mjs` | Use the existing backend CLI for the six registrations. Verify owner, output and argument rejection, link boundaries, and the missing-output case. Exercise the six registered commands in a disposable fixture. |
+| `docker/backend.Dockerfile`, `turbo.json`, `.github/workflows/ci.yml`, `scripts/docker/backend-build-graph.mjs` | Current build and packaging calls use `build`, and the injected copy helper owns its independent virtual-store refresh. Keep the COPY list, build tasks, CI and packaged artifact checks. Packaged verification on the later inputs remains B5-owned. |
+| `package.json`, `pnpm-lock.yaml`, live audit and `docs/current-focus.md` | Keep dependency resolutions and the dormant override. Record the cleanup boundary and fixture result. The command-only changes retain the reviewed production dependency graph. Actual owner-output cleanup requires a separately scoped operator action. |
+
+The six existing scripts now call the Node backend CLI. The guard checks
+the package owner and resolved output before removing the fixed `dist`
+directory. A file, junction or caller-supplied path is rejected. A
+missing directory succeeds. The focused run passed 14 tests, exit 0,
+including the negative ownership and link cases. Pinned pnpm dispatched
+all six actual registrations in a disposable workspace, exit 0. A
+separate traversal argument exited 1 and preserved both directories.
+Authored source, the Protos generated-source fixture and the nested-link
+destination all survived. Format and syntax passed, exit 0.
+
+The native command logs and receipt are under
+`.ci-evidence/dependency-review/d10-tooling/2026-11-30/clean-dist-native-J3nWOb/`.
+Real package outputs were outside this proof. B5 owns verification of
+future packaged inputs.
+
+### November30 D10 Windows Protos launcher
+
+The confirmed defect is the Windows `shell: true` launcher with an
+argument array. A control using the installed `protoc.CMD` generated all
+nine schemas at an ordinary path with DEP0190 and exit 0. The same code
+and installed shims failed at a path containing spaces, exit 1. Node
+documents this argument handling for Windows command scripts.
+[Node 24.22.2 child process documentation](https://nodejs.org/download/release/v24.22.2/docs/api/child_process.html#spawning-bat-and-cmd-files-on-windows)
+
+The installed `protoc@36.2.0` shim dispatches the package's declared
+`bin.protoc` Node entrypoint. That entrypoint selects and spawns the
+native compiler. Launch it with the current Node executable and an
+argument array on Windows. Preserve the installed ts-proto `.CMD`
+plugin, and compare the resulting ten generated files to the control.
+
+| Exact consumer | Required disposition and verification |
+| --- | --- |
+| `packages/protos/scripts/generate.mjs`, installed `protoc.CMD`, `protoc/package.json` and `protoc-gen-ts_proto.CMD` | Change the Windows parent launch only. Keep the pinned native compiler, plugin shim, options, include arguments, inventory validation and check-only cleanup. Compare ordinary and spaced paths with the actual shims. |
+| `packages/protos/package.json`, `packages/protos/turbo.json`, root `proto:gen` and `proto:check` | Keep the existing package entrypoints and build outputs. Run the normal isolated check with the actual launcher and pinned tooling. |
+| Root `test:preflight`, Gateway RPC/OpenAPI contracts, exported client and `packages/protos/index.ts` | Verify generated inventory and byte parity against the old launcher before drawing a compatibility conclusion. Schemas, options, versions and consumer contracts retain their current evidence when the bytes match. |
+| `.github/workflows/ci.yml`, `docker/backend.Dockerfile`, `scripts/docker/backend-build-graph.test.mjs` | Existing Linux and graph commands keep their current launcher and fixture structure. B5 owns the fresh hosted/packaged proof on the later inputs. |
+| `docs/packages/protos.md`, `docs/current-focus.md`, `AI_CONTEXT.md` | Record the confirmed Windows behavior, the exact scope of the native check and the remaining owner-run proof. |
+
+The Windows launcher now resolves `bin.protoc` from the installed
+package and passes the original arguments directly to Node. The
+spaced-path fixture completed on Windows with deprecations set to
+throw, exit 0. It generated all nine schemas and the registry. All
+ten file hashes matched the ordinary-path `protoc.CMD` control.
+The registered `pnpm proto:check` passed from the checkout, exit 0.
+The local launcher check preserves the compiled and contract evidence
+for the identical generated inputs. B5 owns the fresh hosted and
+packaged results. Provider versions and graph resolutions remain the
+ones recorded in D6/D8.
+
+The baseline failure, successful candidate, ten hashes and package
+command log are under
+`.ci-evidence/dependency-review/d10-tooling/2026-11-30/windows-proto-KzpcqA/`.
+
+#### Local tooling dispositions
+
+| Reviewed area | Disposition |
+| --- | --- |
+| Root override policy and wanted lock | Retain the recorded `fstream`, `inflight` and `rimraf` policies as dormant. All three entries are present in the overrides and have zero resolved package records in the wanted lock, exit 0. Revisit any returning parent with its actual edge and the existing D6 compatibility review. |
+| Auth lint-toolchain ownership | Fourteen exact ESLint config paths resolve borrowed modules through `apps/auth-service/package.json`, including the root configuration used by Gateway. The named installed TypeScript ESLint 8.73.0 and Prettier plugin resolution checks passed, exit 0. Retain Auth ownership and the existing per-owner configs. |
+| Active commands and data ownership | Root `db:prepare`, migration checks, backup/restore, CI failure evidence, demo seed/verify/reset and the contract checks still point to present backend, demo, DB verifier and Protos scripts. CI retains its original relevant callers and artifacts. Each command keeps its existing operator and proof boundary. |
+| Scope of local acceptance | The registered cleanup and Protos commands passed with native inputs and scoped fixtures. D10 local preparation is complete. D11 owns the read-only artifact inventory and B5 owns the fresh hosted proof. |
+
+One Windows-quoted search ran wider than intended during ownership
+tracing. Its output was discarded. The dispositions use the separate
+named-file and installed-resolution checks.
+
+### November30 D11 workspace artifact inventory
+
+The scoped inventory finished at 17:25 Tehran time with **4,444,694,415
+logical bytes across 46,767 files**, exit 0. D: reported 794,528,096,256
+bytes available during the scan. The first PowerShell enumeration
+reported 55 traversal errors. The extended-path Windows metadata pass
+counted 849 more files and completed with zero errors. It skipped 1,988
+directory reparse points and 80 protected or excluded entries. File
+lengths measure path totals. Actual allocator and free-space changes
+require a post-action measurement.
+
+The inventory covers the existing evidence and report folders, root
+artifacts, two host Turbo cache scopes and approved backend outputs.
+It uses file metadata for these paths and skips Web trees, private
+state, the live dependency installation and junction targets. Known
+Seaweed archive checksum receipts supplied the recorded identity
+comparison. Docker engine usage and current container/image recovery
+assets are separate B4/D11 measurements.
+
+| Measured class | Logical bytes | Disposition, owner and retention budget |
+| --- | ---: | --- |
+| Evidence folders | 3,935,688,170 | Keep one complete raw receipt set per accepted proof and the relevant failure evidence through D12/B0. The originating phase owns its sealed inputs, runner, report and commands for reproduction. The subgroups below are part of this total. |
+| Generated Protos/Prisma outputs | 463,133,498 | Keep current generated inputs and retained recovery copies with their owners. Nineteen measured paths include the existing layouts. Reproduce from the same schema, lock and registered generation command before any owner-specific rotation. |
+| Host Turbo caches | 29,388,796 | Keep both measured host cache scopes warm. B5's 1 GiB hosted upload guard applies to `.turbo/cache`. D11 retains the existing cache policy. |
+| Backend `dist` outputs | 9,316,932 | Keep the current compiler output for each of 17 package/app owners. A later build can regenerate that owner's output. D10 proved the six guarded cleanup commands on disposable inputs. |
+| Canonical security reports | 5,736,736 | Keep the 19 current reports under `.security-reports`. The owning gate writes its current report and retains accepted historical reports with their proof under `.ci-evidence`. |
+| Root and transient logs | 1,430,283 | For routine logs, retain the current attempt and first relevant failure per active proof. Put future command logs under the existing ignored evidence path. Accepted proof logs remain with their receipts. The separate hosted artifact retention is 14 days. |
+
+| Large evidence subgroup | Logical bytes | Retention decision |
+| --- | ---: | --- |
+| D8 `image-security-preparation-6FoA7N/operator/trivy-cache` | 1,854,115,991 | Keep the dated scan database with its replay inputs and report hashes through D12/B0 security review. The D8 image and production dependency results record this database snapshot. A later registry refresh produces a new dated proof. |
+| Seaweed hosted and release `image.tar.gz` files | 626,004,906 | Keep both received archive inputs through B4. Each file is 313,002,453 bytes. They have distinct filesystem identities and the same SHA-256 in their saved receipts, `6ddc676c6f1b1ef6802f8108f2132b9f4775b5904a6f110110f34ac7819a06c6`. B4 owns verified retrieval and the eventual canonical recovery set. |
+| D7 Prisma pilot `node_modules` | 328,453,907 | Hold the exact pilot environment and native receipts. The documented pilot install and proof own re-creation. The subtree contains 381 skipped reparse directories. A future target review must preserve their destinations. |
+| D5 paired lint resolver `cache` | 322,793,835 | First retirement candidate, limited to the measured cache child. Keep the fixture manifest, lock, authoring commands, registry evidence and linked acceptance receipts. |
+| D5 Babel resolver `cache` | 322,818,474 | First retirement candidate, with the same scope and proof holds. Both targets contain a fixture-local `pnpm` cache. The D5 resolver runs used isolated metadata workspaces. The two cache paths have zero traversal errors, zero reparse entries and no exact-path references in maintained package, CI, scripts or docs. |
+
+The two D5 candidates total **645,612,309 logical bytes** across 1,984
+files. The exact `cache` children are listed in `largest-components.json`.
+Both use the `pnpm/metadata-v1.3/registry.npmjs.org` layout. Each parent
+still has its manifest and wanted lock. The owner review confirmed that
+the paired lint and Babel fixtures prepared metadata, followed by separate
+accepted frozen-link and installed proofs. The retained fixture input and
+proof siblings supply that evidence. The documented pinned resolver can
+repopulate scratch metadata for a later proof.
+The approval boundary covers these two recorded cache paths only. The
+approved 40 GiB BuildKit target and B4 rollback image, MinIO and
+persistent-data holds remain in force.
+
+The initial receipt, complete inventory, grouped measurements and
+metadata-only measurement script are under `.ci-evidence/dependency-review/d11-retention/2026-11-30/`. The script accepts
+a fresh output path for remeasurement and protects existing receipts.
+The approved removal and remaining-state check are recorded below.
+
+### November30 D11 approved D5 cache removal
+
+Salar authorized the two exact fixture cache directories. Before the
+action, both cache paths matched the recorded 992-file inventory and
+logical sizes. PowerShell checked each absolute path and ancestor and
+found only ordinary directories and public registry metadata in the
+targets. Execution policy rejected the original compound command before
+it ran. The verified literal-path removal completed at 17:52 Tehran
+time, exit 0. Both cache paths were absent afterward.
+
+| Measurement | Before | After | Difference |
+| --- | ---: | ---: | ---: |
+| Files in the measured workspace scope | 46,767 | 44,783 | 1,984 removed |
+| Logical bytes in the measured workspace scope | 4,444,694,415 | 3,799,082,106 | 645,612,309 removed |
+| D: available bytes measured around removal | 794,526,965,760 | 795,176,202,240 | 649,236,480 available bytes gained |
+
+The post-removal scan exited 0 with zero traversal errors. It counted
+all 1,988 previously skipped reparse directories again. Both fixture
+manifests and lockfiles, two accepted D5 proof files, the dated
+Trivy cache directory and both Seaweed archives matched their preflight
+metadata. The observed disk gain was 619.16 MiB.
+
+The guarded preflight and action receipt are in
+`.ci-evidence/dependency-review/d11-retention/2026-11-30/d5-cache-removal.json`. The remeasurement is in
+`workspace-inventory-after-removal.json` in the same directory.
+
+**November 30 session checkpoint.** D11's approved workspace cleanup is
+accepted. Resume at D12 maintenance ledger reconciliation. B4 retains
+the recovery holds, D11 records the BuildKit budget and B5 retains the
+pending hosted proof.
+
+### December5 D12 maintenance ledger reconciliation
+
+D12 is accepted as local evidence reconciliation for the root, eleven backend
+applications and six shared packages. The accepted images are available locally.
+Release, live readiness and current hosted verification continue under
+[B0](2026-10-31-b0-release-evidence.md). The working baseline is
+`agent/f2-quality-reproducibility` at `e68ea24a529dad9a99104be9a75e038475786345`.
+
+| Input slice | December 5 verification and disposition |
+| --- | --- |
+| Root and 17 selected owner manifests | The normalized lock comparison checked 529 specifiers and 484 resolved ranges, exit 0. No selected manifest or stored importer mismatches remain. The first comparison exited 1 because it treated eleven automatically installed peers and grpc-auth's production/dev `jsonwebtoken` declaration as extra lock specifiers. The corrected comparison follows pnpm 10.17.1's manifest normalization. |
+| Wanted and stored pnpm locks | Wanted SHA-256 `9d9155d0a7540a8442b51290b83b895d06e03d6fa7748cb9318ffbec15fa53fe` matches the accepted D8 input. Stored SHA-256 `5bc0b84737db7bd46b694244db3ca8166575017ec98fec6e08ce7de48040bab9` matches the final D6 receipt. The recorded retained snapshot differences coexist with matching scoped importers and installed bindings. |
+| Installed framework policy | A fresh pinned Node process verified 18 projects, ten `RpcException` constructors and 60 module paths, exit 0, with zero issues. The related test and native evidence stays scoped to its original execution. |
+| D8 source and D10 CI seals | Compared 612 exact D8 source inputs. The ten later inputs are root `package.json`, `apps/gateway/package.json`, `apps/{auth-service,user-service}/README.md`, `packages/{clients,config,grpc-auth,protos}/package.json`, `packages/protos/scripts/generate.mjs` and `scripts/backend.mjs`. They carry D9 documentation and D10 command/launcher changes. The workflow seal matches D10. D10's native generation and scoped caller proofs cover the later tooling inputs. B5 owns current-snapshot packaged and hosted verification. |
+| Image availability and startup | All eleven tags still resolve to their accepted November 28 image IDs, exit 0. The eleven older containers remained stopped. The Compose recheck and rollback blocker are recorded in the [B1 startup preparation](2026-10-31-b0-release-evidence.md#december-5-startup-preparation). |
+
+The December 5 read-only receipts are under
+`.ci-evidence/dependency-review/d12-closeout/2026-12-05/`.
+`ledger-inputs-verified.json` contains the exact scoped owners, ranges, tooling
+versions and source comparison. `ledger-inputs.json` preserves the initial
+checker result. `installed-policy.json` preserves the fresh installed check.
+
+| Maintenance cohort | Evidence carried forward |
+| --- | --- |
+| D1 inventory and D2 Joi/advisory attribution | The initial inventories and local Joi 18.3.1 acceptance are dated baselines. December 5 verifies the adopted 18-project manifest/lock scope. The historical Web findings retain their separate replacement ownership. |
+| D3 Node and infrastructure | Keep Node 24.22.2, pnpm 10.17.1 and Turbo 2.9.14 with the verified Windows native, prune, cache-restoration and injected-build inputs. D8 covers the recorded Linux images. Any later toolchain revision reopens the relevant ABI, frozen-install, build-graph and native launcher checks. D4 retains the recorded PostgreSQL 18.6, Redis and Seaweed evidence and the scanner disposition below. |
+| D5 compiler, lint/test and C1 | Keep TypeScript 6.0.3, ts-jest 29.4.15, Jest 30.5.2, TypeScript ESLint 8.73.0 and ESLint 10.15.0. The fresh installed peer check passes. The ts-jest peer is `>=4.3 <7` and the TypeScript ESLint peer is `>=4.8.4 <6.1.0`. Review TypeScript 7 when both owners support it, then prove the compiler, test and typed-lint callers together. Preserve the 15 uncached source builds, cache fixture, Windows watch and original host tests at their recorded inputs. The [D5 closure](#november23-d5-host-cohort-closure) retains their provenance. |
+| D6 framework and runtime | Nest 11.2.12 and the shared framework bindings retain the linked 85 tests and the scoped type check across 231 test/helper files. Config/JWT/Throttler, Express/qs and validation/Helmet, Swagger/js-yaml, Redis, Prisma Effect, Media S3/Smithy, gRPC JS/protobufjs and the Protos generator each retain their recorded owners and results. Auth's eight tests used owned disposable Redis. The [D6 retained version review](#november25-d6-retained-runtime-versions) records each compatibility reason and trigger. |
+| D7 Prisma | Retain Prisma 7.10.1 across nine owners. Eight native installed receipts contain results and cleanup, with Media's final result reported by Salar. D8 covers nine packaged client/adapter bindings on its accepted IDs. B4 owns recovery and B5 covers the next hosted snapshot. |
+| D8 packaging and security | The November 28 packaged probes matched 2,080 artifact hashes, 160 runtime versions and all eleven patched image IDs. The image gate passed, exit 0, with zero blockers and 34 deferred unfixed Debian findings per image. The 409-version production dependency audit passed, exit 0. D10's native scoped advisory query also passed on November 30. These dated results are tied to the recorded image, lock and advisory inputs. B5 owns the fresh gates. [D8 closeout](#november28-d8-local-closeout-and-release-handoff) [D10 native audit](#november30-d10-scoped-dependency-audit-handoff) |
+| D9 docs, D10 tooling and D11 retention | Preserve canonical navigation and command ownership, the scoped CI install/live dispatch, six verified cleanup commands, Windows generator parity, the 619.16 MiB measured cleanup and the established recovery holds. The accepted D11 workspace scope has 3.54 GiB remaining. B5 retains the hosted workflow execution. |
+
+The saved D5 matcher findings retain the upstream Jest/Glob, Istanbul/test-exclude
+and optional SWC CLI owner paths. Revisit with a compatible parent update or
+supported backport and the corresponding Jest coverage or CLI/SWC proof.
+The [19 override dispositions](#all-19-override-dispositions) keep the active
+Prisma config `deepmerge-ts` pin within its config-merge reevaluation scope.
+Jest's separate `deepmerge` issue remains an upstream item. The Glob 13 async
+proof retains its bounded scope and the separate Glob 10 prototype remains held.
+
+The D4 scanner stays deferred under the demo-only daily 28145 (October 6)
+exception with reduced coverage. Production signature freshness remains open.
+F4, cloud and the replacement admin retain their existing plans and boundaries.
+The maintenance and roadmap pages point to the exact B1–B6 obligations in the
+[B0 ledger](2026-10-31-b0-release-evidence.md).

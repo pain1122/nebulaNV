@@ -1,47 +1,209 @@
 # AI Context: NebulaNV
 
-Last updated: 2026-11-07
-Purpose: fast, safe handoff for AI/developer sessions without re-discovering the whole repo.
+Last reconciled 2026-12-07. Read AGENTS.md, then use the
+[current focus and B0 handoff](docs/current-focus.md#next-action).
+The [D5 closure report](docs/reports/2026-10-31-dependency-maintenance-execution.md#november23-d5-host-cohort-closure)
+holds historical attempts and receipt provenance. TODO-ALTERNATIVE.md owns the
+product order.
 
-Resume at the [Tenant Authority/root handoff](docs/current-focus.md#november-7-d7-tenant-authority-and-root):
-Eight Prisma7.10.1 owners have host acceptance, including Realm Auth's full
-both-deployment foundation proof and two-DB cleanup. Final Tenant Authority
-source/six CLI clients and root CLI/client pins are prepared on the same cohort.
-Candidate types/strict lint/92 tests, frozen policies, lifecycle/stdin checks and
-actual PG18 seed/role/resolver/audit-HMAC/rollback/cleanup pass. The stale Batch2
-verifier now checks exact default pairs (nine), preserving20 real revision-one
-rows. Publication preparation synchronizes the final lock offline (19 matching
-importers, no new package versions); BuildKit verifies60 COPY inputs. Installed
-root/Tenant frozen install now succeeds (46.9s). Actual root/all nine owner
-identities,19-importer lock review, scoped dependency gate, source/spec/tools
-no-emit types, strict lint/92 tests and132-file backend test types pass. Lock
-unchanged. Operator build exits0; installed native receipt reports success=true,
-cleaned=true; clean CLI verifies eight migrations and CREATED/ALREADY_CURRENT
-seed reruns. D7 source/installed host/generated-client/native PG18 acceptance
-passes across all nine owners; do not rerun those accepted proofs.
-Next: operator-owned D4 persisted cooldown, loaded signature VERSION/PING and
-health inspection; no update before current eligibility is established. Last
-recorded cooldown is November8 07:13:48UTC; definitions28145/October6 are historical.
-Current-focus documents the local inspection helper and stop conditions. It and
-raw receipts remain ignored/local, not available from a fresh Git clone.
-FreshClam may exit0 while skipping an update during cooldown. Capture
-PowerShell `$LASTEXITCODE` immediately; informational stderr alone is not a
-nonzero exit, and unexpected errors still require investigation.
-Nine prepared owner images remain D8. F4/cross-tenant implementation stays
-deferred. D4 Redis/scanner replacements are verified; signature freshness stays
-open. D4, D5/D6, D8-D12 and B0 obligations remain. Read the linked
-canonical maintenance report; ignored local logs/candidates are not portable.
-Use Node24.22.2/pnpm10.17.1. Do not mistake existing Docker images or prior hosted
-CI for acceptance of this dependency cohort. Long execution stays with Salar.
+## Current direction and authority
+
+NebulaNV is proving a gateway-only, default-site/single-realm ecommerce backend.
+The route is accepted Media/Seaweed, dependency maintenance, B0 evidence, then
+separately planned F7/D3 admin integration. The replacement admin remains the
+next product priority. Its architecture and reuse decisions are open.
+
+Active maintenance scope is root, 11 backend apps and six shared packages.
+Legacy Web is excluded from inspection, tasks, audit, installation and edits.
+Preserve its files, membership and working changes. Normal incidental pinned
+pnpm/Turbo metadata discovery for selected backend work is allowed. The
+November 17 direction retired the temporary Web preservation and metadata gates.
+
+## Exact checkpoint and next task
+
+D12 reconciled the 18-project wanted/installed dependency scope, with all
+60 paths and ten constructors matching. The December 5 B1 startup passed all
+six scoped app groups and eleven readiness checks on the accepted D8 IDs.
+All four backing services reported healthy. B2 accepted the integrated
+Orders and Checkout recovery proofs. Both B3 showcases verified and reran,
+with all seven D2 Orders preserved and the expired Cart refreshed. The
+December 7 restore passed eleven readiness checks on the same D8 images
+and four healthy backing services. Both limits reruns, the isolated clean
+Seaweed bootstrap and the D2 limits reset/recreation passed. D2 preserved
+seven original Orders and verified seven new Orders. The isolated
+PostgreSQL restore matched ten databases and the original showcase rows.
+The Seaweed restore matched two source and eight derivative hashes. Both
+isolated Redis restores passed. The 15-image release archive saved,
+verified and loaded with exact IDs. B4 is accepted locally. The
+December 12 isolated D1 reset and recreation verified all 27
+replacement fixtures, preserved the seven Orders and matched all
+19 protected bindings. B3 is accepted locally. D4 production signature
+freshness remains deferred. B5 hosted verification and B6 sign-off
+remain open for first release.
+[D12 reconciliation](docs/current-focus.md#maintenance-d12)
+[B3 acceptance](docs/reports/2026-10-31-b0-release-evidence.md#december-12-b3-local-acceptance)
+[B0 ledger](docs/reports/2026-10-31-b0-release-evidence.md)
+
+D5 is accepted on the host. C1 identity and the original four-command host gate are
+accepted. Helmet stubs and Nx/clone are accepted within their recorded scope.
+The CLI 12.0.15 frozen completion and 17 focused cases passed. The
+[canonical D5 section](docs/current-focus.md#maintenance-d5) records the
+accepted lock, detours, retained proofs and four completed groups. The wait-on wanted
+lock repair passed the original guard and isolated frozen metadata check across
+all 18 manifests. Installed identity, User 6/6 and TCP 3/3 passed. The paired
+ESLint 10.15.0 and typescript-eslint 8.73.0 update passed frozen linking, 18
+installed resolutions and five focused lint cases. Form-data 4.0.6 is verified
+through the four-project frozen link, seven test-tool paths and the multipart
+fixture. Diff 4.0.4 and picomatch 2.3.2 passed frozen linking and all three
+real parent cases. Babel 7.29.13 passed frozen linking, 26 installed bindings,
+three behavior cases, User 6/6 and dependency policy. Seventeen stored
+snapshot differences remain distinct from physical links. Turbo 2.9.14 passed
+frozen linking, the managed Windows launcher, selected plans and injected prune.
+Nine saved records match the wanted graph. The matcher and 19 override
+dispositions are recorded. The named cache case passed 1/1 and all 15 source
+builds passed with zero cache hits. Native Windows `nest start --watch` exited
+0 after one Ctrl+C, with the shell and fixture gone. Final policy matched the
+post-build 60 module paths and ten constructors. The closure receipt records
+the wanted lock and retained stored-lock differences.
+[D5 closure](docs/reports/2026-10-31-dependency-maintenance-execution.md#november23-d5-host-cohort-closure)
+
+The saved November 21 advisory comparison has 54 baseline matches and nine
+matches on the final D5 wanted lock. Two tooling records have upstream
+dispositions, and seven production-declared matches stay with D6. These are
+dated version observations. The exact-payload approval applied to that query.
+
+D6 Auth Redis passed 8/8 and the owned disposable instance was removed.
+Jest and cleanup exited 0. The Throttler review confirmed ten consumers,
+one Nest peer context and two locked versions covered by GHSA-5wh8-6fqf-738g.
+The published 6.8.0 candidate passed the exact Gateway cases, focused guard
+and header behavior, wiring, and four local type checks. The recommended
+alignment is applied to the ten direct declarations and the wanted lock.
+Salar's ten-target frozen link exited 0 in 4.8 seconds. All ten use one
+6.8.0 package copy, with 30 matching Throttler peer paths, 60 matching
+Nest module paths and ten matching constructors. All 47 inputs matched.
+The three focused Gateway suites passed 19/19 on installed Throttler 6.8.0,
+exit 0. Preserve this host acceptance. The D6 Express/qs review found
+three compatible parent slots and verified the qs 6.17.1 candidate with
+six parser cases and 18-project frozen metadata. The frozen link passed
+across 15 projects, exit 0, and all 33 parent edges resolve one installed
+qs 6.17.1 copy. The six installed parser cases passed in process. The
+wanted lock and 30 sealed inputs matched. The stored pnpm lock retained
+three old parent references after the filtered link, as recorded in the
+accepted result. Gateway's scoped js-yaml 5.5.0 passes the frozen link
+and four installed checks. The exact OpenAPI JSON and generated client
+freshness checks passed, and the linked contract preflight passed 24/24
+with all services out of scope. The stored lock retains the old Swagger
+edge and three old qs references. Prisma config's scoped Effect 3.22.5
+passed the ten-project frozen link and all 12 installed config cases.
+All 363 checked files matched, and ten projects use one Effect copy.
+The stored lock also retains the prior Effect edge. The seven saved D5
+records have their D6 host dispositions. The Media S3 client and
+presigner resolve 3.1106.0. The Media-only frozen link and eight
+installed SDK cases passed on core 3.38.1 and types 4.19.0. Media
+unit verification passed 32/32 and source types exited 0. The stored
+lock retains 41 older Smithy references alongside the new records.
+The inactive XML override retains D10 ownership. The scoped
+protobufjs 7.6.6 frozen link and installed wire tests passed. All 15
+owners use one parser copy. Nine schemas, 171 RPCs and 15 round-trips
+matched. The linked contract preflight passed 24/24, exit 0. The stored
+lock retains the old parser edge. D6 gRPC JS 1.14.7 is accepted on
+the host. The 15-project link exited 0. Its original installed-policy
+exit 1 came from reusing pre-link CommonJS resolutions. Fresh-process
+policy, all 37 indirect bindings, six transport cases and all 24 linked
+preflight cases passed. The wanted lock stays exact, with two older
+transport references in the stored lock. Use a fresh Node process for
+post-link policy and transport checks. The isolated D6 native protobuf
+comparison is accepted for protoc 36.2.0, ts-proto 2.23.8 and Buf 2.17.0.
+The control reproduced the D5 output, and the
+compiler stage changed only ten version comments with the plugin fixed.
+All 11 generated declaration modules per variant, four consumer source
+type checks, 15 ordinary wire cases and 182 default codecs passed.
+Salar's conditional promotion check found newer stable ts-proto 2.23.9.
+The patch changes repeated generator options. Nebula uses unique keys,
+and both parsed options and the version-normalized plugin fixture match.
+The 2.23.9 native generation and exact output comparison both passed,
+exit 0. All ten files matched after the plugin version comment updates.
+The applied compiler range and 16 importer updates are accepted on
+the linked host. After the initial ts-proto download reset, the verified
+local archive supported the 14-project offline recovery. All 11 stages
+exited 0. Protos rebuilt and matched ten generated sources and 22
+compiled files. The linked wire matrix and all 24 contract tests
+passed. D10 verified the corrected Windows launcher. The D6 baseline review
+matched 156 direct declarations across 18 backend projects. Config
+4.0.4 and JWT 11.0.2 have accepted consumer evidence, including 23
+Auth tests. The five Nest 11.2.12 archives passed integrity and peer
+checks. Forty original HTTP, gRPC and OpenAPI cases passed on both
+the installed baseline and the isolated candidate. The applied 11.2.12
+cohort is accepted on the host after a seven-stage 15-project offline
+link. Fresh verification found 10 matching constructors, 60 module
+paths and both injected Config copies on 11.2.12. The installed suites
+passed 85/85, including User 6/6 and contract preflight 24/24. No-emit
+test types passed 15 projects and 231 files.
+[Throttler host acceptance](docs/reports/2026-10-31-dependency-maintenance-execution.md#november24-d6-throttler-host-acceptance)
+[Express/qs host acceptance](docs/reports/2026-10-31-dependency-maintenance-execution.md#november24-d6-qs-host-acceptance)
+[Swagger/js-yaml host acceptance](docs/reports/2026-10-31-dependency-maintenance-execution.md#november24-d6-swagger-host-acceptance)
+[Prisma Effect host acceptance](docs/reports/2026-10-31-dependency-maintenance-execution.md#november24-d6-prisma-effect-host-acceptance)
+[Media Smithy host acceptance](docs/reports/2026-10-31-dependency-maintenance-execution.md#november24-d6-media-smithy-host-acceptance)
+[Protobufjs host acceptance](docs/reports/2026-10-31-dependency-maintenance-execution.md#november24-d6-protobufjs-host-acceptance)
+[gRPC JS host acceptance](docs/reports/2026-10-31-dependency-maintenance-execution.md#november24-d6-grpc-js-host-acceptance)
+[Native protobuf generator acceptance](docs/reports/2026-10-31-dependency-maintenance-execution.md#november25-d6-native-protobuf-comparison-accepted)
+[Linked protobuf acceptance](docs/reports/2026-10-31-dependency-maintenance-execution.md#november25-d6-linked-protobuf-host-acceptance)
+[Nest framework review](docs/reports/2026-10-31-dependency-maintenance-execution.md#november25-d6-framework-compatibility-review)
+[Nest 11.2.12 linked host acceptance](docs/reports/2026-10-31-dependency-maintenance-execution.md#november25-d6-nest-11212-linked-host-acceptance)
+D7 accepted Prisma 7.10.1 host/native evidence across nine owners. D8
+closed local packaging on the eleven patched images. Their runtime probes
+matched 2,080 hashes, 160 direct versions, nine Prisma bindings and ten
+shared exception constructors. The image gate recorded zero blockers and
+34 unfixed Debian findings per image. The 409-version production audit
+found zero high or critical findings. Both gates exited 0.
+B0 owns live readiness, the unresolved local rollback inputs and current
+hosted evidence. D9 reconciled the canonical docs. D10's scoped install
+and e2e entrypoints passed focused verification. The wired dependency audit
+matched all 409 D8 production versions in the local native proof. The live
+gate passed, exit 0, with zero high, critical or unresolved findings. Six
+replacement cleanup commands passed on disposable outputs. Windows
+generation matched all ten output files and `proto:check` passed. D10
+local preparation is accepted. B0 release proofs stay open.
+[D8 closeout](docs/reports/2026-10-31-dependency-maintenance-execution.md#november28-d8-local-closeout-and-release-handoff)
+[D9 verification](docs/reports/2026-10-31-dependency-maintenance-execution.md#november28-d9-canonical-documentation-reconciliation)
+[D10 CI selection](docs/reports/2026-10-31-dependency-maintenance-execution.md#november30-d10-ci-workspace-scope)
+[D10 audit handoff](docs/reports/2026-10-31-dependency-maintenance-execution.md#november30-d10-scoped-dependency-audit-handoff)
+[D10 cleanup proof](docs/reports/2026-10-31-dependency-maintenance-execution.md#november30-d10-owned-dist-cleanup-commands)
+[D10 Windows launcher](docs/reports/2026-10-31-dependency-maintenance-execution.md#november30-d10-windows-protos-launcher)
+
+D11 accepted the approved workspace cleanup. Two isolated D5 metadata
+caches were removed, exit 0. The repeated scan measured 3.54 GiB
+remaining, and D: available space increased by 619.16 MiB at removal.
+B4 and D8 retained evidence checks passed.
+[D11 removal receipt](docs/reports/2026-10-31-dependency-maintenance-execution.md#november30-d11-approved-d5-cache-removal)
+
+The November 21 existing-image restart is a dated health observation. D4 scanner
+work (demo 28145), F4/cross-tenant and the unintegrated Glob 10 prototype
+remain deferred. Glob 13 evidence stays within the tested async scope.
+
+Publication is held on this development PC. The recorded checkout is
+agent/f2-quality-reproducibility at e68ea24a529dad9a99104be9a75e038475786345.
+Preserve the existing changes, including three excluded Web edits, and retain
+all old locks, raw receipts and consumed markers. Old handoff commands describe
+past attempts. Any future publication needs a reviewed scope and route.
+
+Codex owns tracing, routine implementation and focused checks. Salar owns
+installs, broad suites, builds and native operations. Continue in-scope work
+using the preparation gate below. Reserve interactive approval for architectural
+decisions. All Salar-run commands use one attempt with zero automatic retries
+and no agent-added timeout. Preserve exit codes and logs for review. Keep the
+reviewed install scope.
 
 ## 1. Collaboration Contract
 
+- Keep approval briefs short. Lead with the decision, the material evidence and
+  the recommended scope. Keep detailed preparation and results in the report.
 - Salar is actively learning the project and wants explanations of syntax, type choices, and service boundaries.
-- The assistant may inspect files freely and should explain findings in plain language.
+- The assistant may inspect files within the current task's explicit scope and should explain findings in plain language; the Web/env/secret exclusions above apply.
 - Updated workflow: the assistant runs small inspections, formatting, and focused
   checks directly and continues authorized edits. Leave heavy builds, full e2e,
-  scans, and long verification sequences to Salar to avoid timeouts. Keep tool
-  output and explanations brief; request summaries instead of full logs.
+  scans, and long verification sequences with Salar on the development PC.
+  Keep tool output and explanations brief; request summaries instead of full logs.
 - This continuation authorizes implementation of the adopted roadmap. Fix
   confirmed implementation gaps without requesting special approval wording or
   treating them as new design choices. Consult Salar for changes to frozen
@@ -87,7 +249,7 @@ within that batch:
 
 ## 2. Safety Rules
 
-- During the basic development and test phases, the assistant may create and
+- Only under a separately authorized development task (not this docs-only handoff), the assistant may create and
   edit ignored local `.env` files, including development-only credentials and
   signing values needed to run the selected work. Keep those values
   non-production, scoped to the local project, and out of tracked files and
@@ -134,16 +296,17 @@ operation, remains disabled until its isolation work is complete.
 
 ## 3. Project Snapshot
 
-- Stack: NestJS microservices plus Next.js web app in a pnpm monorepo.
+- Stack: pnpm monorepo with the existing NestJS backend. Legacy apps/web is retired for future replacement, not part of active modernization.
 - Backend apps: HTTP-only `gateway` plus the hybrid `auth-service`,
   `tenant-authority-service`,
   `user-service`, `product-service`, `settings-service`, `taxonomy-service`,
   `order-service`, `blog-service`, and `media-service`.
-- Frontend app: `web`.
-- Shared packages: `grpc-auth`, `clients`, `config`, `protos`, `api-client`.
+- Web replacement and F7/D3 admin integration are separate future plans; do not inspect, maintain or test existing apps/web.
+- Additional HTTP backend: `realm-auth-service`. Shared packages: `grpc-auth`, `clients`, `config`, `protos`, `api-client`, `migration-artifacts`.
 - Runtime target: Node `24.22.2` from `.node-version`, compatible Node 24 patch
   line `>=24.22.2 <25`, pnpm `10.17.1`. D3 Windows host/native/tooling checks pass;
-  D8 Linux image rollout remains pending. Source pins do not certify older containers.
+  D8 verifies the eleven local Linux image IDs. Running-service readiness and
+  current release/CI evidence remain open.
 - Default branch: `main`.
 - GitHub remote: `origin` -> `https://github.com/pain1122/nebulaNV`.
 
@@ -189,7 +352,7 @@ operation, remains disabled until its isolation work is complete.
 ### October 12 milestone history
 
 The phase/count statements in this subsection describe the October12 checkpoint.
-For the active November4 objective and accepted D1/D2 exit, use the handoff at
+For the current objective and accepted D1/D2 exit, use the handoff at
 the top of this file and docs/current-focus.md; do not restart these old batches.
 
 - F3 External API Gateway is complete as of 2026-08-24.
@@ -250,8 +413,9 @@ the top of this file and docs/current-focus.md; do not restart these old batches
 - D2 then completes cart, idempotent demo checkout, immutable Order snapshots,
   stock/currency behavior, status transitions, concurrency, and rollback. D1
   and D2 close the frontend-independent B0 Backend Ecommerce Release.
-- After B0 and after the user supplies the Vite admin, F7 imports it without a
-  Next.js conversion and D3 proves the administration workflows. D4 storefront
+- After B0 and the separate admin review, F7 integrates the approved admin
+  and D3 proves the administration workflows. Architecture and component
+  reuse await that review. D4 storefront
   work starts only from concrete client requirements and is not a B0/P0 gate.
 - The adopted sequence is
   `D1 -> D2 -> B0 -> F7 -> D3 -> P0 -> M2 -> F5 -> M5 -> M3S -> F8 -> F6 -> D5 -> AI0 -> M7 -> F9 -> F4`,
@@ -272,7 +436,7 @@ the top of this file and docs/current-focus.md; do not restart these old batches
 
 ## 5. How To Load Context For A Task
 
-For any task, load context in this order:
+Read AGENTS.md first. For any task, load the remaining context in this order:
 
 1. `AI_CONTEXT.md`
 2. `TODO-ALTERNATIVE.md` and `docs/current-focus.md`
@@ -306,7 +470,7 @@ Always exclude these paths unless the user explicitly asks about them:
 - `**/.next/**`
 - `**/coverage/**`
 - `**/prisma/generated/**`
-- `apps/web/public/**`
+- `apps/web/**`
 - generated proto/build output
 - Docker/image/export artifacts
 - logs and local temp files
@@ -320,7 +484,7 @@ rg --files apps packages docs `
   -g '!**/.next/**' `
   -g '!**/coverage/**' `
   -g '!**/prisma/generated/**' `
-  -g '!apps/web/public/**'
+  -g '!apps/web/**'
 ```
 
 Preferred text search pattern:
@@ -332,7 +496,7 @@ rg -n 'SearchTerm|OtherTerm' apps packages docs `
   -g '!**/.next/**' `
   -g '!**/coverage/**' `
   -g '!**/prisma/generated/**' `
-  -g '!apps/web/public/**'
+  -g '!apps/web/**'
 ```
 
 When output is too large:
@@ -492,14 +656,10 @@ pnpm --filter @nebula/media-service lint
 pnpm --filter @nebula/media-service test -- --runInBand
 ```
 
-Broader checks when ready:
-
-```powershell
-pnpm -w build
-docker compose config
-docker compose up -d --build
-docker compose ps -a
-```
+Broader checks require their own eligible backend-scoped handoff and Salar ownership.
+Unqualified root build/test/lint may include retired Web; do not use them here.
+Do not run generic Docker startup/rebuild or any example below without explicit
+runtime authorization. Commands are reference material, not permission.
 
 Docker DB migration pattern for a service that uses Docker Postgres from the host:
 

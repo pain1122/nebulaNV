@@ -1,11 +1,11 @@
 ﻿# NebulaNV Local Setup
 
-Last updated: 2026-11-03
+Last updated: 2026-12-07
 
-Use this file for the local toolchain and backend entrypoints. The current
-Seaweed selection also requires the prepared private storage setup described in
-README.md; fresh-machine bootstrap acceptance remains B3-owned. Use
-`docs/architecture/local-dev-and-docker-boot.md` for the deeper boot explanation.
+Use this file for the local toolchain and backend entrypoints. B3 verified
+template-generated Seaweed settings and bootstrap with the accepted Seaweed
+and Media images. [Local Dev And Docker Boot](docs/architecture/local-dev-and-docker-boot.md)
+[Bootstrap proof](docs/reports/2026-10-31-b0-release-evidence.md#december-7-b3-clean-seaweed-bootstrap-acceptance)
 
 ## 1) Prerequisites
 
@@ -27,17 +27,17 @@ node --version
 pnpm --version
 ```
 
-Expected versions: `v24.22.2` and `10.17.1`. Select the same runtime in each
-terminal used for native development. Node 24 retains bundled Corepack; do not
-copy this bootstrap unchanged to Node 26, which needs a separate compatibility
-and package-manager setup decision. D3 host/native/tooling checks pass on Windows;
-the grouped D8 Linux image rollout and hosted evidence remain pending.
+Select `v24.22.2` and pnpm `10.17.1` in each native development shell. D3
+verified Windows host/native tooling. D8 verified the packaged Linux runtime
+on the eleven accepted images. B5 owns the current hosted run. [D8 closeout](docs/current-focus.md#maintenance-d8)
 
 ## 2) Install Dependencies
 
-```powershell
-pnpm install --frozen-lockfile
-```
+The `pnpm install:backend` entrypoint uses the frozen lock and selects root,
+eleven backend apps and six shared packages. Use it for the reviewed
+installation under the [preparation checklist](docs/testing/pre-suite-checklist.md).
+The [D10 scope proof](docs/current-focus.md#maintenance-d10) records the
+selection. B5 owns the fresh hosted install.
 
 ## 3) Environment Files
 
@@ -77,39 +77,30 @@ pnpm -w proto:check
 
 ## 5) Start The Docker Backend
 
-Use the supported complete boot command for a clean setup or after backend
-source changes:
+For the accepted D8 images, use the scoped startup and rollback work tracked
+in [B1 and B4](docs/current-focus.md#b---reconcile-backend-ecommerce-release-b0).
+Use the prepared [Seaweed selection](docker/seaweedfs/README.md) for the local
+topology.
 
-```powershell
-pnpm backend:boot
-```
+`pnpm backend:boot` is the complete provisioner for a prepared local test
+environment. It initializes and migrates databases, applies base seeds, builds
+the eleven Bake targets, starts Compose, checks readiness and runs the demo seed.
+Use the [boot guide](docs/architecture/local-dev-and-docker-boot.md#docker-compose)
+for its prerequisites and scope.
 
-It provisions the inventory-owned databases, migrations and base seeds, builds
-backend images through the sequential inventory-backed Bake runner, starts the
-selected Compose topology, checks readiness and applies the API demo seed.
-For the prepared active storage selection, Seaweed and its initializer are the
-S3 dependency; stopped MinIO data remains for rollback. Follow the current-focus
-handoff when a grouped build is pending instead of rebuilding after every
-dependency decision. A fresh clone needs the storage bootstrap described in
-README.md; ordinary boot does not recreate the private selection files for it.
-
-When the databases and images are already prepared, restart the existing stack
-without rebuilding:
-
-```powershell
-docker compose up -d --no-build
-```
-
-Check or stop the stack without deleting named volumes:
+After a scoped startup, check the eleven readiness endpoints:
 
 ```powershell
 pnpm backend:health
-pnpm backend:down
 ```
+
+`pnpm backend:down` removes the Compose containers and retains named
+volumes. Check the active recovery plan before using it on a prepared workspace.
 
 ## 6) Run Prisma Migrations
 
-Run all Prisma-backed services sequentially in the repository-defined order:
+For schema work against an owned development database, use the inventory-backed
+migration commands in repository order:
 
 ```powershell
 pnpm prisma:migrate:dev
@@ -140,11 +131,12 @@ blog/product wait for auth + settings + taxonomy
 order waits for auth + settings + product
 ```
 
-## 8) Run Web
+<a id="8-run-web"></a>
 
-```powershell
-pnpm run dev:web
-```
+## 8) Legacy Web And Admin
+
+The active maintenance scope excludes legacy Web. See the
+[adopted roadmap](TODO-ALTERNATIVE.md) for the later F7/D3 planning boundary.
 
 ## 9) Verification
 
@@ -155,16 +147,14 @@ pnpm --filter @nebula/product-service build
 pnpm --filter @nebula/product-service exec eslint "{src,apps,libs,test}/**/*.ts"
 pnpm --filter @nebula/media-service build
 pnpm --filter @nebula/auth-service build
-pnpm --filter web build
 ```
 
-Broad checks when the workspace is ready:
+Use the preparation checklist before the broad backend build. Run the
+contract preflight for affected Gateway, RPC, OpenAPI and generated clients:
 
 ```powershell
-pnpm -w proto:gen
-pnpm -w build
-docker compose config
-pnpm backend:health
+pnpm test:preflight
+pnpm build:backend
 ```
 
 ## 10) Useful Runtime Checks

@@ -3,7 +3,8 @@
   "compilerOptions": {
     "rootDir": "../..",
     "noEmit": true,
-    "incremental": false
+    "incremental": false,
+    "types": ["node", "jest"]
   },
   "include": ["test/**/*.ts"],
   "exclude": ["node_modules", "dist"]
